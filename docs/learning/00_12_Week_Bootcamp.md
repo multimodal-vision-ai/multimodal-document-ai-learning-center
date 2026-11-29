@@ -559,7 +559,7 @@ hide:
 
 **本周价值**：把 12 周形成的仓库、数据、模型、评测和研究判断整理为一个完整作品，并确定下一阶段自主探索方向。
 
-**学习入口**：[Capstone 设计与展厅发布指南](../projects/README.md#design-capstone) · [自主评估与证据指南](10_Assessment_and_Submission.md) · [项目实战](../experiments/README.md)
+**学习入口**：[Capstone 设计与展厅发布指南](../projects/student-work/README.md#design-capstone) · [自主评估与证据指南](10_Assessment_and_Submission.md) · [项目实战](../experiments/README.md)
 
 ### 主线任务（16–18 小时）
 
