@@ -1,15 +1,32 @@
-"""Browser smoke test for the static E05 DEV app. No local model inference."""
+"""Browser smoke test for the static E05 DEV app and generated video outputs."""
 from __future__ import annotations
 import functools
 import http.server
 import os
 import sys
 import threading
+import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 root = Path(sys.argv[1]).resolve()
 assert (root / "index.html").is_file(), root
+video_dir = root / "assets/video-comparison"
+manifest_path = video_dir / "index.json"
+assert manifest_path.is_file(), "E05 real video inference manifest missing"
+manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+assert manifest["version"] == "E05-video-compare-1.0"
+assert set(manifest["scenes"]) == {"A", "B", "C"}
+assert len(manifest["models"]) == 4
+for scene, data in manifest["scenes"].items():
+    assert data["frames"] == 300 and abs(data["duration_s"] - 12.0) < 0.05
+    files = [data["source"], data["composite"], data["poster"], *data["outputs"].values()]
+    assert len(files) == 6
+    for name in files:
+        p = video_dir / name
+        assert p.is_file() and p.stat().st_size > 1000, f"missing/empty E05 video asset: {name}"
+    assert set(data["outputs"]) == {"detr-r50", "rtdetr-l", "yolo26n", "yolo26s"}
+
 server = http.server.ThreadingHTTPServer(
     ("127.0.0.1", 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(root.parent))
 )
@@ -46,8 +63,43 @@ try:
         page.locator("nav [data-tab='interactive']").click()
         page.locator("#patch").select_option("8")
         assert "784" in page.locator("#patchStats").inner_text(), "Patch Size 8 did not produce 784 tokens"
+        assert page.locator("#patchSamples table tbody tr").count() == 9
         page.locator("#patch").select_option("32")
         assert "49" in page.locator("#patchStats").inner_text(), "Patch Size 32 did not produce 49 tokens"
+        assert page.locator("#patchId").input_value() == "25", "Patch Size 32 should default to an image-content token, not padding"
+        assert "完全位于真实图像内容内" in page.locator("#patchExplain").inner_text()
+        assert page.locator("#tokenMap").evaluate("c => new Set(c.getContext('2d').getImageData(0,0,c.width,c.height).data).size > 10")
+        assert page.locator("#embeddingNote").is_visible(), "32×32 teaching grid must not claim a trained ViT embedding"
+        page.locator("#patchId").fill("45")
+        assert "补边区域" in page.locator("#patchExplain").inner_text(), "padding token should be explicitly explained"
+        page.locator("#patch").select_option("16")
+        assert page.locator("#embeddingPanel").is_visible(), "real ViT-B/16 embedding should appear at Patch Size 16"
+        assert "768维" in page.locator("#embInfo").inner_text()
+
+        assert page.locator("#cropHistory").is_visible(), "Experiment 04 should show the Python historical baseline before live inference"
+        assert page.locator("#cropFocusHistory").is_visible(), "Experiment 04 should show the real wide-crop reference result"
+        assert page.locator("#cropOutput").is_hidden()
+        assert "历史基线" in page.locator("#cropOutputCaption").inner_text()
+        page.locator("#cropPreset").select_option("wide")
+        wide_stats = page.locator("#cropStats").inner_text()
+        page.locator("#cropPreset").select_option("close")
+        close_stats = page.locator("#cropStats").inner_text()
+        assert wide_stats != close_stats, "Crop presets did not change the input geometry"
+
+        page.wait_for_function("document.querySelector('#videoComparisonStatus')?.textContent.includes('城市复杂交通')", timeout=20000)
+        player = page.locator("#videoComparisonPlayer")
+        assert player.get_attribute("src").endswith("B_four-models.mp4"), "default video view should be four-model comparison"
+        page.locator("#videoScene").select_option("A")
+        assert player.get_attribute("src").endswith("A_four-models.mp4")
+        page.locator("#videoMode").select_option("single")
+        assert page.locator("#videoModelWrap").is_visible()
+        page.locator("#videoModel").select_option("yolo26s")
+        assert player.get_attribute("src").endswith("A_yolo26s.mp4")
+        page.locator("#videoMode").select_option("source")
+        assert player.get_attribute("src").endswith("source_A.mp4")
+        assert page.locator("#videoDownloadLinks a").count() == 8
+        assert page.locator("#videoSummary tbody tr").count() == 4
+
         page.wait_for_function("document.querySelector('#vitStats')?.textContent.includes('权重之和')", timeout=20000)
         before = page.locator("#vitStats").inner_text()
         page.locator("#temperature").evaluate(
@@ -63,15 +115,10 @@ try:
         page.locator("#detrLayer").select_option("0")
         page.wait_for_function("document.querySelector('#crossStats')?.textContent.includes('第1层')", timeout=20000)
         assert "第1层" in page.locator("#crossStats").inner_text(), "Decoder layer selection did not update"
-        page.locator("#cropPreset").select_option("wide")
-        wide_stats = page.locator("#cropStats").inner_text()
-        page.locator("#cropPreset").select_option("close")
-        close_stats = page.locator("#cropStats").inner_text()
-        assert wide_stats != close_stats, "Crop presets did not change the input geometry"
         page.locator("#compareModel").select_option("yolo26s")
         assert "yolo26s" in page.locator("#compareYInfo").inner_text(), "YOLO26s historical comparison missing"
         assert not errors, "browser errors: " + " | ".join(errors)
-        print("E05 Chromium static and interaction smoke: PASS")
+        print("E05 Chromium V1.1 interactions, historical references, and 18 full-video assets: PASS")
         browser.close()
 finally:
     server.shutdown()

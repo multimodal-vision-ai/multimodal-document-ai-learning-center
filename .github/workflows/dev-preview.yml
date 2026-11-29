@@ -27,6 +27,7 @@ jobs:
   build:
     name: Build isolated DEV website
     runs-on: ubuntu-24.04
+    timeout-minutes: 360
     env:
       PREVIEW_BRANCH: ${{ github.event_name == 'pull_request' && format('dev-preview-pr-{0}', github.event.pull_request.number) || 'dev-preview' }}
     permissions:
@@ -145,7 +146,7 @@ jobs:
           python -m venv "$RUNNER_TEMP/e04-env"
           P="$RUNNER_TEMP/e04-env/bin/python"
           "$P" -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-          "$P" -m pip install ultralytics==8.4.219 onnx onnxruntime playwright==1.65.2 pillow nbclient nbformat ipykernel
+          "$P" -m pip install ultralytics==8.4.219 onnx onnxruntime playwright==1.65.2 pillow nbclient nbformat ipykernel transformers==4.50.0 timm==1.0.15 safetensors imageio-ffmpeg==0.6.0
           "$P" -m playwright install chromium
           E04="$RUNNER_TEMP/dev-site/resources/course-labs/intelligent-perception/e04-app"
           "$P" scripts/course_labs/e04/stage_e04_preview.py "$E04" "$RUNNER_TEMP/e04-stage" "$E04_SOURCE_REF"
@@ -189,6 +190,31 @@ jobs:
           PY
           test -s "$E04/downloads/E04_teacher_guide.pdf"
           test -s "$E04/e04-media/data/browser-video-validation.json"
+
+          # Generate the complete E05 comparison from the exact reviewed E04 source clips.
+          E05="$RUNNER_TEMP/dev-site/resources/course-labs/intelligent-perception/e05-app"
+          MEDIA="$RUNNER_TEMP/e05-video-media"
+          "$P" scripts/course_labs/e04/stage_media.py scripts/course_labs/e04/E04-material-review.zip "$MEDIA"
+          "$P" scripts/course_labs/e05/video_compare.py --media "$MEDIA" --output "$E05/assets/video-comparison" --device cpu --confidence 0.25
+          "$P" - <<'PY'
+          import json, os
+          from pathlib import Path
+          root=Path(os.environ["RUNNER_TEMP"])/"dev-site/resources/course-labs/intelligent-perception/e05-app/assets/video-comparison"
+          manifest=json.loads((root/"index.json").read_text(encoding="utf-8"))
+          assert set(manifest["scenes"]) == {"A","B","C"}
+          assert len(manifest["models"]) == 4
+          assert len(list(root.glob("*.mp4"))) == 18
+          expected={"A":"2dfa0a07dc5792f81f9b5356f2a53423e9d873313a3b2bb10300de7897adf0b8",
+                    "B":"45b020254916ce80cd729a3089126d774752c01108e9ecef6399ed08c03706b2",
+                    "C":"ce18ea1da3508931b563982b05c81ff5d8c296176ac0176db0fec38d4547a411"}
+          for key,data in manifest["scenes"].items():
+              assert data["frames"] == 300 and data["fps"] == 25
+              assert data["source_sha256"] == expected[key]
+              for name in [data["source"],data["composite"],data["poster"],*data["outputs"].values()]:
+                  p=root/name
+                  assert p.is_file() and p.stat().st_size > 1000, f"missing video asset {name}"
+          print("E05 three full clips × four real pretrained models; all 18 MP4 assets verified.")
+          PY
 
       - name: Verify real student pages in Chromium
         run: |
@@ -316,6 +342,48 @@ jobs:
           fi
           echo "DEV preview URL: https://raw.githack.com/multimodal-vision-ai/multimodal-document-ai-learning-center/$PREVIEW_BRANCH/index.html"
           echo "Immutable preview URL: https://raw.githack.com/multimodal-vision-ai/multimodal-document-ai-learning-center/$(git rev-parse HEAD)/index.html"
+
+      - name: Verify E05 DEV page and complete video assets are publicly reachable
+        shell: bash
+        run: |
+          set -euo pipefail
+          preview_sha="$(git rev-parse HEAD)"
+          base="https://raw.githack.com/multimodal-vision-ai/multimodal-document-ai-learning-center/$preview_sha/resources/course-labs/intelligent-perception/e05-app"
+          curl --fail --location --silent --show-error --connect-timeout 15 --max-time 30 "$base/index.html" -o "$RUNNER_TEMP/e05-public.html"
+          grep -q 'id="exp6"' "$RUNNER_TEMP/e05-public.html"
+          curl --fail --location --silent --show-error --connect-timeout 15 --max-time 30 "$base/assets/video-comparison/index.json" -o "$RUNNER_TEMP/e05-video-index.json"
+          python - "$RUNNER_TEMP/e05-video-index.json" <<'PY'
+          import json,sys
+          from pathlib import Path
+          m=json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          assert m["version"]=="E05-video-compare-1.0"
+          assert set(m["scenes"])=={"A","B","C"}
+          assert len(m["models"])==4
+          names=[]
+          for scene,d in m["scenes"].items():
+              assert d["frames"]==300
+              names.extend([d["source"],d["composite"],*d["outputs"].values()])
+          assert len(names)==18
+          print("\n".join(sorted(set(names))))
+          PY
+          while IFS= read -r name; do
+            [ -n "$name" ] || continue
+            curl --fail --location --silent --show-error --connect-timeout 15 --max-time 45 --range 0-1023 \
+              "$base/assets/video-comparison/$name" -o "$RUNNER_TEMP/e05-video-range.bin"
+            test -s "$RUNNER_TEMP/e05-video-range.bin"
+          done < <(python - "$RUNNER_TEMP/e05-video-index.json" <<'PY'
+          import json,sys
+          m=json.load(open(sys.argv[1],encoding="utf-8"))
+          for d in m["scenes"].values():
+              print(d["source"]); print(d["composite"])
+              for f in d["outputs"].values(): print(f)
+          PY
+          )
+          curl --fail --location --silent --show-error --connect-timeout 15 --max-time 30 \
+            "$base/assets/video-comparison/poster_B.jpg" -o "$RUNNER_TEMP/e05-poster.jpg"
+          test -s "$RUNNER_TEMP/e05-poster.jpg"
+          echo "E05 page, manifest, all 18 full-video MP4s, and poster are publicly reachable."
+          echo "E05 DEV: https://raw.githack.com/multimodal-vision-ai/multimodal-document-ai-learning-center/dev-preview-pr-94/resources/course-labs/intelligent-perception/e05-app/index.html"
 
       - name: Verify deployed E04 actual inference in public Chromium
         if: ${{ hashFiles('resources/course-labs/intelligent-perception/e04-app/e04-models/manifest.json') != '' }}
