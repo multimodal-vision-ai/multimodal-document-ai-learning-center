@@ -21,7 +21,7 @@ assert len(manifest["models"]) == 4
 for scene, data in manifest["scenes"].items():
     assert data["frames"] == 300 and abs(data["duration_s"] - 12.0) < 0.05
     files = [data["source"], data["composite"], data["poster"], *data["outputs"].values()]
-    assert len(files) == 6
+    assert len(files) == 7
     for name in files:
         p = video_dir / name
         assert p.is_file() and p.stat().st_size > 1000, f"missing/empty E05 video asset: {name}"
@@ -116,7 +116,7 @@ try:
         page.wait_for_function("document.querySelector('#crossStats')?.textContent.includes('第1层')", timeout=20000)
         assert "第1层" in page.locator("#crossStats").inner_text(), "Decoder layer selection did not update"
         page.locator("#compareModel").select_option("yolo26s")
-        assert "yolo26s" in page.locator("#compareYInfo").inner_text(), "YOLO26s historical comparison missing"
+        assert "yolo26s" in page.locator("#compareYInfo").inner_text().lower(), "YOLO26s historical comparison missing"
         assert not errors, "browser errors: " + " | ".join(errors)
         print("E05 Chromium V1.1 interactions, historical references, and 18 full-video assets: PASS")
         browser.close()
