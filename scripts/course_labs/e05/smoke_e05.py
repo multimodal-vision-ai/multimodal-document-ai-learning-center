@@ -43,7 +43,7 @@ try:
             r = page.request.get(base + "/" + rel)
             assert r.ok and len(r.body()) > 1000, f"download failed: {rel}"
 
-        page.locator("[data-tab='interactive']").click()
+        page.locator("nav [data-tab='interactive']").click()
         page.locator("#patch").select_option("8")
         assert "784" in page.locator("#patchStats").inner_text(), "Patch Size 8 did not produce 784 tokens"
         page.locator("#patch").select_option("32")
