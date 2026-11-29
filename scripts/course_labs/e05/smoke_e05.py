@@ -53,7 +53,7 @@ try:
         page.locator("#temperature").evaluate(
             "e => {e.value='0.50'; e.dispatchEvent(new Event('input',{bubbles:true}));}"
         )
-        page.wait_for_function("(old) => document.querySelector('#vitStats')?.innerText !== old", before, timeout=20000)
+        page.wait_for_function("(old) => document.querySelector('#vitStats')?.innerText !== old", arg=before, timeout=20000)
         after = page.locator("#vitStats").inner_text()
         assert before != after, "Softmax temperature produced no visible change"
         page.locator("#detrQ").evaluate(
