@@ -31,7 +31,10 @@ try:
             "document.querySelector('#initStatus')?.textContent.includes('真实教学数据已加载')",
             timeout=30000,
         )
-        assert page.locator("img").evaluate_all("xs => xs.every(x => x.complete && x.naturalWidth > 0)"), "lesson image failed"
+        for image in page.locator("img").all():
+            image.scroll_into_view_if_needed()
+            image.evaluate("(el) => el.decode()")
+            assert image.evaluate("(el) => el.complete && el.naturalWidth > 0"), "lesson image failed"
         for rel in [
             "downloads/E05_Visual_Transformer_Exploration.ipynb",
             "downloads/E05_Notebook_Package.zip",
@@ -45,10 +48,12 @@ try:
         assert "784" in page.locator("#patchStats").inner_text(), "Patch Size 8 did not produce 784 tokens"
         page.locator("#patch").select_option("32")
         assert "49" in page.locator("#patchStats").inner_text(), "Patch Size 32 did not produce 49 tokens"
+        page.wait_for_function("document.querySelector('#vitStats')?.textContent.includes('权重之和')", timeout=20000)
         before = page.locator("#vitStats").inner_text()
         page.locator("#temperature").evaluate(
             "e => {e.value='0.50'; e.dispatchEvent(new Event('input',{bubbles:true}));}"
         )
+        page.wait_for_function("(old) => document.querySelector('#vitStats')?.innerText !== old", before, timeout=20000)
         after = page.locator("#vitStats").inner_text()
         assert before != after, "Softmax temperature produced no visible change"
         page.locator("#detrQ").evaluate(
@@ -56,6 +61,7 @@ try:
         )
         assert "Q37" in page.locator("#detrStats").inner_text(), "Object Query selection did not update"
         page.locator("#detrLayer").select_option("0")
+        page.wait_for_function("document.querySelector('#crossStats')?.textContent.includes('第1层')", timeout=20000)
         assert "第1层" in page.locator("#crossStats").inner_text(), "Decoder layer selection did not update"
         page.locator("#cropPreset").select_option("wide")
         wide_stats = page.locator("#cropStats").inner_text()
