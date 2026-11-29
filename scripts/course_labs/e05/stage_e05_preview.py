@@ -80,7 +80,7 @@ def main() -> None:
     index_html = DEST / "index.html"
     html = index_html.read_text(encoding="utf-8")
     if 'rel="icon"' not in html:
-        html = html.replace("</head>", '<link rel="icon" href="data:,">\\n</head>')
+        html = html.replace("</head>", '<link rel="icon" href="data:,">\n</head>')
         index_html.write_text(html, encoding="utf-8")
     # Fail the build on JavaScript syntax errors or changed real-data contracts.
     for script in ("js/runtime.js", "js/app.js"):
