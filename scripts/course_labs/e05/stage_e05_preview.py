@@ -75,6 +75,13 @@ def main() -> None:
     # index.html at the same route, so keep its README in the source ZIP/repo
     # but omit it from the staged public site to avoid a strict-build conflict.
     (DEST / "README.md").unlink(missing_ok=True)
+    # This is a self-contained static app; provide an empty data-URI favicon
+    # so Chromium does not emit a harmless /favicon.ico 404 during QA.
+    index_html = DEST / "index.html"
+    html = index_html.read_text(encoding="utf-8")
+    if 'rel="icon"' not in html:
+        html = html.replace("</head>", '<link rel="icon" href="data:,">\\n</head>')
+        index_html.write_text(html, encoding="utf-8")
     # Fail the build on JavaScript syntax errors or changed real-data contracts.
     for script in ("js/runtime.js", "js/app.js"):
         subprocess.run(
