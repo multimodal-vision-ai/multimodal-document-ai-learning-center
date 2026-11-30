@@ -268,6 +268,7 @@ let sceneLoadToken=0;
 function load(){
  const idx=Number(byId("scene").value),filename=FILES[idx][0],token=++sceneLoadToken;
  image=null;
+ nineToken++;clearTimeout(nineTimer);
  byId("metrics").textContent="正在读取真实道路图片："+filename;
  const embedded=window.MVAI_INLINE_IMAGES?.[filename];
  byId("sceneThumb").src=embedded||"../images/"+filename;
@@ -383,7 +384,7 @@ async function renderNine(token){
    await new Promise(resolve=>setTimeout(resolve,0));
    if(token!==nineToken)return;
   }
-  byId("nine-status").textContent="九图计算完成（"+loaded+"/9）；候选总数 "+totalCandidates+"，不代表检测准确率。拖动参数可再次计算。";
+  byId("nine-status").textContent="九图计算完成（"+loaded+"/9）；当前参数：投票 "+values[0]+" / ROI "+values[1]+"% / 斜率 "+values[2]+"%；候选总数 "+totalCandidates+"，不代表检测准确率。拖动参数可再次计算。";
  }catch(e){
   byId("nine-status").textContent="九图计算失败："+e.message;
   console.error("Nine-scene calculation failed",e);
