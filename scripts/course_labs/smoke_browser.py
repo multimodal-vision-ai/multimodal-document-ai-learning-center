@@ -46,6 +46,54 @@ try:
     metric=page.locator("#metrics").inner_text()
     if "失败" in metric or "错误" in metric or "加载" in metric:
      raise AssertionError((lab,exp,metric))
+   if lab=="e02":
+    # Visible pixels and causal parameter responses are mandatory, not optional.
+    page.select_option("#experiment","hough")
+    page.wait_for_function('document.getElementById("metrics").textContent.includes("Hough 候选")',timeout=45000)
+    page.wait_for_timeout(200)
+    check=page.evaluate("""() => {
+      const pixel=(id)=>document.getElementById(id).getContext('2d').getImageData(0,0,640,360).data;
+      const source=pixel('original'),candidates=pixel('stage2'),fitted=pixel('stage3'),edges=pixel('stage1');
+      let candidateChanged=0,fitChanged=0,edgeCount=0;
+      for(let i=0;i<source.length;i+=4){
+       if(Math.abs(source[i]-candidates[i])+Math.abs(source[i+1]-candidates[i+1])+Math.abs(source[i+2]-candidates[i+2])>60)candidateChanged++;
+       if(Math.abs(source[i]-fitted[i])+Math.abs(source[i+1]-fitted[i+1])+Math.abs(source[i+2]-fitted[i+2])>60)fitChanged++;
+       if(edges[i]>0)edgeCount++;
+      }
+      return {candidateChanged,fitChanged,edgeCount,metrics:document.getElementById('metrics').textContent};
+    }""")
+    assert check["edgeCount"]>100,("Canny + ROI blank",check)
+    assert check["candidateChanged"]>100,("Hough overlay identical to original",check)
+    assert check["fitChanged"]>100,("Fitted lanes missing",check)
+    before=check["metrics"]
+    page.locator("#params input").first.evaluate('(e)=>{e.value="90";e.dispatchEvent(new Event("input",{bubbles:true}))}')
+    page.wait_for_timeout(400)
+    after=page.locator("#metrics").inner_text()
+    assert "Hough 候选" in after and before!=after,("Hough vote slider has no effect",before,after)
+    page.select_option("#experiment","fit")
+    page.wait_for_function('document.getElementById("metrics").textContent.includes("拟合")',timeout=45000)
+    page.locator("#params input").nth(2).evaluate('(e)=>{e.value="95";e.dispatchEvent(new Event("input",{bubbles:true}))}')
+    page.wait_for_timeout(400)
+    assert page.locator("#params output").nth(2).inner_text()=="95", "Slope slider value did not update"
+    page.select_option("#experiment","generalization")
+    page.wait_for_function('document.querySelectorAll("#generalization figure").length===9 && document.getElementById("nine-status").textContent.includes("九图计算完成")',timeout=90000)
+    counts=page.locator("#generalization figure").evaluate_all("(fs)=>fs.map(f=>Number(f.dataset.candidates))")
+    assert any(c>0 for c in counts),("Nine-scene grid has no Hough candidates",counts)
+    page.locator("#params input").first.evaluate('(e)=>{e.value="90";e.dispatchEvent(new Event("input",{bubbles:true}))}')
+    page.wait_for_function('document.getElementById("nine-status").textContent.includes("当前参数：投票 90")',timeout=90000)
+    page.wait_for_function('document.querySelectorAll("#generalization figure").length===9 && document.getElementById("nine-status").textContent.includes("九图计算完成")',timeout=90000)
+    counts_high=page.locator("#generalization figure").evaluate_all("(fs)=>fs.map(f=>Number(f.dataset.candidates))")
+    assert counts!=counts_high,("Nine-scene parameters do not affect results",counts,counts_high)
+    assert page.locator("#video-processed-interactive").get_attribute("src")=="../downloads/E02_lane_video_processed.mp4"
+    assert page.locator("#video-original-interactive").get_attribute("src")=="../downloads/solidWhiteRight_8s.mp4"
+    result=page.locator("#video-processed-interactive").evaluate("""async v=>{
+      const r=await fetch(v.src,{cache:'no-store'});
+      if(!r.ok)return {ok:false,status:r.status};
+      const b=new Uint8Array(await r.arrayBuffer());
+      return {ok:true,bytes:b.length,signature:String.fromCharCode(...b.slice(4,8))};
+    }""")
+    assert result.get("ok") and result.get("bytes",0)>10000 and result.get("signature")=="ftyp",("Processed video asset invalid",result)
+    print("E02 causal visual regression passed:",check,"nine images",counts,"=>",counts_high,"video bytes",result["bytes"])
    print("Browser exercises passed:",lab)
    if errors:raise AssertionError("JavaScript runtime errors: "+repr(errors))
   for lab in ("e01","e02"):
