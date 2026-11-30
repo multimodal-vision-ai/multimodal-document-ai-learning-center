@@ -394,6 +394,57 @@ def embed_student_images():
  print("Embedded nine self-contained preview images")
 
 
+def stage_e02_scene_video(source, start_seconds, target):
+ """Generate an actual synchronized 32:9 source/Hough comparison from the E02 Notebook algorithm."""
+ import ast
+ import cv2
+ import numpy as np
+ # Extract the same function the student Notebook executes; do not introduce
+ # E03 curve tracking or substitute pre-annotated video for the E02 baseline.
+ functions=[]
+ for kind,body in E02:
+  if kind!="code" or "def pipeline(" not in body:continue
+  functions.extend(node for node in ast.parse(body).body if isinstance(node,ast.FunctionDef) and node.name=="pipeline")
+ if len(functions)!=1:raise RuntimeError("Expected one E02 notebook pipeline")
+ namespace={"cv2":cv2,"np":np}
+ module=ast.fix_missing_locations(ast.Module(body=functions,type_ignores=[]))
+ exec(compile(module,"<E02 Notebook pipeline>","exec"),namespace)
+ pipeline=namespace["pipeline"]
+ cap=cv2.VideoCapture(str(source))
+ if not cap.isOpened():raise RuntimeError("Could not decode "+str(source))
+ source_fps=cap.get(cv2.CAP_PROP_FPS)
+ if source_fps<=1:source_fps=25.0
+ cap.set(cv2.CAP_PROP_POS_MSEC,start_seconds*1000)
+ raw=target.with_name(target.stem+".tmp.mp4")
+ width,height=640,360
+ fps=source_fps
+ writer=cv2.VideoWriter(str(raw),cv2.VideoWriter_fourcc(*"mp4v"),fps,(width*2,height))
+ if not writer.isOpened():
+  cap.release()
+  raise RuntimeError("Could not encode E02 comparison")
+ count=0
+ nonzero=0
+ try:
+  while count<round(8*fps):
+   ok,frame=cap.read()
+   if not ok:break
+   original=cv2.resize(frame,(width,height))
+   _,_,overlay,lines=pipeline(original)
+   if lines:nonzero+=1
+   cv2.putText(overlay,f"Hough candidates: {len(lines)}",(12,26),cv2.FONT_HERSHEY_SIMPLEX,.65,(255,255,255),2)
+   writer.write(np.hstack((original,overlay)))
+   count+=1
+ finally:
+  cap.release()
+  writer.release()
+ if count<round(7.5*fps) or not raw.is_file():raise RuntimeError("Incomplete E02 scene video: "+target.name)
+ command("ffmpeg","-hide_banner","-loglevel","error","-y","-i",str(raw),"-an",
+         "-c:v","libx264","-preset","veryfast","-crf","27","-pix_fmt","yuv420p","-movflags","+faststart",str(target))
+ command("ffmpeg","-hide_banner","-loglevel","error","-i",str(target),"-f","null","-")
+ raw.unlink()
+ if target.stat().st_size<10000:raise RuntimeError("Empty E02 comparison video: "+target.name)
+ print("E02 scene",target.name,"frames",count,"frames with candidates",nonzero,"(not accuracy)")
+
 def main():
  global FFMPEG
  FFMPEG=shutil.which("ffmpeg")
@@ -411,6 +462,8 @@ def main():
    if not output.exists() or output.stat().st_size<5000:raise RuntimeError("Frame not created: "+filename)
   clip=DOWNLOADS/"solidWhiteRight_8s.mp4"
   command("ffmpeg","-hide_banner","-loglevel","error","-y","-i",str(sources["solidWhiteRight"]),"-t","8","-an","-c:v","libx264","-preset","veryfast","-crf","26","-pix_fmt","yuv420p","-movflags","+faststart",str(clip))
+  stage_e02_scene_video(sources["project_video"],2,DOWNLOADS/"E02_lane_video_curve.mp4")
+  stage_e02_scene_video(sources["harder_challenge_video"],15,DOWNLOADS/"E02_lane_video_complex.mp4")
  for title,units,name in [
   ("# E01 · 道路图像处理 V2.0",E01,"E01_Image_Processing_V2.0.ipynb"),
   ("# E02 · 车道线检测 V2.0",E02,"E02_Lane_Detection_V2.0.ipynb")
