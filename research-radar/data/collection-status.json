@@ -1,14 +1,13 @@
 {
-  "candidate_records": 548,
-  "current_run_discovered": 86,
-  "last_successful_run_utc": "2026-11-23T01:01:17+00:00",
+  "candidate_records": 655,
+  "current_run_discovered": 134,
+  "last_successful_run_utc": "2026-11-30T00:56:09+00:00",
   "review_policy": "all automated leads pending",
   "source_counts": {
-    "github": 35,
-    "huggingface": 33,
-    "openreview": 18
+    "arxiv": 60,
+    "github": 39,
+    "huggingface": 34,
+    "openreview": 1
   },
-  "source_failures": [
-    "arxiv: RuntimeError: arXiv API unavailable on both hosts: https://export.arxiv.org: HTTPError: HTTP Error 429: Unknown Error; https://arxiv.org: TimeoutError: The read operation timed out"
-  ]
+  "source_failures": []
 }
