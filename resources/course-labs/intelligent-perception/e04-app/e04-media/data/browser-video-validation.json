@@ -15,411 +15,23 @@
         "car": 2,
         "person": 0,
         "bicycle": 0,
-        "forward_ms": 61.0
+        "forward_ms": 55.3
       },
       {
         "time_s": 0.5,
         "actual_time_s": 0.5,
         "car": 2,
-        "person": 0,
-        "bicycle": 0,
-        "forward_ms": 54.9
-      },
-      {
-        "time_s": 1.0,
-        "actual_time_s": 1,
-        "car": 2,
-        "person": 0,
-        "bicycle": 0,
-        "forward_ms": 54.9
-      },
-      {
-        "time_s": 1.5,
-        "actual_time_s": 1.5,
-        "car": 1,
-        "person": 0,
-        "bicycle": 0,
-        "forward_ms": 54.0
-      },
-      {
-        "time_s": 2.0,
-        "actual_time_s": 2,
-        "car": 1,
-        "person": 0,
-        "bicycle": 0,
-        "forward_ms": 56.4
-      },
-      {
-        "time_s": 2.5,
-        "actual_time_s": 2.5,
-        "car": 1,
-        "person": 0,
-        "bicycle": 0,
-        "forward_ms": 57.1
-      },
-      {
-        "time_s": 3.0,
-        "actual_time_s": 3,
-        "car": 1,
-        "person": 0,
-        "bicycle": 0,
-        "forward_ms": 57.7
-      },
-      {
-        "time_s": 3.5,
-        "actual_time_s": 3.5,
-        "car": 1,
-        "person": 0,
-        "bicycle": 0,
-        "forward_ms": 60.4
-      },
-      {
-        "time_s": 4.0,
-        "actual_time_s": 4,
-        "car": 1,
-        "person": 0,
-        "bicycle": 0,
-        "forward_ms": 53.6
-      },
-      {
-        "time_s": 4.5,
-        "actual_time_s": 4.5,
-        "car": 2,
-        "person": 0,
-        "bicycle": 0,
-        "forward_ms": 58.0
-      },
-      {
-        "time_s": 5.0,
-        "actual_time_s": 5,
-        "car": 2,
-        "person": 0,
-        "bicycle": 0,
-        "forward_ms": 60.9
-      },
-      {
-        "time_s": 5.5,
-        "actual_time_s": 5.5,
-        "car": 2,
-        "person": 0,
-        "bicycle": 0,
-        "forward_ms": 60.4
-      },
-      {
-        "time_s": 6.0,
-        "actual_time_s": 6,
-        "car": 2,
-        "person": 0,
-        "bicycle": 0,
-        "forward_ms": 54.1
-      },
-      {
-        "time_s": 6.5,
-        "actual_time_s": 6.5,
-        "car": 2,
-        "person": 0,
-        "bicycle": 0,
-        "forward_ms": 58.7
-      },
-      {
-        "time_s": 7.0,
-        "actual_time_s": 7,
-        "car": 2,
-        "person": 0,
-        "bicycle": 0,
-        "forward_ms": 53.5
-      },
-      {
-        "time_s": 7.5,
-        "actual_time_s": 7.5,
-        "car": 2,
-        "person": 0,
-        "bicycle": 0,
-        "forward_ms": 57.9
-      },
-      {
-        "time_s": 8.0,
-        "actual_time_s": 8,
-        "car": 2,
-        "person": 0,
-        "bicycle": 0,
-        "forward_ms": 53.9
-      },
-      {
-        "time_s": 8.5,
-        "actual_time_s": 8.5,
-        "car": 2,
-        "person": 0,
-        "bicycle": 0,
-        "forward_ms": 56.0
-      },
-      {
-        "time_s": 9.0,
-        "actual_time_s": 9,
-        "car": 2,
-        "person": 0,
-        "bicycle": 0,
-        "forward_ms": 53.7
-      },
-      {
-        "time_s": 9.5,
-        "actual_time_s": 9.5,
-        "car": 2,
-        "person": 0,
-        "bicycle": 0,
-        "forward_ms": 57.4
-      },
-      {
-        "time_s": 10.0,
-        "actual_time_s": 10,
-        "car": 2,
-        "person": 0,
-        "bicycle": 0,
-        "forward_ms": 54.2
-      },
-      {
-        "time_s": 10.5,
-        "actual_time_s": 10.5,
-        "car": 2,
-        "person": 0,
-        "bicycle": 0,
-        "forward_ms": 53.7
-      },
-      {
-        "time_s": 11.0,
-        "actual_time_s": 11,
-        "car": 2,
-        "person": 0,
-        "bicycle": 0,
-        "forward_ms": 55.0
-      },
-      {
-        "time_s": 11.5,
-        "actual_time_s": 11.5,
-        "car": 2,
-        "person": 0,
-        "bicycle": 0,
-        "forward_ms": 54.3
-      }
-    ],
-    "B": [
-      {
-        "time_s": 0.0,
-        "actual_time_s": 0,
-        "car": 4,
-        "person": 0,
-        "bicycle": 0,
-        "forward_ms": 53.8
-      },
-      {
-        "time_s": 0.5,
-        "actual_time_s": 0.5,
-        "car": 1,
-        "person": 0,
-        "bicycle": 0,
-        "forward_ms": 53.5
-      },
-      {
-        "time_s": 1.0,
-        "actual_time_s": 1,
-        "car": 2,
-        "person": 0,
-        "bicycle": 0,
-        "forward_ms": 54.3
-      },
-      {
-        "time_s": 1.5,
-        "actual_time_s": 1.5,
-        "car": 3,
-        "person": 0,
-        "bicycle": 0,
-        "forward_ms": 54.9
-      },
-      {
-        "time_s": 2.0,
-        "actual_time_s": 2,
-        "car": 4,
-        "person": 0,
-        "bicycle": 0,
-        "forward_ms": 55.2
-      },
-      {
-        "time_s": 2.5,
-        "actual_time_s": 2.5,
-        "car": 6,
         "person": 0,
         "bicycle": 0,
         "forward_ms": 55.1
       },
       {
-        "time_s": 3.0,
-        "actual_time_s": 3,
-        "car": 4,
-        "person": 0,
-        "bicycle": 0,
-        "forward_ms": 54.5
-      },
-      {
-        "time_s": 3.5,
-        "actual_time_s": 3.5,
-        "car": 3,
-        "person": 0,
-        "bicycle": 0,
-        "forward_ms": 53.9
-      },
-      {
-        "time_s": 4.0,
-        "actual_time_s": 4,
-        "car": 4,
-        "person": 0,
-        "bicycle": 0,
-        "forward_ms": 54.7
-      },
-      {
-        "time_s": 4.5,
-        "actual_time_s": 4.5,
-        "car": 5,
-        "person": 0,
-        "bicycle": 0,
-        "forward_ms": 54.2
-      },
-      {
-        "time_s": 5.0,
-        "actual_time_s": 5,
-        "car": 6,
-        "person": 0,
-        "bicycle": 0,
-        "forward_ms": 53.7
-      },
-      {
-        "time_s": 5.5,
-        "actual_time_s": 5.5,
-        "car": 6,
-        "person": 0,
-        "bicycle": 0,
-        "forward_ms": 53.3
-      },
-      {
-        "time_s": 6.0,
-        "actual_time_s": 6,
-        "car": 5,
-        "person": 0,
-        "bicycle": 0,
-        "forward_ms": 53.8
-      },
-      {
-        "time_s": 6.5,
-        "actual_time_s": 6.5,
-        "car": 4,
-        "person": 0,
-        "bicycle": 0,
-        "forward_ms": 54.3
-      },
-      {
-        "time_s": 7.0,
-        "actual_time_s": 7,
-        "car": 4,
-        "person": 0,
-        "bicycle": 0,
-        "forward_ms": 54.3
-      },
-      {
-        "time_s": 7.5,
-        "actual_time_s": 7.5,
-        "car": 4,
-        "person": 0,
-        "bicycle": 0,
-        "forward_ms": 55.0
-      },
-      {
-        "time_s": 8.0,
-        "actual_time_s": 8,
-        "car": 4,
-        "person": 1,
-        "bicycle": 0,
-        "forward_ms": 54.4
-      },
-      {
-        "time_s": 8.5,
-        "actual_time_s": 8.5,
-        "car": 1,
-        "person": 1,
-        "bicycle": 0,
-        "forward_ms": 54.2
-      },
-      {
-        "time_s": 9.0,
-        "actual_time_s": 9,
-        "car": 3,
-        "person": 2,
-        "bicycle": 0,
-        "forward_ms": 59.0
-      },
-      {
-        "time_s": 9.5,
-        "actual_time_s": 9.5,
-        "car": 2,
-        "person": 2,
-        "bicycle": 0,
-        "forward_ms": 54.2
-      },
-      {
-        "time_s": 10.0,
-        "actual_time_s": 10,
-        "car": 2,
-        "person": 4,
-        "bicycle": 0,
-        "forward_ms": 54.9
-      },
-      {
-        "time_s": 10.5,
-        "actual_time_s": 10.5,
-        "car": 2,
-        "person": 3,
-        "bicycle": 0,
-        "forward_ms": 54.6
-      },
-      {
-        "time_s": 11.0,
-        "actual_time_s": 11,
-        "car": 3,
-        "person": 4,
-        "bicycle": 0,
-        "forward_ms": 56.0
-      },
-      {
-        "time_s": 11.5,
-        "actual_time_s": 11.5,
-        "car": 2,
-        "person": 5,
-        "bicycle": 0,
-        "forward_ms": 54.1
-      }
-    ],
-    "C": [
-      {
-        "time_s": 0.0,
-        "actual_time_s": 0,
-        "car": 0,
-        "person": 0,
-        "bicycle": 0,
-        "forward_ms": 55.0
-      },
-      {
-        "time_s": 0.5,
-        "actual_time_s": 0.5,
-        "car": 0,
-        "person": 0,
-        "bicycle": 0,
-        "forward_ms": 55.2
-      },
-      {
         "time_s": 1.0,
         "actual_time_s": 1,
-        "car": 0,
+        "car": 2,
         "person": 0,
         "bicycle": 0,
-        "forward_ms": 55.0
+        "forward_ms": 56.3
       },
       {
         "time_s": 1.5,
@@ -432,10 +44,398 @@
       {
         "time_s": 2.0,
         "actual_time_s": 2,
+        "car": 1,
+        "person": 0,
+        "bicycle": 0,
+        "forward_ms": 55.5
+      },
+      {
+        "time_s": 2.5,
+        "actual_time_s": 2.5,
+        "car": 1,
+        "person": 0,
+        "bicycle": 0,
+        "forward_ms": 55.4
+      },
+      {
+        "time_s": 3.0,
+        "actual_time_s": 3,
+        "car": 1,
+        "person": 0,
+        "bicycle": 0,
+        "forward_ms": 55.1
+      },
+      {
+        "time_s": 3.5,
+        "actual_time_s": 3.5,
+        "car": 1,
+        "person": 0,
+        "bicycle": 0,
+        "forward_ms": 55.8
+      },
+      {
+        "time_s": 4.0,
+        "actual_time_s": 4,
+        "car": 1,
+        "person": 0,
+        "bicycle": 0,
+        "forward_ms": 55.3
+      },
+      {
+        "time_s": 4.5,
+        "actual_time_s": 4.5,
+        "car": 2,
+        "person": 0,
+        "bicycle": 0,
+        "forward_ms": 55.6
+      },
+      {
+        "time_s": 5.0,
+        "actual_time_s": 5,
+        "car": 2,
+        "person": 0,
+        "bicycle": 0,
+        "forward_ms": 55.3
+      },
+      {
+        "time_s": 5.5,
+        "actual_time_s": 5.5,
+        "car": 2,
+        "person": 0,
+        "bicycle": 0,
+        "forward_ms": 56.6
+      },
+      {
+        "time_s": 6.0,
+        "actual_time_s": 6,
+        "car": 2,
+        "person": 0,
+        "bicycle": 0,
+        "forward_ms": 58.8
+      },
+      {
+        "time_s": 6.5,
+        "actual_time_s": 6.5,
+        "car": 2,
+        "person": 0,
+        "bicycle": 0,
+        "forward_ms": 57.4
+      },
+      {
+        "time_s": 7.0,
+        "actual_time_s": 7,
+        "car": 2,
+        "person": 0,
+        "bicycle": 0,
+        "forward_ms": 55.6
+      },
+      {
+        "time_s": 7.5,
+        "actual_time_s": 7.5,
+        "car": 2,
+        "person": 0,
+        "bicycle": 0,
+        "forward_ms": 55.8
+      },
+      {
+        "time_s": 8.0,
+        "actual_time_s": 8,
+        "car": 2,
+        "person": 0,
+        "bicycle": 0,
+        "forward_ms": 56.1
+      },
+      {
+        "time_s": 8.5,
+        "actual_time_s": 8.5,
+        "car": 2,
+        "person": 0,
+        "bicycle": 0,
+        "forward_ms": 55.3
+      },
+      {
+        "time_s": 9.0,
+        "actual_time_s": 9,
+        "car": 2,
+        "person": 0,
+        "bicycle": 0,
+        "forward_ms": 55.3
+      },
+      {
+        "time_s": 9.5,
+        "actual_time_s": 9.5,
+        "car": 2,
+        "person": 0,
+        "bicycle": 0,
+        "forward_ms": 56.6
+      },
+      {
+        "time_s": 10.0,
+        "actual_time_s": 10,
+        "car": 2,
+        "person": 0,
+        "bicycle": 0,
+        "forward_ms": 55.7
+      },
+      {
+        "time_s": 10.5,
+        "actual_time_s": 10.5,
+        "car": 2,
+        "person": 0,
+        "bicycle": 0,
+        "forward_ms": 59.2
+      },
+      {
+        "time_s": 11.0,
+        "actual_time_s": 11,
+        "car": 2,
+        "person": 0,
+        "bicycle": 0,
+        "forward_ms": 60.3
+      },
+      {
+        "time_s": 11.5,
+        "actual_time_s": 11.5,
+        "car": 2,
+        "person": 0,
+        "bicycle": 0,
+        "forward_ms": 60.1
+      }
+    ],
+    "B": [
+      {
+        "time_s": 0.0,
+        "actual_time_s": 0,
+        "car": 4,
+        "person": 0,
+        "bicycle": 0,
+        "forward_ms": 54.0
+      },
+      {
+        "time_s": 0.5,
+        "actual_time_s": 0.5,
+        "car": 1,
+        "person": 0,
+        "bicycle": 0,
+        "forward_ms": 54.8
+      },
+      {
+        "time_s": 1.0,
+        "actual_time_s": 1,
+        "car": 2,
+        "person": 0,
+        "bicycle": 0,
+        "forward_ms": 54.7
+      },
+      {
+        "time_s": 1.5,
+        "actual_time_s": 1.5,
+        "car": 3,
+        "person": 0,
+        "bicycle": 0,
+        "forward_ms": 54.9
+      },
+      {
+        "time_s": 2.0,
+        "actual_time_s": 2,
+        "car": 4,
+        "person": 0,
+        "bicycle": 0,
+        "forward_ms": 54.8
+      },
+      {
+        "time_s": 2.5,
+        "actual_time_s": 2.5,
+        "car": 6,
+        "person": 0,
+        "bicycle": 0,
+        "forward_ms": 54.7
+      },
+      {
+        "time_s": 3.0,
+        "actual_time_s": 3,
+        "car": 4,
+        "person": 0,
+        "bicycle": 0,
+        "forward_ms": 55.5
+      },
+      {
+        "time_s": 3.5,
+        "actual_time_s": 3.5,
+        "car": 3,
+        "person": 0,
+        "bicycle": 0,
+        "forward_ms": 54.7
+      },
+      {
+        "time_s": 4.0,
+        "actual_time_s": 4,
+        "car": 4,
+        "person": 0,
+        "bicycle": 0,
+        "forward_ms": 55.2
+      },
+      {
+        "time_s": 4.5,
+        "actual_time_s": 4.5,
+        "car": 5,
+        "person": 0,
+        "bicycle": 0,
+        "forward_ms": 54.4
+      },
+      {
+        "time_s": 5.0,
+        "actual_time_s": 5,
+        "car": 6,
+        "person": 0,
+        "bicycle": 0,
+        "forward_ms": 54.9
+      },
+      {
+        "time_s": 5.5,
+        "actual_time_s": 5.5,
+        "car": 6,
+        "person": 0,
+        "bicycle": 0,
+        "forward_ms": 54.9
+      },
+      {
+        "time_s": 6.0,
+        "actual_time_s": 6,
+        "car": 5,
+        "person": 0,
+        "bicycle": 0,
+        "forward_ms": 55.0
+      },
+      {
+        "time_s": 6.5,
+        "actual_time_s": 6.5,
+        "car": 4,
+        "person": 0,
+        "bicycle": 0,
+        "forward_ms": 55.3
+      },
+      {
+        "time_s": 7.0,
+        "actual_time_s": 7,
+        "car": 4,
+        "person": 0,
+        "bicycle": 0,
+        "forward_ms": 54.7
+      },
+      {
+        "time_s": 7.5,
+        "actual_time_s": 7.5,
+        "car": 4,
+        "person": 0,
+        "bicycle": 0,
+        "forward_ms": 54.5
+      },
+      {
+        "time_s": 8.0,
+        "actual_time_s": 8,
+        "car": 4,
+        "person": 1,
+        "bicycle": 0,
+        "forward_ms": 55.1
+      },
+      {
+        "time_s": 8.5,
+        "actual_time_s": 8.5,
+        "car": 1,
+        "person": 1,
+        "bicycle": 0,
+        "forward_ms": 54.7
+      },
+      {
+        "time_s": 9.0,
+        "actual_time_s": 9,
+        "car": 3,
+        "person": 2,
+        "bicycle": 0,
+        "forward_ms": 55.1
+      },
+      {
+        "time_s": 9.5,
+        "actual_time_s": 9.5,
+        "car": 2,
+        "person": 2,
+        "bicycle": 0,
+        "forward_ms": 55.1
+      },
+      {
+        "time_s": 10.0,
+        "actual_time_s": 10,
+        "car": 2,
+        "person": 4,
+        "bicycle": 0,
+        "forward_ms": 55.1
+      },
+      {
+        "time_s": 10.5,
+        "actual_time_s": 10.5,
+        "car": 2,
+        "person": 3,
+        "bicycle": 0,
+        "forward_ms": 54.7
+      },
+      {
+        "time_s": 11.0,
+        "actual_time_s": 11,
+        "car": 3,
+        "person": 4,
+        "bicycle": 0,
+        "forward_ms": 54.7
+      },
+      {
+        "time_s": 11.5,
+        "actual_time_s": 11.5,
+        "car": 2,
+        "person": 5,
+        "bicycle": 0,
+        "forward_ms": 55.1
+      }
+    ],
+    "C": [
+      {
+        "time_s": 0.0,
+        "actual_time_s": 0,
         "car": 0,
         "person": 0,
         "bicycle": 0,
-        "forward_ms": 58.9
+        "forward_ms": 54.6
+      },
+      {
+        "time_s": 0.5,
+        "actual_time_s": 0.5,
+        "car": 0,
+        "person": 0,
+        "bicycle": 0,
+        "forward_ms": 54.8
+      },
+      {
+        "time_s": 1.0,
+        "actual_time_s": 1,
+        "car": 0,
+        "person": 0,
+        "bicycle": 0,
+        "forward_ms": 55.6
+      },
+      {
+        "time_s": 1.5,
+        "actual_time_s": 1.5,
+        "car": 1,
+        "person": 0,
+        "bicycle": 0,
+        "forward_ms": 55.0
+      },
+      {
+        "time_s": 2.0,
+        "actual_time_s": 2,
+        "car": 0,
+        "person": 0,
+        "bicycle": 0,
+        "forward_ms": 55.3
       },
       {
         "time_s": 2.5,
@@ -443,7 +443,7 @@
         "car": 0,
         "person": 0,
         "bicycle": 0,
-        "forward_ms": 54.9
+        "forward_ms": 54.7
       },
       {
         "time_s": 3.0,
@@ -451,7 +451,7 @@
         "car": 0,
         "person": 0,
         "bicycle": 0,
-        "forward_ms": 54.9
+        "forward_ms": 56.1
       },
       {
         "time_s": 3.5,
@@ -459,7 +459,7 @@
         "car": 0,
         "person": 0,
         "bicycle": 0,
-        "forward_ms": 54.9
+        "forward_ms": 54.8
       },
       {
         "time_s": 4.0,
@@ -467,7 +467,7 @@
         "car": 0,
         "person": 0,
         "bicycle": 0,
-        "forward_ms": 55.1
+        "forward_ms": 54.7
       },
       {
         "time_s": 4.5,
@@ -475,7 +475,7 @@
         "car": 0,
         "person": 0,
         "bicycle": 0,
-        "forward_ms": 54.9
+        "forward_ms": 55.2
       },
       {
         "time_s": 5.0,
@@ -483,7 +483,7 @@
         "car": 0,
         "person": 1,
         "bicycle": 0,
-        "forward_ms": 55.0
+        "forward_ms": 54.7
       },
       {
         "time_s": 5.5,
@@ -491,7 +491,7 @@
         "car": 0,
         "person": 0,
         "bicycle": 0,
-        "forward_ms": 54.8
+        "forward_ms": 55.5
       },
       {
         "time_s": 6.0,
@@ -499,7 +499,7 @@
         "car": 0,
         "person": 0,
         "bicycle": 0,
-        "forward_ms": 55.0
+        "forward_ms": 55.4
       },
       {
         "time_s": 6.5,
@@ -515,7 +515,7 @@
         "car": 0,
         "person": 0,
         "bicycle": 0,
-        "forward_ms": 55.1
+        "forward_ms": 54.9
       },
       {
         "time_s": 7.5,
@@ -523,7 +523,7 @@
         "car": 0,
         "person": 1,
         "bicycle": 0,
-        "forward_ms": 55.1
+        "forward_ms": 55.3
       },
       {
         "time_s": 8.0,
@@ -539,7 +539,7 @@
         "car": 0,
         "person": 0,
         "bicycle": 0,
-        "forward_ms": 55.3
+        "forward_ms": 54.9
       },
       {
         "time_s": 9.0,
@@ -547,7 +547,7 @@
         "car": 0,
         "person": 0,
         "bicycle": 0,
-        "forward_ms": 55.0
+        "forward_ms": 54.4
       },
       {
         "time_s": 9.5,
@@ -555,7 +555,7 @@
         "car": 0,
         "person": 0,
         "bicycle": 0,
-        "forward_ms": 54.8
+        "forward_ms": 55.1
       },
       {
         "time_s": 10.0,
@@ -563,7 +563,7 @@
         "car": 0,
         "person": 0,
         "bicycle": 0,
-        "forward_ms": 54.6
+        "forward_ms": 55.4
       },
       {
         "time_s": 10.5,
@@ -571,7 +571,7 @@
         "car": 0,
         "person": 1,
         "bicycle": 0,
-        "forward_ms": 55.2
+        "forward_ms": 55.3
       },
       {
         "time_s": 11.0,
@@ -579,7 +579,7 @@
         "car": 0,
         "person": 0,
         "bicycle": 0,
-        "forward_ms": 54.9
+        "forward_ms": 55.1
       },
       {
         "time_s": 11.5,
@@ -587,7 +587,7 @@
         "car": 0,
         "person": 1,
         "bicycle": 0,
-        "forward_ms": 55.0
+        "forward_ms": 54.9
       }
     ]
   },
