@@ -82,11 +82,12 @@ footer{font-size:11px;color:#788ca0;text-align:center;margin-top:40px}
 <p class="muted">九张真实道路图使用同一组参数。拖动右侧滑块后，九图将自动重新检测；候选数量不代表准确率。</p>
 <button class="btn primary" id="runNine">重新计算九图</button><p id="nine-status" role="status" aria-live="polite"></p><div id="generalization"></div></div>
 <div id="video-info"><h2 style="margin-top:26px">连续视频 · 检测效果对比</h2>
-<p class="muted">左侧是 Python/OpenCV 逐帧处理后生成的车道线视频，右侧是对应的原始道路视频。点击左侧播放，两路画面同步对照。视频为预计算结果；右侧滑块只影响上方图片和九图实验，不会修改预录 MP4。</p>
-<div class="video-compare">
-<figure><figcaption>车道线检测结果（控制播放）</figcaption><video id="video-processed-interactive" controls preload="metadata" playsinline poster="../images/01_solidWhiteRight_straight_white.jpg" src="../downloads/E02_lane_video_processed.mp4"></video></figure>
-<figure><figcaption>原始道路视频（同步对照）</figcaption><video id="video-original-interactive" muted preload="metadata" playsinline poster="../images/01_solidWhiteRight_straight_white.jpg" src="../downloads/solidWhiteRight_8s.mp4"></video></figure>
-</div><p class="muted" id="video-status" role="status">处理视频采用预先生成的检测结果，和浏览器当前参数独立。</p></div>
+<p class="muted">选择道路类型，观察同一个 E02 Canny → ROI → Hough 算法在三类场景中的表现。视频左半部分为原始画面，右半部分为实际逐帧检测结果，两侧天然同步。复杂弯道允许漏检、误检，不进行人工补线。</p>
+<label for="video-scene">选择道路视频场景</label>
+<select id="video-scene"><option value="straight">01 · 直道 / 白线</option><option value="curve">02 · 普通弯道</option><option value="complex">03 · 复杂连续 S 弯</option></select>
+<div style="display:grid;grid-template-columns:1fr 1fr;text-align:center;gap:10px;margin:12px 0 6px;font-size:12px;font-weight:700;color:#415d77"><span>原始道路视频</span><span>E02 · 实际 Hough 检测结果</span></div>
+<video id="video-processed-interactive" class="video" controls preload="metadata" playsinline style="max-width:none;width:100%;aspect-ratio:32/9;object-fit:contain;background:#121922" src="../downloads/E02_lane_video_processed.mp4"></video>
+<p class="muted" id="video-status" role="status">直道 · 8 秒 · Python/OpenCV 预计算视频；与上方实时图像参数独立。</p></div>
 </section></div>
 <footer>学生实验 · 原始图像出自 Udacity CarND 视频（MIT）· 浏览器使用 JavaScript/Canvas，数值不保证与 Python OpenCV 完全一致</footer>
 </main>
@@ -263,7 +264,22 @@ function calc(data,kind,v){
  }
  return "";
 }
-function load(){let idx=Number(byId("scene").value),filename=FILES[idx][0];byId("metrics").textContent="正在加载真实道路图片："+filename;let im=new Image();im.onload=()=>{image=rgbToImage(im);schedule()};im.onerror=()=>{byId("metrics").textContent="图片加载失败："+filename+"。请刷新页面，或检查资源文件。";console.error("Cannot load road image:",filename,im.src)};const src=(window.MVAI_INLINE_IMAGES&&window.MVAI_INLINE_IMAGES[filename])||"../images/"+filename;byId("sceneThumb").src=src;im.src=src}
+let sceneLoadToken=0;
+function load(){
+ const idx=Number(byId("scene").value),filename=FILES[idx][0],token=++sceneLoadToken;
+ image=null;
+ byId("metrics").textContent="正在读取真实道路图片："+filename;
+ const embedded=window.MVAI_INLINE_IMAGES?.[filename];
+ byId("sceneThumb").src=embedded||"../images/"+filename;
+ getNineImage(idx).then(raw=>{
+  if(token!==sceneLoadToken)return;
+  image=raw;schedule();
+ }).catch(e=>{
+  if(token!==sceneLoadToken)return;
+  byId("metrics").textContent="道路图像像素读取失败："+e.message+"。请尝试刷新页面。";
+  console.error("Road scene pixel access failed",e);
+ });
+}
 function spec(){return SPEC[lab].find(x=>x.id===exp)||SPEC[lab][0]}
 function schedule(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(!image)return;try{latestValues=[...byId("params").querySelectorAll("input")].map(x=>Number(x.value));byId("metrics").textContent=calc(image,exp,latestValues);if(lab==="e02"&&exp==="generalization")queueNine(180)}catch(e){byId("metrics").textContent="实验计算失败："+e.message;console.error(e)}})}
 function configure(defaultScene=true){
@@ -298,14 +314,43 @@ if(!singleLab){
 byId("reset").onclick=()=>configure(false);
 byId("full").onclick=()=>{const p=document.querySelector(".panel");p.requestFullscreen?.()};
 byId("save").onclick=()=>{const c=document.createElement("canvas");c.width=2*W;c.height=2*H;let ctx=c.getContext("2d");["original","stage1","stage2","stage3"].forEach((id,i)=>ctx.drawImage(byId(id),(i%2)*W,Math.floor(i/2)*H));let a=document.createElement("a");a.download=lab+"-"+exp+".png";a.href=c.toDataURL("image/png");a.click()};
+function decodeImage(src,cors=false){
+ return new Promise((resolve,reject)=>{
+  const im=new Image();
+  if(cors)im.crossOrigin="anonymous";
+  const timer=setTimeout(()=>reject(Error("图像读取超时")),12000);
+  im.onload=()=>{clearTimeout(timer);try{resolve(rgbToImage(im))}catch(e){reject(e)}};
+  im.onerror=()=>{clearTimeout(timer);reject(Error("图像加载失败"))};
+  im.src=src;
+ });
+}
 async function getNineImage(i){
  if(nineCache.has(i))return nineCache.get(i);
- const filename=FILES[i][0];
- const im=new Image();
- const loaded=new Promise(resolve=>{im.onload=()=>resolve(true);im.onerror=()=>resolve(false)});
- im.src=(window.MVAI_INLINE_IMAGES&&window.MVAI_INLINE_IMAGES[filename])||"../images/"+filename;
- if(!(await loaded)||!im.naturalWidth)throw Error("道路图片读取失败："+filename);
- const pixels=rgbToImage(im);nineCache.set(i,pixels);return pixels;
+ const filename=FILES[i][0],inline=window.MVAI_INLINE_IMAGES?.[filename];
+ const pending=(async()=>{
+  // Inline data is the authoritative path in every generated static build.
+  if(inline)return await decodeImage(inline);
+  const url=new URL("../images/"+filename,location.href);
+  const candidates=[url.href];
+  if(["raw.githack.com","rawcdn.githack.com"].includes(url.hostname)){
+   candidates.push("https://raw.githubusercontent.com"+url.pathname);
+  }
+  const failures=[];
+  for(const u of candidates){
+   try{
+    const r=await fetch(u,{mode:"cors",signal:AbortSignal.timeout(10000)});
+    if(!r.ok)throw Error("HTTP "+r.status);
+    const blob=await r.blob();
+    if(!blob.type.startsWith("image/")&&!/\.jpg$/i.test(filename))throw Error("不是图像");
+    const objectUrl=URL.createObjectURL(blob);
+    try{return await decodeImage(objectUrl)}finally{URL.revokeObjectURL(objectUrl)}
+   }catch(e){failures.push(e.message)}
+   try{return await decodeImage(u,true)}catch(e){failures.push(e.message)}
+  }
+  throw Error(filename+"："+failures.join(" / "));
+ })();
+ nineCache.set(i,pending);
+ try{return await pending}catch(e){nineCache.delete(i);throw e}
 }
 function queueNine(delay=0){
  clearTimeout(nineTimer);
@@ -346,24 +391,25 @@ async function renderNine(token){
 }
 byId("runNine").onclick=()=>queueNine(0);
 const processedVideo=byId("video-processed-interactive");
-const originalVideo=byId("video-original-interactive");
-processedVideo.addEventListener("play",()=>{
- if(Number.isFinite(processedVideo.currentTime)){
-  try{originalVideo.currentTime=processedVideo.currentTime}catch(e){}
- }
- originalVideo.play().catch(()=>{byId("video-status").textContent="原始视频未能自动同步，可点击右侧视频自行播放。"});
+const videoScenes={
+ straight:{name:"直道",file:"E02_lane_video_processed.mp4"},
+ curve:{name:"普通弯道",file:"E02_lane_video_curve.mp4"},
+ complex:{name:"复杂连续 S 弯",file:"E02_lane_video_complex.mp4"}
+};
+const videoSceneSelect=byId("video-scene");
+function setVideoScene(){
+ const scene=videoScenes[videoSceneSelect.value]||videoScenes.straight;
+ processedVideo.pause();processedVideo.removeAttribute("poster");
+ processedVideo.src="../downloads/"+scene.file;
+ processedVideo.load();
+ byId("video-status").textContent=scene.name+" · 8 秒 · Python/OpenCV 预计算视频；与上方实时图像参数独立。";
+}
+videoSceneSelect.addEventListener("change",setVideoScene);
+processedVideo.addEventListener("error",()=>{
+ const scene=videoScenes[videoSceneSelect.value]||videoScenes.straight;
+ byId("video-status").textContent=scene.name+"视频加载失败："+scene.file+"；请检查当前 DEV 构建是否已生成该场景。";
 });
-processedVideo.addEventListener("pause",()=>originalVideo.pause());
-processedVideo.addEventListener("seeking",()=>{
- if(originalVideo.readyState>=1)originalVideo.currentTime=processedVideo.currentTime;
-});
-processedVideo.addEventListener("timeupdate",()=>{
- if(originalVideo.readyState>=1&&Math.abs(originalVideo.currentTime-processedVideo.currentTime)>.35)
-  originalVideo.currentTime=processedVideo.currentTime;
-});
-processedVideo.addEventListener("ended",()=>originalVideo.pause());
-processedVideo.addEventListener("error",()=>{byId("video-status").textContent="车道线检测视频加载失败，请检查 E02_lane_video_processed.mp4 是否已生成。"});
-
 setupLab(lab,q.get("exp"));
 if(singleLab&&lab==="e01")byId("video-info").hidden=true;
+else if(lab==="e02")setVideoScene();
 </script></body></html>
