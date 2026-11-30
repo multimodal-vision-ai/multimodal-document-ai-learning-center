@@ -243,12 +243,20 @@ try:
   assert all(x["visible"]>1000 for x in initial_canvases),("One or more E03 image canvases are blank",initial_canvases)
   page.wait_for_function("""() => { const f=document.querySelector("#e03-lab-frame"); if(!f||!f.contentDocument)return false; const c=f.contentDocument.querySelector("#source"); if(!c)return false; const a=c.getContext("2d").getImageData(0,0,c.width,c.height).data; let n=0; for(let i=0;i<a.length;i+=160)if(a[i]||a[i+1]||a[i+2])n++; return n>500; }""",timeout=40000)
   assert not frame.locator("header").is_visible(),"Repeated E03 interactive header inside iframe"
+  # Verify the causal chain, not just whether a canvas was repainted.
+  window=frame.locator("#windowCanvas")
+  assert window.get_attribute("data-input")=="warped-binary","E03 search must use the perspective-warped binary"
+  initial_hash=window.get_attribute("data-mask-hash")
+  assert initial_hash and int(window.get_attribute("data-foreground"))>100,"E03 bird-eye candidate mask is empty"
+  assert window.get_attribute("data-geometry") in ("valid","unreliable"),"Missing geometric validity status"
   frame.locator('[data-tab="threshold"]').click()
   frame.locator("#light").wait_for(state="visible")
   before=frame.locator("#binary").evaluate("(c)=>c.toDataURL()")
   frame.locator("#light").evaluate("(el)=>{el.value=\"220\";el.dispatchEvent(new Event(\"input\",{bubbles:true}))}")
   after=frame.locator("#binary").evaluate("(c)=>c.toDataURL()")
   assert before!=after,"E03 threshold slider did not change browser output"
+  threshold_hash=window.get_attribute("data-mask-hash")
+  assert threshold_hash!=initial_hash,"Threshold slider failed to update the downstream bird-eye mask"
   frame.locator('[data-tab="perspective"]').click()
   before=frame.locator("#quad").evaluate("(c)=>c.toDataURL()")
   frame.locator("#top").evaluate("(el)=>{el.value=\"68\";el.dispatchEvent(new Event(\"input\",{bubbles:true}))}")
@@ -258,11 +266,16 @@ try:
   frame.locator("#topwidth").evaluate("(el)=>{el.value=\"34\";el.dispatchEvent(new Event(\"input\",{bubbles:true}))}")
   warped_after=frame.locator("#bird").evaluate("(c)=>c.toDataURL()")
   assert warped_before!=warped_after,"E03 homography output did not respond to perspective controls"
+  perspective_hash=window.get_attribute("data-mask-hash")
+  assert perspective_hash!=threshold_hash,"Perspective parameters did not reach sliding-window input"
+  print("E03 warped-mask chain verified:",initial_hash,threshold_hash,perspective_hash)
   frame.locator('[data-tab="windows"]').click()
   before=frame.locator("#windowCanvas").evaluate("(c)=>c.toDataURL()")
   frame.locator("#nwin").evaluate("(el)=>{el.value=\"14\";el.dispatchEvent(new Event(\"input\",{bubbles:true}))}")
   after=frame.locator("#windowCanvas").evaluate("(c)=>c.toDataURL()")
   assert before!=after,"E03 sliding-window control did not change visualization"
+  assert window.get_attribute("data-mask-hash")==perspective_hash,"Window count must not alter upstream binary mask"
+  assert "鸟瞰二值图" in frame.locator("#windowStats").inner_text(),"Missing bird-eye mask provenance"
   frame.locator("#scene").select_option("complex")
   frame.locator('#loadStats[data-state="ready"][data-scene="complex"]').wait_for(timeout=45000)
   frame.locator('[data-tab="video"]').click()
@@ -284,7 +297,12 @@ try:
   frame.locator('[data-tab="perspective"]').click()
   assert frame.locator("#bird").evaluate("""c=>{const a=c.getContext("2d").getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<a.length;i+=4)if(a[i]||a[i+1]||a[i+2])n++;return n>30000}"""),"Perspective output is blank"
   frame.locator('[data-tab="windows"]').click()
-  assert frame.locator("#fitCanvas").evaluate("""c=>{const a=c.getContext("2d").getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<a.length;i+=4)if(a[i]||a[i+1]||a[i+2])n++;return n>30000}"""),"Pixel search / curve fit output is blank"
+  # A valid sparse binary road mask is expected; requiring 30,000 non-black
+  # pixels rewarded the old sky/trees bug. Require actual mask/geometry state.
+  assert int(window.get_attribute("data-foreground"))>100,"Complex scene bird-eye mask is empty"
+  assert frame.locator("#fitCanvas").evaluate("""c=>{const a=c.getContext("2d").getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<a.length;i+=4)if(a[i]||a[i+1]||a[i+2])n++;return n>100}"""),"Pixel search / curve fit output is blank"
+  assert window.get_attribute("data-geometry") in ("valid","unreliable"),"Complex scene geometry check missing"
+  print("E03 complex scene geometry:",window.get_attribute("data-geometry"),frame.locator("#windowStats").inner_text())
   frame.locator("#margin").evaluate('(e)=>{e.value="115";e.dispatchEvent(new Event("input",{bubbles:true}))}')
   assert "窗口选中像素" in frame.locator("#windowStats").inner_text(),"Pixel-search feedback missing"
   frame.locator('[data-tab="video"]').click()
