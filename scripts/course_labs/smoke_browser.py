@@ -84,16 +84,31 @@ try:
     page.wait_for_function('document.querySelectorAll("#generalization figure").length===9 && document.getElementById("nine-status").textContent.includes("九图计算完成")',timeout=90000)
     counts_high=page.locator("#generalization figure").evaluate_all("(fs)=>fs.map(f=>Number(f.dataset.candidates))")
     assert counts!=counts_high,("Nine-scene parameters do not affect results",counts,counts_high)
-    assert page.locator("#video-processed-interactive").get_attribute("src")=="../downloads/E02_lane_video_processed.mp4"
-    assert page.locator("#video-original-interactive").get_attribute("src")=="../downloads/solidWhiteRight_8s.mp4"
-    result=page.locator("#video-processed-interactive").evaluate("""async v=>{
+    assert page.locator("#video-processed-interactive").count()==1, "Video comparison must use one synchronized video"
+    assert page.locator("#video-original-interactive").count()==0, "Duplicate original video player"
+    assert page.locator("#video-scene option").count()==3, "Missing road video scenes"
+    video_bytes={}
+    for scene,filename in (("straight","E02_lane_video_processed.mp4"),("curve","E02_lane_video_curve.mp4"),("complex","E02_lane_video_complex.mp4")):
+     page.select_option("#video-scene",scene)
+     assert page.locator("#video-processed-interactive").get_attribute("src")=="../downloads/"+filename
+     result=page.locator("#video-processed-interactive").evaluate("""async v=>{
       const r=await fetch(v.src,{cache:'no-store'});
       if(!r.ok)return {ok:false,status:r.status};
       const b=new Uint8Array(await r.arrayBuffer());
       return {ok:true,bytes:b.length,signature:String.fromCharCode(...b.slice(4,8))};
-    }""")
-    assert result.get("ok") and result.get("bytes",0)>10000 and result.get("signature")=="ftyp",("Processed video asset invalid",result)
-    print("E02 causal visual regression passed:",check,"nine images",counts,"=>",counts_high,"video bytes",result["bytes"])
+     }""")
+     assert result.get("ok") and result.get("bytes",0)>10000 and result.get("signature")=="ftyp",("Processed video asset invalid",scene,result)
+     video_bytes[scene]=result["bytes"]
+    assert len(set(video_bytes.values()))==3, ("Road video comparisons unexpectedly identical",video_bytes)
+    print("E02 causal visual regression passed:",check,"nine images",counts,"=>",counts_high,"three scene video bytes",video_bytes)
+   if lab=="e02":
+    assert page.evaluate("Object.keys(window.MVAI_INLINE_IMAGES || {}).length") == 9,"Generated preview must retain all nine inline image assets"
+    # Verify a new scene actually updates pixels; changing a slider before image
+    # decode must not leave the four canvases blank.
+    page.select_option("#experiment","generalization")
+    page.select_option("#scene","2")
+    page.wait_for_function('document.getElementById("metrics").textContent.includes("Hough 候选")',timeout=45000)
+    assert page.locator("#original").evaluate("(c)=>{const a=c.getContext('2d').getImageData(0,0,c.width,c.height).data;return a.some((v,i)=>i%4!==3&&v>0)}")
    print("Browser exercises passed:",lab)
    if errors:raise AssertionError("JavaScript runtime errors: "+repr(errors))
   for lab in ("e01","e02"):
