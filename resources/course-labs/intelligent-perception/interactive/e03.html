@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>E03 浏览器交互实验 · MVAI</title>
-<meta name="e03-build" content="E03-SELFCONTAINED-20261124C">
+<meta name="e03-build" content="E03-BIRDSEYE-20261130D">
 <style>
 :root{--ink:#1c3043;--sub:#647d93;--line:#dce6ef;--blue:#1767ac;--bg:#f5f8fa}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,"Microsoft Yahei",sans-serif;color:var(--ink)}
@@ -63,22 +63,22 @@ video{width:100%;display:block;background:#111;border-radius:8px}
 <h2>实验 03 · 透视变换与道路俯视图</h2>
 <p>拖动参数，观察原图中的四边形源区域如何变化。右侧俯视图由浏览器端根据当前四边形源区域实时计算生成；调整顶部位置、顶部宽度和底部宽度，观察透视映射结果同步变化。</p>
 <div class="controls">
-<div class="control"><label>梯形顶部位置 <output id="topval">56%</output></label><input id="top" type="range" disabled min="38" max="76" value="56"></div>
-<div class="control"><label>顶部宽度 <output id="widthval">24%</output></label><input id="topwidth" type="range" disabled min="12" max="42" value="24"></div>
-<div class="control"><label>底部宽度 <output id="bottomval">90%</output></label><input id="bottom" type="range" disabled min="65" max="99" value="90"></div>
+<div class="control"><label>梯形顶部位置 <output id="topval">64%</output></label><input id="top" type="range" disabled min="38" max="76" value="64"></div>
+<div class="control"><label>顶部宽度 <output id="widthval">9%</output></label><input id="topwidth" type="range" disabled min="6" max="42" value="9"></div>
+<div class="control"><label>底部宽度 <output id="bottomval">72%</output></label><input id="bottom" type="range" disabled min="55" max="99" value="72"></div>
 </div>
 <div class="grid" style="margin-top:14px"><figure><canvas id="quad" width="640" height="360"></canvas><div class="render-message" role="status">正在初始化图像计算…</div><figcaption>原图与可调源区域</figcaption></figure><figure><canvas id="bird" width="640" height="360"></canvas><div class="render-message" role="status">正在初始化图像计算…</div><figcaption>浏览器端实时透视变换结果</figcaption></figure></div>
 <div class="note" id="perspectiveStats">源点过高或过低、顶部过宽或过窄，都会改变实时俯视图中的道路几何形状。请比较不同场景下同一组透视参数的适用性。</div>
 </section>
 <section class="panel hidden" id="windows">
 <h2>实验 04 · 滑动窗口与车道线像素搜索</h2>
-<p>改变窗口数量与搜索宽度，观察窗口如何沿候选像素向上移动。窗口中心由当前二值图下半部分的左右像素直方图初始化，并根据窗口内像素重新定位。</p>
+<p>本实验直接使用实验 02 的候选二值图，经实验 03 的透视变换生成鸟瞰二值图。窗口从鸟瞰图下半部分的左右像素直方图峰值出发，自下向上搜索。调整窗口数量和半宽，观察候选像素与拟合曲线；也可以返回实验 02、03 修改参数，再观察本实验结果。</p>
 <div class="controls">
 <div class="control"><label>窗口层数 <output id="nval">9</output></label><input id="nwin" type="range" disabled min="4" max="18" value="9"></div>
 <div class="control"><label>窗口半宽（像素） <output id="mval">55</output></label><input id="margin" type="range" disabled min="20" max="120" value="55"></div>
 </div>
-<div class="grid" style="margin-top:14px"><figure><canvas id="windowCanvas" width="640" height="360"></canvas><div class="render-message" role="status">正在初始化图像计算…</div><figcaption>动态滑动窗口与搜索区域（绿色 / 蓝色）</figcaption></figure><figure><canvas id="fitCanvas" width="640" height="360"></canvas><div class="render-message" role="status">正在初始化图像计算…</div><figcaption>被选中左右候选像素及二次拟合曲线</figcaption></figure></div><div class="note" id="windowStats">调整窗口层数和半宽，观察搜索区域、选中像素及拟合曲线变化。</div>
-<div class="note">窗口可以跟随高密度像素移动，但也可能被护栏、阴影边缘或路面接缝吸引。复杂弯道中的漂移现象保留为课后探索案例。</div>
+<div class="grid" style="margin-top:14px"><figure><canvas id="windowCanvas" width="640" height="360"></canvas><div class="render-message" role="status">正在初始化图像计算…</div><figcaption>鸟瞰二值图 · 滑动窗口搜索（左绿 / 右蓝）</figcaption></figure><figure><canvas id="fitCanvas" width="640" height="360"></canvas><div class="render-message" role="status">正在初始化图像计算…</div><figcaption>鸟瞰二值图 · 左右候选像素与二次拟合（左橙 / 右蓝）</figcaption></figure></div><div class="note" id="windowStats">调整窗口层数和半宽，观察搜索区域、选中像素及拟合曲线变化。</div>
+<div class="note">曲线拟合通过几何检查并不等于检测准确。宽度异常、交叉或像素不足时明确提示失败，候选曲线以虚线显示。复杂弯道中的漂移和误检保留为探索案例；不人工补线。</div>
 </section>
 <section class="panel hidden" id="video">
 <h2>实验 05 · 连续视频观察</h2>
@@ -95,7 +95,7 @@ video{width:100%;display:block;background:#111;border-radius:8px}
  const labels={straight:"直道",curve:"普通弯道",complex:"复杂弯道"};
  const paths={straight:{image:"scene-straight-original.jpg",binary:"scene-straight-binary.png",bird:"scene-straight-bird-eye.png",fit:"scene-straight-sliding-fit.png",result:"scene-straight-result.jpg",compare:"straight-compare.mp4",processed:"straight-processed.mp4"},curve:{image:"scene-curve-original.jpg",binary:"scene-curve-binary.png",bird:"scene-curve-bird-eye.png",fit:"scene-curve-sliding-fit.png",result:"scene-curve-result.jpg",compare:"curve-compare.mp4",processed:"curve-processed.mp4"},complex:{image:"scene-complex-original.jpg",binary:"scene-complex-binary.png",bird:"scene-complex-bird-eye.png",fit:"scene-complex-sliding-fit.png",result:"scene-complex-result.jpg",compare:"complex-compare.mp4",processed:"complex-processed.mp4"}};
  const panels=["calibration","threshold","perspective","windows","video"];
- let img=null,imageData=null,maskData=null,busy=false,loadToken=0;
+ let img=null,imageData=null,maskData=null,warpedMask=null,busy=false,loadToken=0;
  const canvasIds=["calibSrc","calibOut","source","binary","quad","bird","windowCanvas","fitCanvas"];
  document.body.classList.toggle("embedded",new URLSearchParams(location.search).get("embed")==="1");
  const C=id=>$(id),X=id=>C(id).getContext("2d",{willReadFrequently:true});
@@ -135,7 +135,7 @@ video{width:100%;display:block;background:#111;border-radius:8px}
   for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x,j=i*4,v=hsl(d[j],d[j+1],d[j+2]),yellow=v[0]>=15&&v[0]<=75&&v[1]>.2&&v[2]>45,white=v[2]>=L&&v[1]<.48,gx=-gray[i-w-1]+gray[i-w+1]-2*gray[i-1]+2*gray[i+1]-gray[i+w-1]+gray[i+w+1],yes=yellow||white||Math.abs(gx)>=G*2.2;const z=yes?255:0;o[j]=o[j+1]=o[j+2]=z;o[j+3]=255;if(yes)count++;}
   X("binary").putImageData(out,0,0);markReady("binary");maskData=out;
   C("thresholdStats").textContent="候选像素："+count.toLocaleString()+" / "+((w-2)*(h-2)).toLocaleString()+"（"+(100*count/((w-2)*(h-2))).toFixed(1)+"%）";
-  windows();
+  perspective();
  }
  function radial(){
   if(!imageData)return;const k=+C("k1").value/300,w=640,h=360,src=imageData.data,out=X("calibOut").createImageData(w,h),o=out.data,cx=319.5,cy=179.5,norm=Math.sqrt(cx*cx+cy*cy);
@@ -143,14 +143,33 @@ video{width:100%;display:block;background:#111;border-radius:8px}
   X("calibOut").putImageData(out,0,0);markReady("calibOut");C("kval").textContent=C("k1").value;status("calibStats","畸变模拟系数 k1="+k.toFixed(3)+"；仅作原理演示，不是相机真实标定参数");
  }
  function perspective(){
-  if(!img)return;const top=+C("top").value/100,tw=+C("topwidth").value/100,bw=+C("bottom").value/100;
-  const src=[[320-320*tw,360*top],[320+320*tw,360*top],[320+320*bw,350],[320-320*bw,350]],dst=[[0,0],[639,0],[639,359],[0,359]],A=[],b=[];
+  if(!imageData||!maskData)return;
+  const w=640,h=360,top=+C("top").value/100,tw=+C("topwidth").value/100,bw=+C("bottom").value/100;
+  // Same road trapezoid and destination-width convention as the Python Notebook.
+  // Symmetric browser defaults approximate the Notebook's calibrated source points.
+  const src=[[320-320*tw,360*top],[320+320*tw,360*top],[320+320*bw,350],[320-320*bw,350]],dst=[[160,0],[480,0],[480,359],[160,359]],A=[],b=[];
   for(let i=0;i<4;i++){const [u,v]=dst[i],[x,y]=src[i];A.push([u,v,1,0,0,0,-x*u,-x*v]);b.push(x);A.push([0,0,0,u,v,1,-y*u,-y*v]);b.push(y);}
-  const H=solve(A,b);if(!H){status("perspectiveStats","透视矩阵不可逆，请调整参数");return;}
-  const srcData=imageData.data,out=X("bird").createImageData(640,360),o=out.data;
-  for(let y=0;y<360;y++)for(let x=0;x<640;x++){const den=H[6]*x+H[7]*y+1;if(Math.abs(den)<1e-8)continue;const sx=Math.round((H[0]*x+H[1]*y+H[2])/den),sy=Math.round((H[3]*x+H[4]*y+H[5])/den);if(sx<0||sx>=640||sy<0||sy>=360)continue;const si=(sy*640+sx)*4,di=(y*640+x)*4;o[di]=srcData[si];o[di+1]=srcData[si+1];o[di+2]=srcData[si+2];o[di+3]=255;}
-  X("bird").putImageData(out,0,0);markReady("bird");C("topval").textContent=C("top").value+"%";C("widthval").textContent=C("topwidth").value+"%";C("bottomval").textContent=C("bottom").value+"%";
-  let n=0;for(let i=3;i<o.length;i+=4)if(o[i])n++;status("perspectiveStats","浏览器实时透视变换完成；有效映射区域 "+(100*n/(640*360)).toFixed(1)+"%");
+  const H=solve(A,b);
+  if(!H){warpedMask=null;status("perspectiveStats","透视矩阵不可逆，请调整参数");return;}
+  const srcData=imageData.data,mask=maskData.data,out=X("bird").createImageData(w,h),o=out.data,bin=X("windowCanvas").createImageData(w,h),bo=bin.data;
+  let mapped=0,white=0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const di=(y*w+x)*4;o[di+3]=bo[di+3]=255;
+   const den=H[6]*x+H[7]*y+1;if(Math.abs(den)<1e-8)continue;
+   const sx=Math.round((H[0]*x+H[1]*y+H[2])/den),sy=Math.round((H[3]*x+H[4]*y+H[5])/den);
+   // Exclude points outside the road trapezoid's vertical extent; never
+   // introduce sky above its top into the window-search input.
+   if(sx<0||sx>=w||sy<Math.floor(360*top)||sy>350)continue;
+   const si=(sy*w+sx)*4;
+   o[di]=srcData[si];o[di+1]=srcData[si+1];o[di+2]=srcData[si+2];
+   const z=mask[si]>200?255:0;bo[di]=bo[di+1]=bo[di+2]=z;
+   mapped++;if(z)white++;
+  }
+  X("bird").putImageData(out,0,0);markReady("bird");
+  warpedMask=bin;
+  C("topval").textContent=C("top").value+"%";C("widthval").textContent=C("topwidth").value+"%";C("bottomval").textContent=C("bottom").value+"%";
+  status("perspectiveStats","浏览器实时透视变换完成；道路映射区域 "+(100*mapped/(w*h)).toFixed(1)+"%；鸟瞰候选像素 "+white.toLocaleString()+"。该二值图直接传给实验 04。");
+  windows();
  }
  function quad(){
   if(!img)return;const x=X("quad");x.clearRect(0,0,640,360);x.drawImage(img,0,0,640,360);
@@ -159,23 +178,49 @@ video{width:100%;display:block;background:#111;border-radius:8px}
  }
  function fit(points){if(points.length<12)return null;const A=[[0,0,0],[0,0,0],[0,0,0]],b=[0,0,0];for(const p of points){const v=[p.y*p.y,p.y,1];for(let i=0;i<3;i++){b[i]+=v[i]*p.x;for(let j=0;j<3;j++)A[i][j]+=v[i]*v[j];}}return solve(A,b);}
  function windows(){
-  if(!maskData)return;const w=640,h=360,n=+C("nwin").value,m=+C("margin").value,d=maskData.data,hist=new Int32Array(w),leftPts=[],rightPts=[];
+  if(!warpedMask)return;
+  const w=640,h=360,n=+C("nwin").value,m=+C("margin").value,d=warpedMask.data,hist=new Int32Array(w),leftPts=[],rightPts=[];
+  let foreground=0,hash=2166136261;
+  for(let i=0;i<w*h;i++){const v=d[i*4]>200?1:0;foreground+=v;hash=Math.imul(hash^v,16777619)>>>0;}
   for(let y=180;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4]>200)hist[x]++;
   let l=0,r=320;for(let x=1;x<320;x++)if(hist[x]>hist[l])l=x;for(let x=321;x<w;x++)if(hist[x]>hist[r])r=x;
-  const band=Math.max(1,Math.floor(h/n)),wx=X("windowCanvas"),fx=X("fitCanvas");wx.putImageData(maskData,0,0);fx.putImageData(maskData,0,0);markReady("windowCanvas");markReady("fitCanvas");let nl=0,nr=0;
-  for(let k=0;k<n;k++){const y1=h-k*band,y0=Math.max(0,y1-band),lx0=Math.max(0,l-m),lx1=Math.min(w,l+m),rx0=Math.max(0,r-m),rx1=Math.min(w,r+m);let sl=0,sr=0,cl=0,cr=0;
-   for(let y=y0;y<y1;y++)for(let x=lx0;x<lx1;x++)if(d[(y*w+x)*4]>200){sl+=x;cl++;leftPts.push({x,y});}
-   for(let y=y0;y<y1;y++)for(let x=rx0;x<rx1;x++)if(d[(y*w+x)*4]>200){sr+=x;cr++;rightPts.push({x,y});}
-   nl+=cl;nr+=cr;wx.strokeStyle="#00b36b";wx.lineWidth=2;wx.strokeRect(lx0,y0,lx1-lx0,y1-y0);wx.strokeStyle="#1685d8";wx.strokeRect(rx0,y0,rx1-rx0,y1-y0);if(cl>8)l=Math.round(sl/cl);if(cr>8)r=Math.round(sr/cr);
+  const leftSeed=hist[l]>0,rightSeed=hist[r]>0,wx=X("windowCanvas"),fx=X("fitCanvas");
+  wx.putImageData(warpedMask,0,0);fx.putImageData(warpedMask,0,0);
+  let nl=0,nr=0,lcov=0,rcov=0;
+  for(let k=0;k<n;k++){
+   const y1=h-Math.floor(k*h/n),y0=h-Math.floor((k+1)*h/n),lx0=Math.max(0,l-m),lx1=Math.min(w,l+m),rx0=Math.max(0,r-m),rx1=Math.min(w,r+m);
+   let sl=0,sr=0,cl=0,cr=0;
+   if(leftSeed)for(let y=y0;y<y1;y++)for(let x=lx0;x<lx1;x++)if(d[(y*w+x)*4]>200){sl+=x;cl++;leftPts.push({x,y});}
+   if(rightSeed)for(let y=y0;y<y1;y++)for(let x=rx0;x<rx1;x++)if(d[(y*w+x)*4]>200){sr+=x;cr++;rightPts.push({x,y});}
+   nl+=cl;nr+=cr;if(cl>8)lcov++;if(cr>8)rcov++;
+   wx.lineWidth=2;
+   if(leftSeed){wx.strokeStyle="#00b36b";wx.strokeRect(lx0,y0,lx1-lx0,y1-y0);}
+   if(rightSeed){wx.strokeStyle="#1685d8";wx.strokeRect(rx0,y0,rx1-rx0,y1-y0);}
+   if(cl>8)l=Math.round(sl/cl);if(cr>8)r=Math.round(sr/cr);
   }
-  const lf=fit(leftPts),rf=fit(rightPts);function curve(c,color){if(!c)return;fx.beginPath();for(let y=0;y<h;y+=2){const x=c[0]*y*y+c[1]*y+c[2];if(y===0)fx.moveTo(x,y);else fx.lineTo(x,y);}fx.strokeStyle=color;fx.lineWidth=4;fx.stroke();}
-  curve(lf,"#ffb000");curve(rf,"#00d7ff");for(const p of leftPts){fx.fillStyle="#ffb000";fx.fillRect(p.x,p.y,2,2);}for(const p of rightPts){fx.fillStyle="#00d7ff";fx.fillRect(p.x,p.y,2,2);}
-  C("nval").textContent=n;C("mval").textContent=m;status("windowStats","窗口选中像素：左 "+nl+"、右 "+nr+"；"+(lf&&rf?"已绘制左右二次拟合曲线":"候选像素不足，无法稳定拟合"));
+  const lf=lcov>=Math.max(2,Math.ceil(n*.4))&&nl>=40?fit(leftPts):null,rf=rcov>=Math.max(2,Math.ceil(n*.4))&&nr>=40?fit(rightPts):null;
+  let valid=false,reason="候选像素或纵向覆盖不足",width=0;
+  if(lf&&rf){
+   const widths=[];for(let y=Math.floor(h*.55);y<h;y+=3)widths.push((rf[0]-lf[0])*y*y+(rf[1]-lf[1])*y+rf[2]-lf[2]);
+   const ordered=widths.slice().sort((a,b)=>a-b);width=ordered[Math.floor(ordered.length/2)];
+   const avg=widths.reduce((a,b)=>a+b,0)/widths.length,std=Math.sqrt(widths.reduce((a,b)=>a+(b-avg)**2,0)/widths.length);
+   let crossing=false;for(let y=0;y<h;y+=3){if((rf[0]-lf[0])*y*y+(rf[1]-lf[1])*y+rf[2]-lf[2]<=0)crossing=true;}
+   valid=!crossing&&width>=.48*320&&width<=1.55*320&&std<=75;
+   reason=valid?"左右边界通过基本几何检查（非准确率）":"左右边界几何异常，拟合不可靠";
+  }
+  for(const p of leftPts){fx.fillStyle="#ffb000";fx.fillRect(p.x,p.y,2,2);}
+  for(const p of rightPts){fx.fillStyle="#00d7ff";fx.fillRect(p.x,p.y,2,2);}
+  function curve(c,color){if(!c)return;fx.beginPath();for(let y=0;y<h;y+=2){const x=c[0]*y*y+c[1]*y+c[2];if(y===0)fx.moveTo(x,y);else fx.lineTo(x,y);}fx.strokeStyle=color;fx.lineWidth=4;fx.setLineDash(valid?[]:[8,6]);fx.stroke();fx.setLineDash([]);}
+  curve(lf,"#ffb000");curve(rf,"#00d7ff");
+  markReady("windowCanvas");markReady("fitCanvas");
+  const canvas=C("windowCanvas");canvas.dataset.input="warped-binary";canvas.dataset.maskHash=String(hash);canvas.dataset.foreground=String(foreground);canvas.dataset.leftSeed=String(leftSeed?l:-1);canvas.dataset.rightSeed=String(rightSeed?r:-1);canvas.dataset.geometry=valid?"valid":"unreliable";
+  C("nval").textContent=n;C("mval").textContent=m;
+  status("windowStats","输入：鸟瞰二值图 · 候选 "+foreground.toLocaleString()+" 像素；窗口选中像素：左 "+nl+"、右 "+nr+"；覆盖 "+lcov+"/"+n+"、"+rcov+"/"+n+" 层；"+(lf&&rf?"近端边界间距 "+width.toFixed(0)+" px；":"")+reason);
  }
  async function loadScene(){
   const key=scene.value,p=paths[key],token=++loadToken;
   if(!p){fail("未知道路场景："+key);return;}
-  imageData=null;maskData=null;
+  imageData=null;maskData=null;warpedMask=null;
   if(img&&typeof img.close==="function")img.close();
   img=null;
   setRenderState("loading","正在加载 "+labels[key]+" 的图像…");
@@ -190,7 +235,7 @@ video{width:100%;display:block;background:#111;border-radius:8px}
    // No remote image or redirected URL ever enters the Canvas processing path.
    imageData=getPixels();
    ["source","calibSrc","quad"].forEach(id=>draw(id,img));
-   threshold();quad();perspective();radial();
+   quad();threshold();radial();
    if(!canvasIds.every(id=>C(id).dataset.ready==="true"))throw Error("存在未完成的图像区域");
    for(const id of ["k1","light","grad","top","topwidth","bottom","nwin","margin"])C(id).disabled=false;
    [C("compare"),C("processed"),C("liveVideo")].forEach(v=>v.pause());
@@ -200,8 +245,8 @@ video{width:100%;display:block;background:#111;border-radius:8px}
    C("liveVideo").src=base+"videos/"+p.compare;C("liveVideo").load();
    status("videoScene",labels[key]+"：原始与处理结果已加载");
    C("loadStats").dataset.state="ready";
-   status("loadStats","版本 C · "+labels[key]+"素材已加载 · 8 个图像区域已完成渲染（内嵌图片，无跨域像素读取）");
-  }catch(e){if(token===loadToken){imageData=null;maskData=null;fail(e.message);console.error(e);}}
+   status("loadStats","版本 D · "+labels[key]+"素材已加载 · 8 个图像区域已完成渲染（内嵌图片，无跨域像素读取）");
+  }catch(e){if(token===loadToken){imageData=null;maskData=null;warpedMask=null;fail(e.message);console.error(e);}}
  }
  document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{const a=b.dataset.tab;document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));panels.forEach(p=>C(p).classList.toggle("hidden",p!==a));}));
  scene.addEventListener("change",loadScene);
