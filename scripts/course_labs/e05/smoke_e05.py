@@ -204,6 +204,9 @@ try:
         page.locator("#patch").select_option("16")
         assert page.locator("#embeddingPanel").is_visible(), "real ViT-B/16 embedding should appear at Patch Size 16"
         assert "768维" in page.locator("#embInfo").inner_text()
+        page.locator(".module-back").click()
+        assert page.locator("#experimentDirectory").is_visible(), "module back link did not return to the experiment directory"
+        assert page.locator(".experiment-card").count() == 6
 
         open_module("04-occlusion.html", "exp4")
         assert page.locator("#cropHistory").is_visible(), "Experiment 04 should show the Python historical baseline before live inference"
