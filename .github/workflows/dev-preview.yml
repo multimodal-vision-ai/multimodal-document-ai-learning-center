@@ -365,6 +365,91 @@ jobs:
           echo "E05 page, manifest, all 18 full-video MP4s, and poster are publicly reachable."
           echo "E05 DEV: https://raw.githack.com/multimodal-vision-ai/multimodal-document-ai-learning-center/dev-preview-pr-94/resources/course-labs/intelligent-perception/e05-app/index.html"
 
+      - name: Verify E05 public pages and CORS-safe Canvas rendering in Chromium
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install playwright==1.56.0
+          python -m playwright install chromium
+          export E05_PUBLIC_PATH="multimodal-vision-ai/multimodal-document-ai-learning-center/$(git rev-parse HEAD)/resources/course-labs/intelligent-perception/e05-app"
+          python - <<'PY'
+          import os
+          from playwright.sync_api import sync_playwright
+
+          path = os.environ["E05_PUBLIC_PATH"]
+          last_error = None
+
+          def open_public(browser, url):
+              page = browser.new_page(viewport={"width": 1440, "height": 1000})
+              response = page.goto(url, wait_until="domcontentloaded", timeout=45000)
+              assert response and response.ok, f"public E05 page unavailable: {url}"
+              if "External Content Notice" in page.title():
+                  previous = set(page.context.pages)
+                  page.get_by_text("Open the page", exact=True).click(timeout=10000)
+                  page.wait_for_timeout(1000)
+                  added = [item for item in page.context.pages if item not in previous]
+                  if added:
+                      page = added[-1]
+              return page
+
+          with sync_playwright() as pw:
+              browser = pw.chromium.launch(headless=True)
+              page = None
+              for host in ("raw.githack.com", "rawcdn.githack.com"):
+                  base = "https://" + host + "/" + path
+                  try:
+                      page = open_public(browser, base + "/index.html")
+                      page.wait_for_function(
+                          "document.querySelector('#initStatus')?.textContent.includes('真实教学数据已加载')",
+                          timeout=60000,
+                      )
+                      break
+                  except Exception as exc:
+                      last_error = exc
+                      if page:
+                          try:
+                              page.close()
+                          except Exception:
+                              pass
+                      page = None
+              if page is None:
+                  raise RuntimeError(f"Could not load public E05 app: {last_error}")
+
+              assert page.locator("#lessons article").count() == 5, "public 01 Notebook lesson content is blank"
+              page.wait_for_function(
+                  "document.querySelector('#patchStats')?.textContent.includes('图像 Token')",
+                  timeout=20000,
+              )
+              pixel_readback = page.locator("#patchCanvas").evaluate(
+                  "c => { try { const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data; return Array.from(d).some(v=>v!==0); } catch(e) { return e.name+': '+e.message; } }"
+              )
+              assert pixel_readback is True, f"public E05 canvas is blank or cross-origin tainted: {pixel_readback}"
+              page.locator("nav [data-tab='interactive']").click()
+              assert page.locator("#experimentDirectory").is_visible()
+              assert page.locator(".experiment-card").count() == 6
+              module_pages = [
+                  ("exp1", "01-token.html"), ("exp2", "02-attention.html"),
+                  ("exp3", "03-object-query.html"), ("exp4", "04-occlusion.html"),
+                  ("exp5", "05-model-compare.html"), ("exp6", "06-video-compare.html"),
+              ]
+              for module_id, filename in module_pages:
+                  response = page.request.get(base + "/interactive/" + filename)
+                  assert response.ok, f"public E05 module page missing: {filename}"
+                  body = response.text()
+                  assert f'data-module="{module_id}"' in body
+                  assert f'<article id="{module_id}">' in body
+              module = open_public(browser, base + "/interactive/01-token.html")
+              module.wait_for_function(
+                  "document.querySelector('#initStatus')?.textContent.includes('真实教学数据已加载')",
+                  timeout=60000,
+              )
+              assert module.locator("#exp1").is_visible()
+              for other in ("exp2", "exp3", "exp4", "exp5", "exp6"):
+                  assert module.locator("#" + other).is_hidden()
+              print("PUBLIC E05 PASS: Notebook renders, canvas pixel access is clean, and six independent module pages are reachable.", flush=True)
+              browser.close()
+          PY
+
       - name: Verify deployed E04 actual inference in public Chromium
         if: ${{ github.event_name != 'pull_request' && hashFiles('resources/course-labs/intelligent-perception/e04-app/e04-models/manifest.json') != '' }}
         shell: bash
