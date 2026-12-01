@@ -186,7 +186,16 @@ def organize_experiment_pages(root: Path) -> None:
     html = html[:start] + local_section + html[end:]
     if 'href="downloads/E05_teacher_guide.pdf"' in html or "教师课堂讲解与探索手册" in html:
         raise SystemExit("E05 student-facing page still exposes the teacher guide.")
-    html = html.replace("E05 DEV V1.1", "E05 V1.3", 1)
+    # Replace both source-preview labels before cloning the six experiment pages.
+    for old_label, new_label in (
+        ("DEV · 内部验收", "正式教学版"),
+        ("E05 DEV V1.1 · 本地独立预览，未公开发布", "E05 V1.3 · 正式教学版"),
+    ):
+        if html.count(old_label) != 1:
+            raise SystemExit(f"E05 release label missing or duplicated: {old_label}")
+        html = html.replace(old_label, new_label, 1)
+    if "DEV · 内部验收" in html or "未公开发布" in html or "E05 DEV V1." in html:
+        raise SystemExit("E05 production page retains a DEV/unpublished label")
 
     for module_id, filename, title, description in MODULES:
         opening = f'<article id="{module_id}">'
@@ -334,6 +343,10 @@ if(experimentNavButtons.length)selectExperimentPreview('exp1');
     for module_id, filename, title, description in MODULES:
         path = module_dir / filename
         page = path.read_text(encoding="utf-8")
+        if "DEV · 内部验收" in page or "未公开发布" in page or "E05 DEV V1." in page:
+            raise SystemExit(f"E05 standalone page retains a DEV/unpublished label: {filename}")
+        if "E05 V1.3 · 正式教学版" not in page:
+            raise SystemExit(f"E05 standalone page lacks the release footer: {filename}")
         if f'data-module="{module_id}"' not in page or f'<article id="{module_id}">' not in page:
             raise SystemExit(f"E05 standalone page generation failed: {filename}")
         if f'<article id="{module_id}" hidden>' in page:
