@@ -79,18 +79,114 @@ def organize_experiment_pages(root: Path) -> None:
         '<a href="#exp3">03 · Object Query</a><a href="#exp4">04 · 遮挡优化</a>'
         '<a href="#exp5">05 · 模型对比</a><a href="#exp6">06 · 完整视频对比</a></div>'
     )
-    cards = ['<div class="experiment-grid" aria-label="六个独立浏览器交互实验">']
-    for module_id, filename, title, description in MODULES:
-        cards.append(
-            f'<a class="experiment-card" href="interactive/{filename}">'
-            f'<span>{module_id[-1].zfill(2)}</span><strong>{title}</strong>'
-            f'<small>{description}</small></a>'
+    preview_items = [
+        {
+            "id": "exp1", "number": "01", "title": "01 · 图像、Patch 与 Token",
+            "nav_title": "图像、Patch 与 Token", "nav_hint": "真实道路图像切块与 Token 编号",
+            "description": "从真实道路图像出发，观察图像如何被切分为 Patch，并转换成 ViT 可以处理的 Token 序列。",
+            "focus": "调整 Patch Size 和 Token 编号，观察图像块数量、序列长度及真实 ViT 特征。",
+            "image": "assets/vit_grid.jpg", "alt": "ViT 图像切块与 Token 网格", "page": "01-token.html",
+        },
+        {
+            "id": "exp2", "number": "02", "title": "02 · Attention 信息交互",
+            "nav_title": "Attention 信息交互", "nav_hint": "Query、Head 与 Softmax 温度",
+            "description": "观察 Query 如何与 Key 计算相关性，并通过 Softmax 得到注意力权重。",
+            "focus": "切换 Query、Attention Head 和温度，观察权重分布如何变化。",
+            "image": "assets/vit_attention.jpg", "alt": "ViT Attention 注意力权重可视化", "page": "02-attention.html",
+        },
+        {
+            "id": "exp3", "number": "03", "title": "03 · DETR 与 Object Query",
+            "nav_title": "DETR 与 Object Query", "nav_hint": "预测槽位、类别分数与 Cross-Attention",
+            "description": "理解 DETR 如何通过一组 Object Query 产生目标预测，而不是先生成大量候选框再筛选。",
+            "focus": "选择不同 Query 和 Decoder 层，观察预测槽位与图像区域之间的关联。",
+            "image": "assets/detr_result.jpg", "alt": "DETR 目标检测结果", "page": "03-object-query.html",
+        },
+        {
+            "id": "exp4", "number": "04", "title": "04 · 遮挡车辆检测优化",
+            "nav_title": "遮挡车辆检测优化", "nav_hint": "整图、裁剪区域与后车候选",
+            "description": "围绕道路中被遮挡的车辆，比较整图检测与局部裁剪输入的差异。",
+            "focus": "调整裁剪区域和输入条件，观察前后车辆候选变化，并区分历史结果与本轮推理。",
+            "image": "assets/two_queries.jpg", "alt": "遮挡车辆检测与两个 Query 的结果", "page": "04-occlusion.html",
+        },
+        {
+            "id": "exp5", "number": "05", "title": "05 · YOLO 与 DETR 对比",
+            "nav_title": "YOLO 与 DETR 对比", "nav_hint": "相同图像和区域下的模型输出",
+            "description": "在相同道路图像和区域中比较 YOLO 与 DETR 的目标检测结果。",
+            "focus": "比较检测框、类别和置信度，注意不同模型的分数不能直接等同于准确率。",
+            "image": "assets/comparison.jpg", "alt": "YOLO 与 DETR 模型检测结果对比", "page": "05-model-compare.html",
+        },
+        {
+            "id": "exp6", "number": "06", "title": "06 · 完整道路视频四模型对比",
+            "nav_title": "完整道路视频四模型对比", "nav_hint": "三种道路场景与四模型逐帧结果",
+            "description": "切换三种道路场景，查看四种预训练检测模型对完整视频逐帧推理后生成的结果。",
+            "focus": "在同一场景中切换四模型回放，比较检测表现与处理速度。",
+            "image": "assets/video-comparison/poster_B.jpg", "alt": "完整道路视频四模型比较预览", "page": "06-video-compare.html",
+        },
+    ]
+    nav_parts = [
+        '<div class="experiment-layout" aria-label="六个独立浏览器交互实验">',
+        '<div class="experiment-sidebar" role="tablist" aria-label="选择实验">',
+    ]
+    for i, item in enumerate(preview_items):
+        selected = "true" if i == 0 else "false"
+        active = " active" if i == 0 else ""
+        nav_parts.append(
+            f'<button type="button" class="experiment-nav-item{active}" role="tab" '
+            f'data-experiment="{item["id"]}" aria-selected="{selected}" aria-controls="experimentPreview">'
+            f'<span>{item["number"]}</span><strong>{item["nav_title"]}</strong>'
+            f'<small>{item["nav_hint"]}</small></button>'
         )
-    cards.append("</div>")
-    new_nav = "".join(cards)
+    nav_parts.append("</div>")
+    first = preview_items[0]
+    nav_parts.append(
+        '<section id="experimentPreview" class="experiment-preview" role="tabpanel" aria-live="polite">'
+        '<div class="experiment-preview-copy">'
+        f'<p class="eyebrow">当前实验 · <span id="experimentPreviewNumber">{first["number"]}</span></p>'
+        f'<h3 id="experimentPreviewTitle">{first["title"]}</h3>'
+        f'<p id="experimentPreviewDescription" class="experiment-preview-description">{first["description"]}</p>'
+        f'<p class="experiment-preview-focus"><strong>本实验重点：</strong><span id="experimentPreviewFocus">{first["focus"]}</span></p>'
+        f'<a class="btn" id="experimentPreviewOpen" href="interactive/{first["page"]}">进入本实验</a>'
+        '</div>'
+        '<figure class="experiment-preview-media">'
+        f'<img id="experimentPreviewImage" src="{first["image"]}" alt="{first["alt"]}" loading="eager">'
+        '<figcaption>实验内容预览 · 点击左侧实验标签切换</figcaption>'
+        '</figure></section></div>'
+    )
+    new_nav = "".join(nav_parts)
     if old_nav not in html:
         raise SystemExit("E05 page structure patch failed: experiment directory links not found")
     html = html.replace(old_nav, new_nav, 1)
+
+    # Keep the teacher guide in the project download assets, but do not expose
+    # it as a student-facing Learning Center link. Match E04's two-column run layout.
+    local_start = '<section id="local" class="tab" hidden>'
+    if html.count(local_start) != 1:
+        raise SystemExit("E05 local/Kaggle section marker missing or duplicated")
+    start = html.index(local_start)
+    end = html.index("</section>", start) + len("</section>")
+    local_section = (
+        '<section id="local" class="tab" hidden><article>'
+        '<h2>03 · 本地 / Kaggle 运行</h2>'
+        '<div class="run-modes">'
+        '<div class="run-mode">'
+        '<h3>方式 A · 本地 Jupyter / VS Code</h3>'
+        '<p>下载完整实验包并解压到 <code>~/projects/metadrive/notebooks/e05</code>，选择已配置的 metadrive Kernel。先检查依赖，不随意升级 PyTorch。</p>'
+        '<a class="btn" href="downloads/E05_Notebook_Package.zip" download>下载完整 Notebook + 素材</a>'
+        '<pre>conda activate metadrive\ncd ~/projects/metadrive/notebooks/e05\njupyter lab</pre>'
+        '</div>'
+        '<div class="run-mode">'
+        '<h3>方式 B · Kaggle</h3>'
+        '<p>将 Notebook 资源 ZIP 上传到 Dataset，开启 Internet / GPU，解压至 <code>/kaggle/working/e05</code>，切换当前目录后打开 Notebook。</p>'
+        '<a class="btn" href="downloads/E05_Visual_Transformer_Exploration.ipynb" download>下载标准 Notebook</a>'
+        '<p>运行输出分为 Transformer_Teaching_Results.zip 与 Occluded_Car_Results.zip。</p>'
+        '</div></div>'
+        '<p class="note local-run-note">合并 Notebook 尚未重新完成端到端本地 / Kaggle 执行；前两份原始采集代码此前分别实际成功运行。请按说明检查环境和数据路径。</p>'
+        '</article></section>'
+    )
+    html = html[:start] + local_section + html[end:]
+    if 'href="downloads/E05_teacher_guide.pdf"' in html or "教师课堂讲解与探索手册" in html:
+        raise SystemExit("E05 student-facing page still exposes the teacher guide.")
+    html = html.replace("E05 DEV V1.1", "E05 DEV V1.3", 1)
 
     for module_id, filename, title, description in MODULES:
         opening = f'<article id="{module_id}">'
@@ -107,20 +203,34 @@ def organize_experiment_pages(root: Path) -> None:
     css = root / "style.css"
     style = css.read_text(encoding="utf-8")
     style += r"""
-
-/* E05 V1.2: separate browser-lab pages and prevent historical images overflowing */
+/* E05 V1.3: left experiment navigation, right preview, and E04-style run columns */
 img{max-width:100%;height:auto}
 #cropHistory,#cropFocusHistory{display:block;width:100%;max-width:100%;height:auto;object-fit:contain}
-.experiment-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}
-.experiment-card{display:block;min-width:0;min-height:124px;padding:18px;border:1px solid var(--line);border-radius:10px;background:#fff;color:inherit;text-decoration:none;transition:border-color .15s,box-shadow .15s}
-.experiment-card:hover{border-color:var(--blue);box-shadow:0 4px 16px rgba(26,74,110,.09)}
-.experiment-card span{display:inline-grid;place-items:center;width:34px;height:34px;margin-bottom:8px;border-radius:8px;background:#eaf3fa;color:var(--blue);font-weight:800}
-.experiment-card strong,.experiment-card small{display:block}
-.experiment-card strong{font-size:17px;margin:2px 0 5px}
-.experiment-card small{font-size:13px;color:#58748c;line-height:1.6}
+.experiment-layout{display:grid;grid-template-columns:minmax(235px,280px) minmax(0,1fr);gap:16px;align-items:stretch;margin:16px 0}
+.experiment-sidebar{display:flex;flex-direction:column;gap:8px;min-width:0}
+.experiment-nav-item{display:grid;grid-template-columns:40px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;width:100%;min-height:72px;padding:12px 14px;text-align:left;border:1px solid var(--line);border-radius:9px;background:#fff;color:#23445a;cursor:pointer}
+.experiment-nav-item span{grid-row:1 / span 2;display:grid;place-items:center;width:36px;height:36px;border-radius:8px;background:#eaf3fa;color:var(--blue);font-weight:800}
+.experiment-nav-item strong{font-size:15px;line-height:1.35}
+.experiment-nav-item small{font-size:12px;line-height:1.4;color:#60798a}
+.experiment-nav-item:hover{border-color:#9bbbd2}
+.experiment-nav-item.active{border-color:var(--blue);background:#f1f7fb;box-shadow:inset 3px 0 0 var(--blue)}
+.experiment-preview{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(260px,.9fr);align-items:center;gap:24px;min-width:0;min-height:100%;padding:24px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.experiment-preview-copy{min-width:0}
+.experiment-preview-copy h3{font-size:23px;line-height:1.35;margin:10px 0 14px}
+.experiment-preview-description{font-size:15px;color:#425f73;line-height:1.75}
+.experiment-preview-focus{margin:18px 0;padding:12px 14px;background:#edf4fa;border-left:3px solid #83a8c9;font-size:14px;color:#36556c}
+.experiment-preview-media{min-width:0}
+.experiment-preview-media img{width:100%;max-height:320px;object-fit:contain;background:#f3f7f9;border:1px solid var(--line);border-radius:8px}
+.experiment-preview-media figcaption{font-size:12px;color:#6b8090}
+.run-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px;align-items:start;margin-top:14px}
+.run-mode{min-width:0}
+.run-mode h3{font-size:19px;margin:0 0 10px}
+.run-mode .btn{margin:4px 0 10px}
+.local-run-note{margin-top:18px}
 .module-back{display:inline-block;margin:0 0 14px;color:var(--blue);font-size:14px;font-weight:650;text-decoration:none}
 .module-back:hover{text-decoration:underline}
-@media(max-width:760px){.experiment-grid{grid-template-columns:1fr}}
+@media(max-width:850px){.experiment-layout{grid-template-columns:1fr}.experiment-sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.experiment-preview{grid-template-columns:1fr}.experiment-preview-media{max-width:560px}.run-modes{grid-template-columns:1fr;gap:20px}}
+@media(max-width:560px){.experiment-sidebar{grid-template-columns:1fr}.experiment-preview{padding:16px}}
 """
     css.write_text(style, encoding="utf-8")
 
@@ -143,6 +253,28 @@ const moduleIds=['exp1','exp2','exp3','exp4','exp5','exp6'];
 for(const id of moduleIds)$(id).hidden=modulePage!==id;
 $('experimentDirectory').hidden=!!modulePage;
 if(modulePage)tab('interactive');else if(location.hash==='#interactive')tab('interactive');
+const experimentPreviewData={
+exp1:{number:'01',title:'01 · 图像、Patch 与 Token',description:'从真实道路图像出发，观察图像如何被切分为 Patch，并转换成 ViT 可以处理的 Token 序列。',focus:'调整 Patch Size 和 Token 编号，观察图像块数量、序列长度及真实 ViT 特征。',image:'assets/vit_grid.jpg',alt:'ViT 图像切块与 Token 网格',page:'01-token.html'},
+exp2:{number:'02',title:'02 · Attention 信息交互',description:'观察 Query 如何与 Key 计算相关性，并通过 Softmax 得到注意力权重。',focus:'切换 Query、Attention Head 和温度，观察权重分布如何变化。',image:'assets/vit_attention.jpg',alt:'ViT Attention 注意力权重可视化',page:'02-attention.html'},
+exp3:{number:'03',title:'03 · DETR 与 Object Query',description:'理解 DETR 如何通过一组 Object Query 产生目标预测，而不是先生成大量候选框再筛选。',focus:'选择不同 Query 和 Decoder 层，观察预测槽位与图像区域之间的关联。',image:'assets/detr_result.jpg',alt:'DETR 目标检测结果',page:'03-object-query.html'},
+exp4:{number:'04',title:'04 · 遮挡车辆检测优化',description:'围绕道路中被遮挡的车辆，比较整图检测与局部裁剪输入的差异。',focus:'调整裁剪区域和输入条件，观察前后车辆候选变化，并区分历史结果与本轮推理。',image:'assets/two_queries.jpg',alt:'遮挡车辆检测与两个 Query 的结果',page:'04-occlusion.html'},
+exp5:{number:'05',title:'05 · YOLO 与 DETR 对比',description:'在相同道路图像和区域中比较 YOLO 与 DETR 的目标检测结果。',focus:'比较检测框、类别和置信度，注意不同模型的分数不能直接等同于准确率。',image:'assets/comparison.jpg',alt:'YOLO 与 DETR 模型检测结果对比',page:'05-model-compare.html'},
+exp6:{number:'06',title:'06 · 完整道路视频四模型对比',description:'切换三种道路场景，查看四种预训练检测模型对完整视频逐帧推理后生成的结果。',focus:'在同一场景中切换四模型回放，比较检测表现与处理速度。',image:'assets/video-comparison/poster_B.jpg',alt:'完整道路视频四模型比较预览',page:'06-video-compare.html'}
+};
+const experimentNavButtons=[...document.querySelectorAll('.experiment-nav-item')];
+function selectExperimentPreview(id){
+const item=experimentPreviewData[id];if(!item)return;
+for(const button of experimentNavButtons){const active=button.dataset.experiment===id;button.classList.toggle('active',active);button.setAttribute('aria-selected',String(active));}
+$('experimentPreviewNumber').textContent=item.number;
+$('experimentPreviewTitle').textContent=item.title;
+$('experimentPreviewDescription').textContent=item.description;
+$('experimentPreviewFocus').textContent=item.focus;
+$('experimentPreviewImage').src=item.image;
+$('experimentPreviewImage').alt=item.alt;
+$('experimentPreviewOpen').href='interactive/'+item.page;
+}
+for(const button of experimentNavButtons)button.addEventListener('click',()=>selectExperimentPreview(button.dataset.experiment));
+if(experimentNavButtons.length)selectExperimentPreview('exp1');
 """
     if tab_marker not in js_app:
         raise SystemExit("E05 module routing patch failed: tab handler marker not found")
@@ -206,7 +338,7 @@ if(modulePage)tab('interactive');else if(location.hash==='#interactive')tab('int
             raise SystemExit(f"E05 standalone page generation failed: {filename}")
         if f'<article id="{module_id}" hidden>' in page:
             raise SystemExit(f"E05 standalone page is still hidden: {filename}")
-    print("E05 V1.2: Notebook separated; six standalone browser experiment pages generated.")
+    print("E05 V1.3: left experiment navigation, right preview, six standalone pages, and E04-style local/Kaggle columns generated.")
 
 
 def main() -> None:
