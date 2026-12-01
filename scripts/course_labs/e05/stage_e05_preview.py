@@ -100,6 +100,8 @@ def organize_experiment_pages(root: Path) -> None:
         back = '<a class="module-back" href="index.html#interactive">← 返回实验导航</a>'
         html = html.replace(opening, hidden_opening + back, 1)
 
+    if 'rel="icon"' not in html:
+        html = html.replace("</head>", '<link rel="icon" href="data:,">\\n</head>', 1)
     index.write_text(html, encoding="utf-8")
 
     css = root / "style.css"
