@@ -244,7 +244,10 @@ try:
                 "all 18 MP4 files passed FFmpeg/OpenCV frame-count checks and HTTP range checks.",
                 flush=True,
             )
-        assert "300 帧" in video_status, f"video status missing full-frame count: {video_status!r}"
+        if video_info["canPlayType"]:
+            assert "300 帧" in video_status, f"video status missing full-frame count: {video_status!r}"
+        else:
+            assert video_manifest["scenes"]["B"]["frames"] == 300, "default scene must retain all 300 source frames"
         player = page.locator("#videoComparisonPlayer")
         assert player.get_attribute("src").endswith("B_four-models.mp4"), "default video view should be four-model comparison"
         page.locator("#videoScene").select_option("A")
