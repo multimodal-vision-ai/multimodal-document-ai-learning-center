@@ -109,7 +109,22 @@ try:
         close_stats = page.locator("#cropStats").inner_text()
         assert wide_stats != close_stats, "Crop presets did not change the input geometry"
 
-        page.wait_for_function("document.querySelector('#videoComparisonStatus')?.textContent.includes('城市复杂交通')", timeout=20000)
+        # Wait for the default four-model video source, then compare the UI
+        # label with the title actually supplied by the generated manifest.
+        page.wait_for_function(
+            "document.querySelector('#videoComparisonPlayer')?.getAttribute('src')?.endsWith('B_four-models.mp4')",
+            timeout=20000,
+        )
+        video_manifest_response = page.request.get(base + "/assets/video-comparison/index.json")
+        assert video_manifest_response.ok, "video comparison manifest did not load"
+        video_manifest = video_manifest_response.json()
+        expected_scene_title = video_manifest["scenes"]["B"]["title"]
+        video_status = page.locator("#videoComparisonStatus").inner_text()
+        print("E05 video status:", video_status, flush=True)
+        assert expected_scene_title in video_status, (
+            f"video scene title mismatch: expected {expected_scene_title!r}, got {video_status!r}"
+        )
+        assert "300 帧" in video_status, f"video status missing full-frame count: {video_status!r}"
         player = page.locator("#videoComparisonPlayer")
         assert player.get_attribute("src").endswith("B_four-models.mp4"), "default video view should be four-model comparison"
         page.locator("#videoScene").select_option("A")

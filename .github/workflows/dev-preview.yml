@@ -134,6 +134,12 @@ jobs:
           mkdocs build --strict --no-directory-urls --site-dir "$RUNNER_TEMP/dev-site"
           python scripts/radar/verify_publication.py --site-dir "$RUNNER_TEMP/dev-site"
 
+      - name: Restore cached E05 full-video inference outputs
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/e05-video-cache
+          key: e05-video-compare-v1-${{ hashFiles('scripts/course_labs/e05/video_compare.py', 'scripts/course_labs/e04/E04-material-review.zip') }}
+
       - name: Stage isolated E04 application and test reviewed road media
         if: ${{ hashFiles('scripts/course_labs/e04/E04-material-review.zip') != '' }}
         shell: bash
@@ -194,8 +200,17 @@ jobs:
           # Generate the complete E05 comparison from the exact reviewed E04 source clips.
           E05="$RUNNER_TEMP/dev-site/resources/course-labs/intelligent-perception/e05-app"
           MEDIA="$RUNNER_TEMP/e05-video-media"
+          CACHE="$RUNNER_TEMP/e05-video-cache"
+          mkdir -p "$E05/assets/video-comparison" "$CACHE"
           "$P" scripts/course_labs/e04/stage_media.py scripts/course_labs/e04/E04-material-review.zip "$MEDIA"
-          "$P" scripts/course_labs/e05/video_compare.py --media "$MEDIA" --output "$E05/assets/video-comparison" --device cpu --confidence 0.25
+          if [ -s "$CACHE/index.json" ]; then
+            echo "Restoring verified E05 full-video inference from Actions cache."
+            cp -a "$CACHE/." "$E05/assets/video-comparison/"
+          else
+            echo "No E05 video cache; running all four pretrained models on all 900 frames."
+            "$P" scripts/course_labs/e05/video_compare.py --media "$MEDIA" --output "$E05/assets/video-comparison" --device cpu --confidence 0.25
+            cp -a "$E05/assets/video-comparison/." "$CACHE/"
+          fi
           "$P" - <<'PY'
           import json, os
           from pathlib import Path
@@ -215,6 +230,13 @@ jobs:
                   assert p.is_file() and p.stat().st_size > 1000, f"missing video asset {name}"
           print("E05 three full clips × four real pretrained models; all 18 MP4 assets verified.")
           PY
+
+      - name: Cache verified E05 full-video inference outputs
+        if: success()
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/e05-video-cache
+          key: e05-video-compare-v1-${{ hashFiles('scripts/course_labs/e05/video_compare.py', 'scripts/course_labs/e04/E04-material-review.zip') }}
 
       - name: Verify real student pages in Chromium
         run: |
