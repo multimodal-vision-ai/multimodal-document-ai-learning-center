@@ -426,7 +426,23 @@ jobs:
               assert pixel_readback is True, f"public E05 canvas is blank or cross-origin tainted: {pixel_readback}"
               page.locator("nav [data-tab='interactive']").click()
               assert page.locator("#experimentDirectory").is_visible()
-              assert page.locator(".experiment-card").count() == 6
+              assert page.locator("#experimentDirectory .experiment-nav-item").count() == 6
+              assert page.locator("#experimentPreview").is_visible()
+              assert page.locator("#experimentPreviewTitle").inner_text() == "01 · 图像、Patch 与 Token"
+              page.locator("#experimentDirectory [data-experiment='exp3']").click()
+              assert page.locator("#experimentPreviewTitle").inner_text() == "03 · DETR 与 Object Query"
+              assert page.locator("#experimentPreviewOpen").get_attribute("href") == "interactive/03-object-query.html"
+              assert page.locator("#experimentPreviewImage").get_attribute("src").endswith("assets/detr_result.jpg")
+              page.locator("#experimentDirectory [data-experiment='exp6']").click()
+              assert page.locator("#experimentPreviewTitle").inner_text() == "06 · 完整道路视频四模型对比"
+              assert page.locator("#experimentPreviewImage").get_attribute("src").endswith("assets/video-comparison/poster_B.jpg")
+              page.locator("nav [data-tab='local']").click()
+              assert page.locator("#local .run-mode").count() == 2
+              run_columns = page.locator("#local .run-modes").evaluate("(el) => getComputedStyle(el).gridTemplateColumns.split(' ').length")
+              assert run_columns == 2, f"public E05 local/Kaggle modules should be side by side, got {run_columns} columns"
+              assert page.locator("#local a[href*='E05_teacher_guide.pdf']").count() == 0
+              assert "教师课堂讲解与探索手册" not in page.locator("#local").inner_text()
+              page.locator("nav [data-tab='interactive']").click()
               module_pages = [
                   ("exp1", "01-token.html"), ("exp2", "02-attention.html"),
                   ("exp3", "03-object-query.html"), ("exp4", "04-occlusion.html"),
