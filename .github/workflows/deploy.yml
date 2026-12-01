@@ -152,7 +152,7 @@ jobs:
           python - <<'PY'
           import json, os
           from pathlib import Path
-          root=Path(os.environ["RUNNER_TEMP"])/"site/resources/course-labs/intelligent-perception/e05-app/assets/video-comparison"
+          root=Path("site/resources/course-labs/intelligent-perception/e05-app/assets/video-comparison")
           manifest=json.loads((root/"index.json").read_text(encoding="utf-8"))
           assert set(manifest["scenes"]) == {"A","B","C"}
           assert len(manifest["models"]) == 4
