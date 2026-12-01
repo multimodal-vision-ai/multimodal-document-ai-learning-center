@@ -140,78 +140,36 @@ jobs:
           path: ${{ runner.temp }}/e05-video-cache
           key: e05-video-compare-v1-${{ hashFiles('scripts/course_labs/e05/video_compare.py', 'scripts/course_labs/e04/E04-material-review.zip') }}
 
-      - name: Stage isolated E04 application and test reviewed road media
-        if: ${{ hashFiles('scripts/course_labs/e04/E04-material-review.zip') != '' }}
+      - name: Prepare approved road clips and generate E05 model comparisons
         shell: bash
         env:
           YOLO_AUTOINSTALL: 'False'
           OMP_NUM_THREADS: '2'
-          E04_SOURCE_REF: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           set -euo pipefail
-          python -m venv "$RUNNER_TEMP/e04-env"
-          P="$RUNNER_TEMP/e04-env/bin/python"
-          "$P" -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-          "$P" -m pip install ultralytics==8.4.219 onnx onnxruntime playwright==1.65.2 pillow nbclient nbformat ipykernel transformers==4.50.0 timm==1.0.15 safetensors imageio-ffmpeg==0.6.0
-          "$P" -m playwright install chromium
-          E04="$RUNNER_TEMP/dev-site/resources/course-labs/intelligent-perception/e04-app"
-          "$P" scripts/course_labs/e04/stage_e04_preview.py "$E04" "$RUNNER_TEMP/e04-stage" "$E04_SOURCE_REF"
-          "$P" scripts/course_labs/e04/browser_real_media.py "$E04"
-          # Reproduce the downloadable Notebook in its own extracted student directory.
-          mkdir -p "$RUNNER_TEMP/e04-student"
-          "$P" -m zipfile -e "$E04/downloads/MVAI_E04_V1.0_student.zip" "$RUNNER_TEMP/e04-student"
-          "$P" -m ipykernel install --user --name e04-dev
-          export E04_STUDENT="$RUNNER_TEMP/e04-student"
-          "$P" - <<'PY'
-          import os, nbformat
-          from pathlib import Path
-          from nbclient import NotebookClient
-          p=Path(os.environ['E04_STUDENT'])
-          nb=nbformat.read(p/'E04_YOLO_Object_Detection_V1.0.ipynb',as_version=4)
-          NotebookClient(nb,timeout=300,kernel_name='e04-dev',resources={'metadata':{'path':str(p)}}).execute()
-          print('E04 complete student Notebook CPU execution: PASS')
-          PY
-          # Print the independent HTML teacher guide after real-video results exist.
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq fonts-noto-cjk
-          export E04_APP="$E04"
-          "$P" - <<'PY'
-          import os, pathlib, threading, functools, http.server
-          from playwright.sync_api import sync_playwright
-          root=pathlib.Path(os.environ['E04_APP'])
-          server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=str(root)))
-          threading.Thread(target=server.serve_forever,daemon=True).start()
-          try:
-              with sync_playwright() as p:
-                  b=p.chromium.launch(headless=True,args=['--no-sandbox'])
-                  page=b.new_page()
-                  page.goto(f'http://127.0.0.1:{server.server_port}/teacher.html',wait_until='networkidle')
-                  page.evaluate('document.fonts.ready')
-                  page.locator('#videoReport[data-state="ready"]').wait_for(timeout=15000)
-                  assert page.locator('img').evaluate_all('(xs)=>xs.every(x=>x.complete&&x.naturalWidth>0)')
-                  page.pdf(path=str(root/'downloads/E04_teacher_guide.pdf'),format='A4',margin={'top':'15mm','bottom':'15mm','left':'15mm','right':'15mm'},print_background=True)
-                  b.close()
-          finally:
-              server.shutdown()
-          PY
-          test -s "$E04/downloads/E04_teacher_guide.pdf"
-          test -s "$E04/e04-media/data/browser-video-validation.json"
-
-          # Generate the complete E05 comparison from the exact reviewed E04 source clips.
-          E05="$RUNNER_TEMP/dev-site/resources/course-labs/intelligent-perception/e05-app"
+          # Reuse the exact teacher-approved A/B/C clips as E05 inputs.
+          # Do not rebuild or re-test the already-published E04 application.
           MEDIA="$RUNNER_TEMP/e05-video-media"
+          E05="$RUNNER_TEMP/dev-site/resources/course-labs/intelligent-perception/e05-app"
           CACHE="$RUNNER_TEMP/e05-video-cache"
           mkdir -p "$E05/assets/video-comparison" "$CACHE"
-          "$P" scripts/course_labs/e04/stage_media.py scripts/course_labs/e04/E04-material-review.zip "$MEDIA"
+          python scripts/course_labs/e04/stage_media.py scripts/course_labs/e04/E04-material-review.zip "$MEDIA"
+
           if [ -s "$CACHE/index.json" ]; then
             echo "Restoring verified E05 full-video inference from Actions cache."
             cp -a "$CACHE/." "$E05/assets/video-comparison/"
           else
-            echo "No E05 video cache; running all four pretrained models on all 900 frames."
+            echo "No E05 video cache; preparing the E05-only CPU inference environment."
+            python -m venv "$RUNNER_TEMP/e05-env"
+            P="$RUNNER_TEMP/e05-env/bin/python"
+            "$P" -m pip install --upgrade pip
+            "$P" -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+            "$P" -m pip install ultralytics==8.4.219 opencv-python-headless pillow transformers==4.50.0 timm==1.0.15 safetensors imageio-ffmpeg==0.6.0
             "$P" scripts/course_labs/e05/video_compare.py --media "$MEDIA" --output "$E05/assets/video-comparison" --device cpu --confidence 0.25
             cp -a "$E05/assets/video-comparison/." "$CACHE/"
           fi
-          "$P" - <<'PY'
+
+          python - <<'PY'
           import json, os
           from pathlib import Path
           root=Path(os.environ["RUNNER_TEMP"])/"dev-site/resources/course-labs/intelligent-perception/e05-app/assets/video-comparison"
