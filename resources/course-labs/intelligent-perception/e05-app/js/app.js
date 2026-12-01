@@ -51,6 +51,28 @@ const moduleIds=['exp1','exp2','exp3','exp4','exp5','exp6'];
 for(const id of moduleIds)$(id).hidden=modulePage!==id;
 $('experimentDirectory').hidden=!!modulePage;
 if(modulePage)tab('interactive');else if(location.hash==='#interactive')tab('interactive');
+const experimentPreviewData={
+exp1:{number:'01',title:'01 · 图像、Patch 与 Token',description:'从真实道路图像出发，观察图像如何被切分为 Patch，并转换成 ViT 可以处理的 Token 序列。',focus:'调整 Patch Size 和 Token 编号，观察图像块数量、序列长度及真实 ViT 特征。',image:'assets/vit_grid.jpg',alt:'ViT 图像切块与 Token 网格',page:'01-token.html'},
+exp2:{number:'02',title:'02 · Attention 信息交互',description:'观察 Query 如何与 Key 计算相关性，并通过 Softmax 得到注意力权重。',focus:'切换 Query、Attention Head 和温度，观察权重分布如何变化。',image:'assets/vit_attention.jpg',alt:'ViT Attention 注意力权重可视化',page:'02-attention.html'},
+exp3:{number:'03',title:'03 · DETR 与 Object Query',description:'理解 DETR 如何通过一组 Object Query 产生目标预测，而不是先生成大量候选框再筛选。',focus:'选择不同 Query 和 Decoder 层，观察预测槽位与图像区域之间的关联。',image:'assets/detr_result.jpg',alt:'DETR 目标检测结果',page:'03-object-query.html'},
+exp4:{number:'04',title:'04 · 遮挡车辆检测优化',description:'围绕道路中被遮挡的车辆，比较整图检测与局部裁剪输入的差异。',focus:'调整裁剪区域和输入条件，观察前后车辆候选变化，并区分历史结果与本轮推理。',image:'assets/two_queries.jpg',alt:'遮挡车辆检测与两个 Query 的结果',page:'04-occlusion.html'},
+exp5:{number:'05',title:'05 · YOLO 与 DETR 对比',description:'在相同道路图像和区域中比较 YOLO 与 DETR 的目标检测结果。',focus:'比较检测框、类别和置信度，注意不同模型的分数不能直接等同于准确率。',image:'assets/comparison.jpg',alt:'YOLO 与 DETR 模型检测结果对比',page:'05-model-compare.html'},
+exp6:{number:'06',title:'06 · 完整道路视频四模型对比',description:'切换三种道路场景，查看四种预训练检测模型对完整视频逐帧推理后生成的结果。',focus:'在同一场景中切换四模型回放，比较检测表现与处理速度。',image:'assets/video-comparison/poster_B.jpg',alt:'完整道路视频四模型比较预览',page:'06-video-compare.html'}
+};
+const experimentNavButtons=[...document.querySelectorAll('.experiment-nav-item')];
+function selectExperimentPreview(id){
+const item=experimentPreviewData[id];if(!item)return;
+for(const button of experimentNavButtons){const active=button.dataset.experiment===id;button.classList.toggle('active',active);button.setAttribute('aria-selected',String(active));}
+$('experimentPreviewNumber').textContent=item.number;
+$('experimentPreviewTitle').textContent=item.title;
+$('experimentPreviewDescription').textContent=item.description;
+$('experimentPreviewFocus').textContent=item.focus;
+$('experimentPreviewImage').src=item.image;
+$('experimentPreviewImage').alt=item.alt;
+$('experimentPreviewOpen').href='interactive/'+item.page;
+}
+for(const button of experimentNavButtons)button.addEventListener('click',()=>selectExperimentPreview(button.dataset.experiment));
+if(experimentNavButtons.length)selectExperimentPreview('exp1');
 $('expand').onclick=()=>{let ds=[...document.querySelectorAll('#lessons details')],open=ds.some(x=>!x.open);ds.forEach(d=>d.open=open);$('expand').textContent=open?'折叠全部 Python 代码':'展开全部 Python 代码'};
 async function lessons(){const nb=await json('downloads/E05_Visual_Transformer_Exploration.ipynb');const plans=[['图像、Patch 与 Token','从 224×224 真实输入到 196 个图像 Token；每块 16×16 RGB，经训练投影得到768维。','vit_grid.jpg',[5],'比较不同 Patch Size；点击图像块；对比位置编码。'],['Attention 信息交互','选定白车 Token T102，从真实 Q/K/V 计算匹配分数和 Softmax。','vit_attention.jpg',[5],'选择 Token、层与 Head；调整温度观察输出。'],['DETR 与 Object Query','100个槽位不等于100个目标。先看 Q61、Q34、Q82，再分析漏检槽位。','detr_result.jpg',[7],'点击预测框；调整置信度阈值；比较 Cross-Attention。'],['遮挡车辆检测优化','固定模型改变输入分辨率或裁剪区域。相同 Token 数也可能产生不同预测。','two_queries.jpg',[],'观察网格变化、实际裁剪、两个 Query 的空间权重。'],['YOLO 与 DETR 对比','同一场景比较多个模型。注意不同模型分数不等于准确率。','comparison.jpg',[],'比较模型、区域、阈值；观察实际框，而非只比较数字。']];let codes=nb.cells.filter(c=>c.cell_type==='code');for(let i=0;i<plans.length;i++){let [title,desc,asset,idx,task]=plans[i],a=document.createElement('article'),h=document.createElement('h2');h.textContent=`实验 0${i+1} · ${title}`;a.append(h);let p=document.createElement('p');p.textContent=desc;a.append(p);let f=document.createElement('figure'),im=document.createElement('img');im.src='assets/'+asset;im.alt=title+'历史结果';im.loading='lazy';f.append(im);let cap=document.createElement('figcaption');cap.textContent='真实 Python 历史结果（非浏览器实时推理）';f.append(cap);a.append(f);let d=document.createElement('details'),sum=document.createElement('summary');sum.textContent='展开对应 Python 代码';d.append(sum);let pre=document.createElement('pre');let ranges=[[1,2],[2],[3],[6,7,8,9,10,12],[11,13]];pre.textContent=ranges[i].map(j=>codes[j]?.source?.join?codes[j].source.join(''):codes[j]?.source||'').join('\n\n');d.append(pre);a.append(d);let think=document.createElement('p');think.className='think';think.textContent='探索任务：'+task;a.append(think);let b=document.createElement('a');b.className='btn';b.textContent='打开对应浏览器实验';b.href='interactive/'+['01-token.html','02-attention.html','03-object-query.html','04-occlusion.html','05-model-compare.html'][i];a.append(b);$('lessons').append(a)}}
 $('loadDetr').onclick=load;$('runBase').onclick=baseRun;$('runCrop').onclick=cropRun;$('runYolo').onclick=yoloRun;$('localDetr').onchange=async()=>{if(detr.session)await detr.session.release();detr.session=null;record('模型文件已更换，请重新加载。')};$('saveReport').onclick=()=>{let b=new Blob([JSON.stringify({version:'E05-DEV-1.0',timestamp:new Date().toISOString(),runs,logs},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='E05_DEV_report.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};

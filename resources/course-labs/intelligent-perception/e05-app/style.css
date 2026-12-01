@@ -3,17 +3,31 @@
 /* E05 V1.1 teaching clarity */
 .patch-workspace{grid-template-columns:minmax(320px,.95fr) minmax(420px,1.05fr)}.patch-inspector{min-width:0}.patch-visuals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}.patch-visuals canvas{max-width:100%;background:#eef3f7}.patch-samples{max-height:220px;overflow:auto;margin:10px 0}.patch-samples table{font-size:12px}.patch-samples th,.patch-samples td{padding:4px 7px}.patch-samples p{font-size:13px;color:#405d70}.patch-inspector #embeddingPanel{margin-top:12px}.patch-inspector #embeddingPanel canvas{max-height:180px}.result-stack img{width:100%;height:auto}.result-stack canvas{width:100%;height:auto}#videoComparisonPlayer{width:100%;max-height:720px;background:#101820;border-radius:8px;display:block;margin:12px 0}#videoDownloadLinks{gap:8px}#videoDownloadLinks a{font-size:13px}.patch-visuals figcaption{min-height:38px}@media(max-width:1000px){.patch-workspace{grid-template-columns:1fr}.patch-visuals{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.patch-visuals{grid-template-columns:1fr}}
 
-
-/* E05 V1.2: separate browser-lab pages and prevent historical images overflowing */
+/* E05 V1.3: left experiment navigation, right preview, and E04-style run columns */
 img{max-width:100%;height:auto}
 #cropHistory,#cropFocusHistory{display:block;width:100%;max-width:100%;height:auto;object-fit:contain}
-.experiment-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}
-.experiment-card{display:block;min-width:0;min-height:124px;padding:18px;border:1px solid var(--line);border-radius:10px;background:#fff;color:inherit;text-decoration:none;transition:border-color .15s,box-shadow .15s}
-.experiment-card:hover{border-color:var(--blue);box-shadow:0 4px 16px rgba(26,74,110,.09)}
-.experiment-card span{display:inline-grid;place-items:center;width:34px;height:34px;margin-bottom:8px;border-radius:8px;background:#eaf3fa;color:var(--blue);font-weight:800}
-.experiment-card strong,.experiment-card small{display:block}
-.experiment-card strong{font-size:17px;margin:2px 0 5px}
-.experiment-card small{font-size:13px;color:#58748c;line-height:1.6}
+.experiment-layout{display:grid;grid-template-columns:minmax(235px,280px) minmax(0,1fr);gap:16px;align-items:stretch;margin:16px 0}
+.experiment-sidebar{display:flex;flex-direction:column;gap:8px;min-width:0}
+.experiment-nav-item{display:grid;grid-template-columns:40px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;width:100%;min-height:72px;padding:12px 14px;text-align:left;border:1px solid var(--line);border-radius:9px;background:#fff;color:#23445a;cursor:pointer}
+.experiment-nav-item span{grid-row:1 / span 2;display:grid;place-items:center;width:36px;height:36px;border-radius:8px;background:#eaf3fa;color:var(--blue);font-weight:800}
+.experiment-nav-item strong{font-size:15px;line-height:1.35}
+.experiment-nav-item small{font-size:12px;line-height:1.4;color:#60798a}
+.experiment-nav-item:hover{border-color:#9bbbd2}
+.experiment-nav-item.active{border-color:var(--blue);background:#f1f7fb;box-shadow:inset 3px 0 0 var(--blue)}
+.experiment-preview{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(260px,.9fr);align-items:center;gap:24px;min-width:0;min-height:100%;padding:24px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.experiment-preview-copy{min-width:0}
+.experiment-preview-copy h3{font-size:23px;line-height:1.35;margin:10px 0 14px}
+.experiment-preview-description{font-size:15px;color:#425f73;line-height:1.75}
+.experiment-preview-focus{margin:18px 0;padding:12px 14px;background:#edf4fa;border-left:3px solid #83a8c9;font-size:14px;color:#36556c}
+.experiment-preview-media{min-width:0}
+.experiment-preview-media img{width:100%;max-height:320px;object-fit:contain;background:#f3f7f9;border:1px solid var(--line);border-radius:8px}
+.experiment-preview-media figcaption{font-size:12px;color:#6b8090}
+.run-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px;align-items:start;margin-top:14px}
+.run-mode{min-width:0}
+.run-mode h3{font-size:19px;margin:0 0 10px}
+.run-mode .btn{margin:4px 0 10px}
+.local-run-note{margin-top:18px}
 .module-back{display:inline-block;margin:0 0 14px;color:var(--blue);font-size:14px;font-weight:650;text-decoration:none}
 .module-back:hover{text-decoration:underline}
-@media(max-width:760px){.experiment-grid{grid-template-columns:1fr}}
+@media(max-width:850px){.experiment-layout{grid-template-columns:1fr}.experiment-sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.experiment-preview{grid-template-columns:1fr}.experiment-preview-media{max-width:560px}.run-modes{grid-template-columns:1fr;gap:20px}}
+@media(max-width:560px){.experiment-sidebar{grid-template-columns:1fr}.experiment-preview{padding:16px}}
