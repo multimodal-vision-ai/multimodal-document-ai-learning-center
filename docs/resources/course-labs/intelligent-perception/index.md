@@ -48,9 +48,15 @@
 
     [进入 E04 完整实验](e04-notebook.html){ .md-button .md-button--primary }
 
+-   **E05 · 视觉 Transformer 原理与目标检测探索**
+
+    从图像 Patch / Token、Attention、DETR Object Query，到遮挡车辆检测和 YOLO / DETR 对比。包含六个独立浏览器交互实验、标准 Notebook、本地 / Kaggle 运行，以及三种道路场景下四种预训练模型的完整视频对比。
+
+    [进入 E05 完整实验](e05-notebook.html){ .md-button .md-button--primary }
+
 </div>
 
-E01、E02、E03 V2.0 与 E04 V1.0 已完成教师人工验收，正式开放教学使用。E05—E08、A01—A02、P01 仍按课程研发路线逐步建设。
+E01、E02、E03 V2.0、E04 V1.0 与 E05 V1.3 均已完成教师人工验收，正式开放教学使用。E06—E08、A01—A02、P01 仍按课程研发路线逐步建设。
 
 ## 一份标准 Notebook，三种学习方式
 
