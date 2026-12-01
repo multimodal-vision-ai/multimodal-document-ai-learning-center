@@ -48,10 +48,33 @@ try:
             "document.querySelector('#initStatus')?.textContent.includes('真实教学数据已加载')",
             timeout=30000,
         )
-        for image in page.locator("img").all():
-            image.scroll_into_view_if_needed()
-            image.evaluate("(el) => el.decode()")
-            assert image.evaluate("(el) => el.complete && el.naturalWidth > 0"), "lesson image failed"
+        # Some lesson images intentionally live inside inactive tabs or hidden
+        # reference panels. They must be decoded and checked, but scrolling a
+        # display:none image into view is invalid and causes Playwright to time out.
+        image_results = page.locator("img").evaluate_all(
+            """async (images) => {
+                await Promise.all(images.map(async (img) => {
+                    img.loading = "eager";
+                    if (!img.complete) {
+                        await new Promise((resolve) => {
+                            const done = () => resolve();
+                            img.addEventListener("load", done, {once: true});
+                            img.addEventListener("error", done, {once: true});
+                            if (img.complete) resolve();
+                        });
+                    }
+                    try { await img.decode(); } catch (_) {}
+                }));
+                return images.map((img) => ({
+                    src: img.currentSrc || img.src,
+                    loaded: img.complete && img.naturalWidth > 0,
+                    naturalWidth: img.naturalWidth,
+                    display: getComputedStyle(img).display
+                }));
+            }"""
+        )
+        broken_images = [item for item in image_results if not item["loaded"]]
+        assert not broken_images, "lesson images failed: " + json.dumps(broken_images, ensure_ascii=False)
         for rel in [
             "downloads/E05_Visual_Transformer_Exploration.ipynb",
             "downloads/E05_Notebook_Package.zip",
