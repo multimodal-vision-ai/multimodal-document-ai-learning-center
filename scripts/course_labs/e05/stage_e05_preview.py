@@ -101,7 +101,7 @@ def organize_experiment_pages(root: Path) -> None:
         html = html.replace(opening, hidden_opening + back, 1)
 
     if 'rel="icon"' not in html:
-        html = html.replace("</head>", '<link rel="icon" href="data:,">\\n</head>', 1)
+        html = html.replace("</head>", '<link rel="icon" href="data:,">\n</head>', 1)
     index.write_text(html, encoding="utf-8")
 
     css = root / "style.css"
