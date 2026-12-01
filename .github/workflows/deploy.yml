@@ -16,6 +16,7 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-24.04
+    timeout-minutes: 360
 
     environment:
       name: github-pages
@@ -75,6 +76,9 @@ jobs:
           python scripts/course_labs/e03/stage_e03_dev.py
           python scripts/course_labs/e03/check_e03.py
 
+      - name: Stage approved E05 V1.3 Visual Transformer teaching app
+        run: python scripts/course_labs/e05/stage_e05_preview.py
+
       - name: Build site (strict)
         run: mkdocs build --strict
 
@@ -112,12 +116,74 @@ jobs:
           test ! -e "$E04/teacher.html"
           test ! -e "$E04/downloads/E04_teacher_guide.pdf"
 
+      - name: Restore cached E05 full-video inference outputs
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/e05-video-cache
+          key: e05-video-compare-v1-${{ hashFiles('scripts/course_labs/e05/video_compare.py', 'scripts/course_labs/e04/E04-material-review.zip') }}
+
+      - name: Prepare approved road clips and generate E05 model comparisons
+        shell: bash
+        env:
+          YOLO_AUTOINSTALL: 'False'
+          OMP_NUM_THREADS: '2'
+        run: |
+          set -euo pipefail
+          MEDIA="$RUNNER_TEMP/e05-video-media"
+          E05="$PWD/site/resources/course-labs/intelligent-perception/e05-app"
+          CACHE="$RUNNER_TEMP/e05-video-cache"
+          mkdir -p "$E05/assets/video-comparison" "$CACHE"
+          python scripts/course_labs/e04/stage_media.py scripts/course_labs/e04/E04-material-review.zip "$MEDIA"
+
+          if [ -s "$CACHE/index.json" ]; then
+            echo "Restoring verified E05 full-video inference from Actions cache."
+            cp -a "$CACHE/." "$E05/assets/video-comparison/"
+          else
+            echo "No E05 video cache; preparing the E05-only CPU inference environment."
+            python -m venv "$RUNNER_TEMP/e05-env"
+            P="$RUNNER_TEMP/e05-env/bin/python"
+            "$P" -m pip install --upgrade pip
+            "$P" -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+            "$P" -m pip install ultralytics==8.4.219 opencv-python-headless pillow transformers==4.50.0 timm==1.0.15 safetensors imageio-ffmpeg==0.6.0
+            "$P" scripts/course_labs/e05/video_compare.py --media "$MEDIA" --output "$E05/assets/video-comparison" --device cpu --confidence 0.25
+            cp -a "$E05/assets/video-comparison/." "$CACHE/"
+          fi
+
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          root=Path(os.environ["RUNNER_TEMP"])/"site/resources/course-labs/intelligent-perception/e05-app/assets/video-comparison"
+          manifest=json.loads((root/"index.json").read_text(encoding="utf-8"))
+          assert set(manifest["scenes"]) == {"A","B","C"}
+          assert len(manifest["models"]) == 4
+          assert len(list(root.glob("*.mp4"))) == 18
+          expected={"A":"2dfa0a07dc5792f81f9b5356f2a53423e9d873313a3b2bb10300de7897adf0b8",
+                    "B":"45b020254916ce80cd729a3089126d774752c01108e9ecef6399ed08c03706b2",
+                    "C":"ce18ea1da3508931b563982b05c81ff5d8c296176ac0176db0fec38d4547a411"}
+          for key,data in manifest["scenes"].items():
+              assert data["frames"] == 300 and data["fps"] == 25
+              assert data["source_sha256"] == expected[key]
+              for name in [data["source"],data["composite"],data["poster"],*data["outputs"].values()]:
+                  p=root/name
+                  assert p.is_file() and p.stat().st_size > 1000, f"missing video asset {name}"
+          print("E05 three full clips × four real pretrained models; all 18 MP4 assets verified.")
+          PY
+
+      - name: Cache verified E05 full-video inference outputs
+        if: success()
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/e05-video-cache
+          key: e05-video-compare-v1-${{ hashFiles('scripts/course_labs/e05/video_compare.py', 'scripts/course_labs/e04/E04-material-review.zip') }}
       - name: Verify approved student pages in Chromium
         run: |
           python -m pip install playwright==1.56.0
           python -m playwright install chromium
           ln -s "$PWD/site" "$RUNNER_TEMP/dev-site"
           python scripts/course_labs/smoke_browser.py
+
+      - name: Verify E05 browser interactions and full-video assets in Chromium
+        run: python scripts/course_labs/e05/smoke_e05.py "$PWD/site/resources/course-labs/intelligent-perception/e05-app"
 
       - name: Verify current publication content and four-dimensional gate
         run: python scripts/radar/verify_publication.py --site-dir site --data-dir research-radar/data
