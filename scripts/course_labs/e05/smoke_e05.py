@@ -9,6 +9,80 @@ import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
+
+class RangeRequestHandler(http.server.SimpleHTTPRequestHandler):
+    """Serve byte ranges so Chromium can seek/read MP4 metadata like a static host."""
+
+    def send_head(self):
+        self._range = None
+        path = self.translate_path(self.path)
+        if os.path.isdir(path):
+            return super().send_head()
+        try:
+            source = open(path, "rb")
+        except OSError:
+            self.send_error(404, "File not found")
+            return None
+
+        size = os.fstat(source.fileno()).st_size
+        range_header = self.headers.get("Range")
+        if range_header:
+            try:
+                unit, spec = range_header.split("=", 1)
+                if unit.strip().lower() != "bytes":
+                    raise ValueError("unsupported range unit")
+                first, last = spec.split("-", 1)
+                if first:
+                    start = int(first)
+                    end = int(last) if last else size - 1
+                else:
+                    suffix = int(last)
+                    if suffix <= 0:
+                        raise ValueError("invalid suffix range")
+                    start, end = max(0, size - suffix), size - 1
+                if start < 0 or start >= size or end < start:
+                    self.send_response(416)
+                    self.send_header("Content-Range", f"bytes */{size}")
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
+                    source.close()
+                    return None
+                end = min(end, size - 1)
+                self._range = (start, end)
+                self.send_response(206)
+                self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+                self.send_header("Content-Length", str(end - start + 1))
+            except ValueError:
+                self.send_error(400, "Invalid Range")
+                source.close()
+                return None
+        else:
+            self.send_response(200)
+            self.send_header("Content-Length", str(size))
+
+        self.send_header("Content-Type", self.guess_type(path))
+        self.send_header("Last-Modified", self.date_time_string(os.fstat(source.fileno()).st_mtime))
+        self.send_header("Accept-Ranges", "bytes")
+        self.end_headers()
+        return source
+
+    def copyfile(self, source, outputfile):
+        try:
+            if self._range is None:
+                return super().copyfile(source, outputfile)
+            start, end = self._range
+            source.seek(start)
+            remaining = end - start + 1
+            while remaining:
+                chunk = source.read(min(64 * 1024, remaining))
+                if not chunk:
+                    break
+                outputfile.write(chunk)
+                remaining -= len(chunk)
+        except (BrokenPipeError, ConnectionResetError):
+            # Chromium may cancel speculative media requests after reading metadata.
+            return
+
 root = Path(sys.argv[1]).resolve()
 assert (root / "index.html").is_file(), root
 video_dir = root / "assets/video-comparison"
@@ -28,7 +102,7 @@ for scene, data in manifest["scenes"].items():
     assert set(data["outputs"]) == {"detr-r50", "rtdetr-l", "yolo26n", "yolo26s"}
 
 server = http.server.ThreadingHTTPServer(
-    ("127.0.0.1", 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(root.parent))
+    ("127.0.0.1", 0), functools.partial(RangeRequestHandler, directory=str(root.parent))
 )
 threading.Thread(target=server.serve_forever, daemon=True).start()
 errors: list[str] = []
@@ -119,6 +193,39 @@ try:
         assert video_manifest_response.ok, "video comparison manifest did not load"
         video_manifest = video_manifest_response.json()
         expected_scene_title = video_manifest["scenes"]["B"]["title"]
+        # Verify the static server supports HTTP byte ranges before asking Chromium
+        # to read MP4 metadata. This mirrors raw.githack/CDN behavior and avoids
+        # treating a cancelled full-file transfer as a media decode failure.
+        range_response = page.request.get(
+            base + "/assets/video-comparison/B_four-models.mp4",
+            headers={"Range": "bytes=0-1023"},
+        )
+        assert range_response.status == 206 and len(range_response.body()) == 1024, (
+            f"MP4 byte-range response invalid: status={range_response.status}, "
+            f"bytes={len(range_response.body())}"
+        )
+        player = page.locator("#videoComparisonPlayer")
+        page.wait_for_function(
+            """() => {
+                const v = document.querySelector('#videoComparisonPlayer');
+                return v && (v.readyState >= 1 || v.error !== null);
+            }""",
+            timeout=20000,
+        )
+        video_info = player.evaluate(
+            """v => ({
+                readyState: v.readyState,
+                networkState: v.networkState,
+                errorCode: v.error ? v.error.code : null,
+                errorMessage: v.error ? v.error.message : null,
+                canPlayType: v.canPlayType('video/mp4; codecs="avc1.42E01E"'),
+                duration: Number.isFinite(v.duration) ? v.duration : null
+            })"""
+        )
+        print("E05 video metadata:", json.dumps(video_info, ensure_ascii=False), flush=True)
+        assert video_info["errorCode"] is None and video_info["readyState"] >= 1, (
+            "Chromium could not read the generated MP4 metadata: " + json.dumps(video_info, ensure_ascii=False)
+        )
         video_status = page.locator("#videoComparisonStatus").inner_text()
         print("E05 video status:", video_status, flush=True)
         assert expected_scene_title in video_status, (
