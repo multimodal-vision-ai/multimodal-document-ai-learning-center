@@ -116,12 +116,39 @@ try:
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.on("console", lambda m: errors.append("console: " + m.text) if m.type == "error" else None)
         base = f"http://127.0.0.1:{server.server_port}/{root.name}"
+        module_pages = [
+            "01-token.html", "02-attention.html", "03-object-query.html",
+            "04-occlusion.html", "05-model-compare.html", "06-video-compare.html",
+        ]
+        for filename in module_pages:
+            assert (root / "interactive" / filename).is_file(), f"standalone E05 module page missing: {filename}"
+
+        def open_module(filename, module_id):
+            response = page.goto(base + "/interactive/" + filename, wait_until="domcontentloaded", timeout=30000)
+            assert response and response.ok, f"standalone page failed: {filename}"
+            page.wait_for_function(
+                "document.querySelector('#initStatus')?.textContent.includes('真实教学数据已加载')",
+                timeout=30000,
+            )
+            assert page.locator("body").get_attribute("data-module") == module_id
+            assert page.locator("#experimentDirectory").is_hidden()
+            assert page.locator("#" + module_id).is_visible(), f"{filename} did not show its own experiment"
+            for other in ["exp1", "exp2", "exp3", "exp4", "exp5", "exp6"]:
+                if other != module_id:
+                    assert page.locator("#" + other).is_hidden(), f"{filename} also displayed {other}"
+
         response = page.goto(base + "/index.html", wait_until="networkidle", timeout=30000)
         assert response and response.ok, "E05 index did not load"
         page.wait_for_function(
             "document.querySelector('#initStatus')?.textContent.includes('真实教学数据已加载')",
             timeout=30000,
         )
+        assert page.locator("#lessons article").count() == 5, "01 在线学习 Notebook did not render its five lesson sections"
+        page.wait_for_function("document.querySelector('#patchStats')?.textContent.includes('图像 Token')", timeout=10000)
+        notebook_canvas = page.locator("#patchCanvas").evaluate(
+            "c => { try { const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data; return Array.from(d).some(v=>v!==0); } catch(e) { return e.name+': '+e.message; } }"
+        )
+        assert notebook_canvas is True, f"ViT image canvas is blank or tainted: {notebook_canvas}"
         # Some lesson images intentionally live inside inactive tabs or hidden
         # reference panels. They must be decoded and checked, but scrolling a
         # display:none image into view is invalid and causes Playwright to time out.
@@ -158,6 +185,11 @@ try:
             assert r.ok and len(r.body()) > 1000, f"download failed: {rel}"
 
         page.locator("nav [data-tab='interactive']").click()
+        assert page.locator("#experimentDirectory").is_visible(), "02 浏览器交互实验 should open its own experiment directory"
+        assert page.locator(".experiment-card").count() == 6, "browser experiment directory must have six independent pages"
+        for module_id in ["exp1", "exp2", "exp3", "exp4", "exp5", "exp6"]:
+            assert page.locator("#" + module_id).is_hidden(), "directory page must not stack experiment modules"
+        open_module("01-token.html", "exp1")
         page.locator("#patch").select_option("8")
         assert "784" in page.locator("#patchStats").inner_text(), "Patch Size 8 did not produce 784 tokens"
         assert page.locator("#patchSamples table tbody tr").count() == 9
@@ -173,6 +205,7 @@ try:
         assert page.locator("#embeddingPanel").is_visible(), "real ViT-B/16 embedding should appear at Patch Size 16"
         assert "768维" in page.locator("#embInfo").inner_text()
 
+        open_module("04-occlusion.html", "exp4")
         assert page.locator("#cropHistory").is_visible(), "Experiment 04 should show the Python historical baseline before live inference"
         assert page.locator("#cropFocusHistory").is_visible(), "Experiment 04 should show the real wide-crop reference result"
         assert page.locator("#cropOutput").is_hidden()
@@ -183,6 +216,7 @@ try:
         close_stats = page.locator("#cropStats").inner_text()
         assert wide_stats != close_stats, "Crop presets did not change the input geometry"
 
+        open_module("06-video-compare.html", "exp6")
         # Wait for the default four-model video source, then compare the UI
         # label with the title actually supplied by the generated manifest.
         page.wait_for_function(
@@ -261,6 +295,7 @@ try:
         assert page.locator("#videoDownloadLinks a").count() == 8
         assert page.locator("#videoSummary tbody tr").count() == 4
 
+        open_module("02-attention.html", "exp2")
         page.wait_for_function("document.querySelector('#vitStats')?.textContent.includes('权重之和')", timeout=20000)
         before = page.locator("#vitStats").inner_text()
         page.locator("#temperature").evaluate(
@@ -269,6 +304,7 @@ try:
         page.wait_for_function("(old) => document.querySelector('#vitStats')?.innerText !== old", arg=before, timeout=20000)
         after = page.locator("#vitStats").inner_text()
         assert before != after, "Softmax temperature produced no visible change"
+        open_module("03-object-query.html", "exp3")
         page.locator("#detrQ").evaluate(
             "e => {e.value='37'; e.dispatchEvent(new Event('input',{bubbles:true}));}"
         )
@@ -276,10 +312,11 @@ try:
         page.locator("#detrLayer").select_option("0")
         page.wait_for_function("document.querySelector('#crossStats')?.textContent.includes('第1层')", timeout=20000)
         assert "第1层" in page.locator("#crossStats").inner_text(), "Decoder layer selection did not update"
+        open_module("05-model-compare.html", "exp5")
         page.locator("#compareModel").select_option("yolo26s")
         assert "yolo26s" in page.locator("#compareYInfo").inner_text().lower(), "YOLO26s historical comparison missing"
         assert not errors, "browser errors: " + " | ".join(errors)
-        print("E05 Chromium V1.1 interactions, historical references, and 18 full-video assets: PASS")
+        print("E05 Chromium V1.2: Notebook isolation, six standalone module pages, canvas readback, interactions, and 18 full-video assets: PASS")
         browser.close()
 finally:
     server.shutdown()
