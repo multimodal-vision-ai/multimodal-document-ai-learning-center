@@ -142,7 +142,7 @@ const modulePage=document.body.dataset.module||'';
 const moduleIds=['exp1','exp2','exp3','exp4','exp5','exp6'];
 for(const id of moduleIds)$(id).hidden=modulePage!==id;
 $('experimentDirectory').hidden=!!modulePage;
-if(modulePage)tab('interactive');
+if(modulePage)tab('interactive');else if(location.hash==='#interactive')tab('interactive');
 """
     if tab_marker not in js_app:
         raise SystemExit("E05 module routing patch failed: tab handler marker not found")
