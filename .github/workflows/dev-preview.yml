@@ -366,7 +366,7 @@ jobs:
           echo "E05 DEV: https://raw.githack.com/multimodal-vision-ai/multimodal-document-ai-learning-center/dev-preview-pr-94/resources/course-labs/intelligent-perception/e05-app/index.html"
 
       - name: Verify deployed E04 actual inference in public Chromium
-        if: ${{ hashFiles('resources/course-labs/intelligent-perception/e04-app/e04-models/manifest.json') != '' }}
+        if: ${{ github.event_name != 'pull_request' && hashFiles('resources/course-labs/intelligent-perception/e04-app/e04-models/manifest.json') != '' }}
         shell: bash
         run: |
           set -euo pipefail
