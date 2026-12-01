@@ -46,6 +46,69 @@ try:
     metric=page.locator("#metrics").inner_text()
     if "失败" in metric or "错误" in metric or "加载" in metric:
      raise AssertionError((lab,exp,metric))
+   if lab=="e02":
+    # Visible pixels and causal parameter responses are mandatory, not optional.
+    page.select_option("#experiment","hough")
+    page.wait_for_function('document.getElementById("metrics").textContent.includes("Hough 候选")',timeout=45000)
+    page.wait_for_timeout(200)
+    check=page.evaluate("""() => {
+      const pixel=(id)=>document.getElementById(id).getContext('2d').getImageData(0,0,640,360).data;
+      const source=pixel('original'),candidates=pixel('stage2'),fitted=pixel('stage3'),edges=pixel('stage1');
+      let candidateChanged=0,fitChanged=0,edgeCount=0;
+      for(let i=0;i<source.length;i+=4){
+       if(Math.abs(source[i]-candidates[i])+Math.abs(source[i+1]-candidates[i+1])+Math.abs(source[i+2]-candidates[i+2])>60)candidateChanged++;
+       if(Math.abs(source[i]-fitted[i])+Math.abs(source[i+1]-fitted[i+1])+Math.abs(source[i+2]-fitted[i+2])>60)fitChanged++;
+       if(edges[i]>0)edgeCount++;
+      }
+      return {candidateChanged,fitChanged,edgeCount,metrics:document.getElementById('metrics').textContent};
+    }""")
+    assert check["edgeCount"]>100,("Canny + ROI blank",check)
+    assert check["candidateChanged"]>100,("Hough overlay identical to original",check)
+    assert check["fitChanged"]>100,("Fitted lanes missing",check)
+    before=check["metrics"]
+    page.locator("#params input").first.evaluate('(e)=>{e.value="90";e.dispatchEvent(new Event("input",{bubbles:true}))}')
+    page.wait_for_timeout(400)
+    after=page.locator("#metrics").inner_text()
+    assert "Hough 候选" in after and before!=after,("Hough vote slider has no effect",before,after)
+    page.select_option("#experiment","fit")
+    page.wait_for_function('document.getElementById("metrics").textContent.includes("拟合")',timeout=45000)
+    page.locator("#params input").nth(2).evaluate('(e)=>{e.value="95";e.dispatchEvent(new Event("input",{bubbles:true}))}')
+    page.wait_for_timeout(400)
+    assert page.locator("#params output").nth(2).inner_text()=="95", "Slope slider value did not update"
+    page.select_option("#experiment","generalization")
+    page.wait_for_function('document.querySelectorAll("#generalization figure").length===9 && document.getElementById("nine-status").textContent.includes("九图计算完成")',timeout=90000)
+    counts=page.locator("#generalization figure").evaluate_all("(fs)=>fs.map(f=>Number(f.dataset.candidates))")
+    assert any(c>0 for c in counts),("Nine-scene grid has no Hough candidates",counts)
+    page.locator("#params input").first.evaluate('(e)=>{e.value="90";e.dispatchEvent(new Event("input",{bubbles:true}))}')
+    page.wait_for_function('document.getElementById("nine-status").textContent.includes("当前参数：投票 90")',timeout=90000)
+    page.wait_for_function('document.querySelectorAll("#generalization figure").length===9 && document.getElementById("nine-status").textContent.includes("九图计算完成")',timeout=90000)
+    counts_high=page.locator("#generalization figure").evaluate_all("(fs)=>fs.map(f=>Number(f.dataset.candidates))")
+    assert counts!=counts_high,("Nine-scene parameters do not affect results",counts,counts_high)
+    assert page.locator("#video-processed-interactive").count()==1, "Video comparison must use one synchronized video"
+    assert page.locator("#video-original-interactive").count()==0, "Duplicate original video player"
+    assert page.locator("#video-scene option").count()==3, "Missing road video scenes"
+    video_bytes={}
+    for scene,filename in (("straight","E02_lane_video_processed.mp4"),("curve","E02_lane_video_curve.mp4"),("complex","E02_lane_video_complex.mp4")):
+     page.select_option("#video-scene",scene)
+     assert page.locator("#video-processed-interactive").get_attribute("src")=="../downloads/"+filename
+     result=page.locator("#video-processed-interactive").evaluate("""async v=>{
+      const r=await fetch(v.src,{cache:'no-store'});
+      if(!r.ok)return {ok:false,status:r.status};
+      const b=new Uint8Array(await r.arrayBuffer());
+      return {ok:true,bytes:b.length,signature:String.fromCharCode(...b.slice(4,8))};
+     }""")
+     assert result.get("ok") and result.get("bytes",0)>10000 and result.get("signature")=="ftyp",("Processed video asset invalid",scene,result)
+     video_bytes[scene]=result["bytes"]
+    assert len(set(video_bytes.values()))==3, ("Road video comparisons unexpectedly identical",video_bytes)
+    print("E02 causal visual regression passed:",check,"nine images",counts,"=>",counts_high,"three scene video bytes",video_bytes)
+   if lab=="e02":
+    assert page.evaluate("Object.keys(window.MVAI_INLINE_IMAGES || {}).length") == 9,"Generated preview must retain all nine inline image assets"
+    # Verify a new scene actually updates pixels; changing a slider before image
+    # decode must not leave the four canvases blank.
+    page.select_option("#experiment","generalization")
+    page.select_option("#scene","2")
+    page.wait_for_function('document.getElementById("metrics").textContent.includes("Hough 候选")',timeout=45000)
+    assert page.locator("#original").evaluate("(c)=>{const a=c.getContext('2d').getImageData(0,0,c.width,c.height).data;return a.some((v,i)=>i%4!==3&&v>0)}")
    print("Browser exercises passed:",lab)
    if errors:raise AssertionError("JavaScript runtime errors: "+repr(errors))
   for lab in ("e01","e02"):
@@ -180,12 +243,20 @@ try:
   assert all(x["visible"]>1000 for x in initial_canvases),("One or more E03 image canvases are blank",initial_canvases)
   page.wait_for_function("""() => { const f=document.querySelector("#e03-lab-frame"); if(!f||!f.contentDocument)return false; const c=f.contentDocument.querySelector("#source"); if(!c)return false; const a=c.getContext("2d").getImageData(0,0,c.width,c.height).data; let n=0; for(let i=0;i<a.length;i+=160)if(a[i]||a[i+1]||a[i+2])n++; return n>500; }""",timeout=40000)
   assert not frame.locator("header").is_visible(),"Repeated E03 interactive header inside iframe"
+  # Verify the causal chain, not just whether a canvas was repainted.
+  window=frame.locator("#windowCanvas")
+  assert window.get_attribute("data-input")=="warped-binary","E03 search must use the perspective-warped binary"
+  initial_hash=window.get_attribute("data-mask-hash")
+  assert initial_hash and int(window.get_attribute("data-foreground"))>100,"E03 bird-eye candidate mask is empty"
+  assert window.get_attribute("data-geometry") in ("valid","unreliable"),"Missing geometric validity status"
   frame.locator('[data-tab="threshold"]').click()
   frame.locator("#light").wait_for(state="visible")
   before=frame.locator("#binary").evaluate("(c)=>c.toDataURL()")
   frame.locator("#light").evaluate("(el)=>{el.value=\"220\";el.dispatchEvent(new Event(\"input\",{bubbles:true}))}")
   after=frame.locator("#binary").evaluate("(c)=>c.toDataURL()")
   assert before!=after,"E03 threshold slider did not change browser output"
+  threshold_hash=window.get_attribute("data-mask-hash")
+  assert threshold_hash!=initial_hash,"Threshold slider failed to update the downstream bird-eye mask"
   frame.locator('[data-tab="perspective"]').click()
   before=frame.locator("#quad").evaluate("(c)=>c.toDataURL()")
   frame.locator("#top").evaluate("(el)=>{el.value=\"68\";el.dispatchEvent(new Event(\"input\",{bubbles:true}))}")
@@ -195,11 +266,16 @@ try:
   frame.locator("#topwidth").evaluate("(el)=>{el.value=\"34\";el.dispatchEvent(new Event(\"input\",{bubbles:true}))}")
   warped_after=frame.locator("#bird").evaluate("(c)=>c.toDataURL()")
   assert warped_before!=warped_after,"E03 homography output did not respond to perspective controls"
+  perspective_hash=window.get_attribute("data-mask-hash")
+  assert perspective_hash!=threshold_hash,"Perspective parameters did not reach sliding-window input"
+  print("E03 warped-mask chain verified:",initial_hash,threshold_hash,perspective_hash)
   frame.locator('[data-tab="windows"]').click()
   before=frame.locator("#windowCanvas").evaluate("(c)=>c.toDataURL()")
   frame.locator("#nwin").evaluate("(el)=>{el.value=\"14\";el.dispatchEvent(new Event(\"input\",{bubbles:true}))}")
   after=frame.locator("#windowCanvas").evaluate("(c)=>c.toDataURL()")
   assert before!=after,"E03 sliding-window control did not change visualization"
+  assert window.get_attribute("data-mask-hash")==perspective_hash,"Window count must not alter upstream binary mask"
+  assert "鸟瞰二值图" in frame.locator("#windowStats").inner_text(),"Missing bird-eye mask provenance"
   frame.locator("#scene").select_option("complex")
   frame.locator('#loadStats[data-state="ready"][data-scene="complex"]').wait_for(timeout=45000)
   frame.locator('[data-tab="video"]').click()
@@ -221,7 +297,12 @@ try:
   frame.locator('[data-tab="perspective"]').click()
   assert frame.locator("#bird").evaluate("""c=>{const a=c.getContext("2d").getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<a.length;i+=4)if(a[i]||a[i+1]||a[i+2])n++;return n>30000}"""),"Perspective output is blank"
   frame.locator('[data-tab="windows"]').click()
-  assert frame.locator("#fitCanvas").evaluate("""c=>{const a=c.getContext("2d").getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<a.length;i+=4)if(a[i]||a[i+1]||a[i+2])n++;return n>30000}"""),"Pixel search / curve fit output is blank"
+  # A valid sparse binary road mask is expected; requiring 30,000 non-black
+  # pixels rewarded the old sky/trees bug. Require actual mask/geometry state.
+  assert int(window.get_attribute("data-foreground"))>100,"Complex scene bird-eye mask is empty"
+  assert frame.locator("#fitCanvas").evaluate("""c=>{const a=c.getContext("2d").getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<a.length;i+=4)if(a[i]||a[i+1]||a[i+2])n++;return n>100}"""),"Pixel search / curve fit output is blank"
+  assert window.get_attribute("data-geometry") in ("valid","unreliable"),"Complex scene geometry check missing"
+  print("E03 complex scene geometry:",window.get_attribute("data-geometry"),frame.locator("#windowStats").inner_text())
   frame.locator("#margin").evaluate('(e)=>{e.value="115";e.dispatchEvent(new Event("input",{bubbles:true}))}')
   assert "窗口选中像素" in frame.locator("#windowStats").inner_text(),"Pixel-search feedback missing"
   frame.locator('[data-tab="video"]').click()

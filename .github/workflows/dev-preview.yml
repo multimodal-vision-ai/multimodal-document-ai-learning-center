@@ -619,7 +619,7 @@ jobs:
                       try:
                           page=open_review_page(url,'meta[name="e03-build"]')
                           marker=page.locator('meta[name="e03-build"]').get_attribute("content",timeout=5000)
-                          assert marker=="E03-SELFCONTAINED-20261124C"
+                          assert marker=="E03-BIRDSEYE-20261130D"
                           assert page.locator("#e03-embedded-scenes").count()==1
                           base=candidate
                           print("PUBLIC E03 VERIFIED BASE",base,flush=True)
@@ -651,7 +651,7 @@ jobs:
                           lab.get_by_text("Open the page",exact=True).click(timeout=10000)
                   else:
                       lab=page
-                  expect(lab.locator('meta[name="e03-build"]')).to_have_attribute("content","E03-SELFCONTAINED-20261124C",timeout=60000)
+                  expect(lab.locator('meta[name="e03-build"]')).to_have_attribute("content","E03-BIRDSEYE-20261130D",timeout=60000)
                   source_payload=lab.locator("#e03-embedded-scenes").evaluate("s=>Object.fromEntries(Object.entries(JSON.parse(s.textContent)).map(([k,v])=>[k,v.length]))")
                   assert set(source_payload)=={"straight","curve","complex"} and min(source_payload.values())>1000,source_payload
                   for scene in ("straight","curve","complex"):
