@@ -18,7 +18,7 @@ export function unpackFloat32(buffer,n){
 export function iou(a,b){let i=Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1]));let area=x=>Math.max(0,x[2]-x[0])*Math.max(0,x[3]-x[1]);return i/(area(a)+area(b)-i||1)}
 export function softmax(v){const m=Math.max(...v),e=v.map(x=>Math.exp(x-m)),s=e.reduce((a,b)=>a+b,0);return e.map(x=>x/s)}
 export function decode(logits,boxes,region){const [x,y,x2,y2]=region,w=x2-x,h=y2-y,C=92;if(logits.length!==100*C||boxes.length!==400)throw Error('输出维度非预期：'+logits.length+'/'+boxes.length);if(!logits.every(Number.isFinite)||!boxes.every(Number.isFinite))throw Error('非有限模型输出');return Array.from({length:100},(_,id)=>{let p=softmax(logits.slice(id*C,(id+1)*C)),k=0;for(let j=1;j<C-1;j++)if(p[j]>p[k])k=j;const [cx,cy,bw,bh]=boxes.slice(id*4,id*4+4);return {id,label:labels[k],score:p[k],car:p[3],none:p[91],no:p[91]>p[k],box:[x+(cx-bw/2)*w,y+(cy-bh/2)*h,x+(cx+bw/2)*w,y+(cy+bh/2)*h]}})}
-export const img=url=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(Error('图像读取失败 '+url));im.src=url});
+export const img=url=>new Promise((res,rej)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>res(im);im.onerror=()=>rej(Error('图像读取失败 '+url));im.src=url});
 export function canvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
 export function cropCanvas(road,region,w,h){const c=canvas(w,h),ctx=c.getContext('2d',{willReadFrequently:true});ctx.imageSmoothingQuality='medium';ctx.drawImage(road,region[0],region[1],region[2]-region[0],region[3]-region[1],0,0,w,h);return c}
 let ortPromise;

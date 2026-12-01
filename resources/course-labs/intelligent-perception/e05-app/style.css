@@ -2,3 +2,18 @@
 
 /* E05 V1.1 teaching clarity */
 .patch-workspace{grid-template-columns:minmax(320px,.95fr) minmax(420px,1.05fr)}.patch-inspector{min-width:0}.patch-visuals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}.patch-visuals canvas{max-width:100%;background:#eef3f7}.patch-samples{max-height:220px;overflow:auto;margin:10px 0}.patch-samples table{font-size:12px}.patch-samples th,.patch-samples td{padding:4px 7px}.patch-samples p{font-size:13px;color:#405d70}.patch-inspector #embeddingPanel{margin-top:12px}.patch-inspector #embeddingPanel canvas{max-height:180px}.result-stack img{width:100%;height:auto}.result-stack canvas{width:100%;height:auto}#videoComparisonPlayer{width:100%;max-height:720px;background:#101820;border-radius:8px;display:block;margin:12px 0}#videoDownloadLinks{gap:8px}#videoDownloadLinks a{font-size:13px}.patch-visuals figcaption{min-height:38px}@media(max-width:1000px){.patch-workspace{grid-template-columns:1fr}.patch-visuals{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.patch-visuals{grid-template-columns:1fr}}
+
+
+/* E05 V1.2: separate browser-lab pages and prevent historical images overflowing */
+img{max-width:100%;height:auto}
+#cropHistory,#cropFocusHistory{display:block;width:100%;max-width:100%;height:auto;object-fit:contain}
+.experiment-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}
+.experiment-card{display:block;min-width:0;min-height:124px;padding:18px;border:1px solid var(--line);border-radius:10px;background:#fff;color:inherit;text-decoration:none;transition:border-color .15s,box-shadow .15s}
+.experiment-card:hover{border-color:var(--blue);box-shadow:0 4px 16px rgba(26,74,110,.09)}
+.experiment-card span{display:inline-grid;place-items:center;width:34px;height:34px;margin-bottom:8px;border-radius:8px;background:#eaf3fa;color:var(--blue);font-weight:800}
+.experiment-card strong,.experiment-card small{display:block}
+.experiment-card strong{font-size:17px;margin:2px 0 5px}
+.experiment-card small{font-size:13px;color:#58748c;line-height:1.6}
+.module-back{display:inline-block;margin:0 0 14px;color:var(--blue);font-size:14px;font-weight:650;text-decoration:none}
+.module-back:hover{text-decoration:underline}
+@media(max-width:760px){.experiment-grid{grid-template-columns:1fr}}
