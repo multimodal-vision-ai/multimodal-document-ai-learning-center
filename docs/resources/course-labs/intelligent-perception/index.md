@@ -77,7 +77,7 @@ hide:
 <article class="mv-course-card" id="e03">
   <div class="mv-course-card-media"><img src="covers/e03.jpg" alt="E03 弯道车道区域检测结果" loading="lazy"></div>
   <div class="mv-course-card-body">
-    <h3>E03 · Advanced Lane Finding V2.0</h3>
+    <h3>E03 · 高级车道线检测</h3>
     <p>学习相机标定、阈值、透视变换、滑动窗口与曲线拟合，比较三段真实道路视频。</p>
     <p class="mv-course-keywords">透视变换 · 滑动窗口 · 曲线拟合</p>
     <a class="mv-course-card-link" href="e03-notebook.html">进入 E03 完整实验 →</a>
@@ -86,14 +86,14 @@ hide:
 <article class="mv-course-card" id="e04">
   <div class="mv-course-card-media"><img src="covers/e04.webp" alt="E04 道路场景目标检测结果展示图" loading="lazy"></div>
   <div class="mv-course-card-body">
-    <h3>E04 · YOLO 道路目标检测与视觉感知探索</h3>
+    <h3>E04 · YOLO 道路目标检测</h3>
     <p>以 YOLO26n/s 为核心，探索置信度、IoU/NMS、分辨率与真实道路视频连续检测。</p>
     <p class="mv-course-keywords">YOLO26 · 置信度 · IoU / NMS</p>
     <a class="mv-course-card-link" href="e04-notebook.html">进入 E04 完整实验 →</a>
   </div>
 </article>
 <article class="mv-course-card" id="e05">
-  <div class="mv-course-card-media"><img src="covers/e05.webp" alt="E05 DETR-R50 检测结果展示图" loading="lazy"></div>
+  <div class="mv-course-card-media"><img src="covers/e05-attention.jpg" alt="E05 DETR Object Query 交叉注意力权重热力图与高权重区域" loading="lazy"></div>
   <div class="mv-course-card-body">
     <h3>E05 · 视觉 Transformer 原理与目标检测探索</h3>
     <p>从 Patch / Token、Attention 到 DETR Object Query，观察遮挡检测及 YOLO / DETR 模型对比。</p>
@@ -114,7 +114,7 @@ hide:
 <details markdown="1">
 <summary>资源与来源及教学说明</summary>
 
-- E02 封面为课程 Notebook 的 Hough 候选线原始输出，道路素材来自 [Udacity CarND-LaneLines-P1](https://github.com/udacity/CarND-LaneLines-P1) 原始视频提取，保留作者署名。E01、E04、E05 封面由教师指定。
+- E02 封面为课程 Notebook 的 Hough 候选线原始输出，道路素材来自 [Udacity CarND-LaneLines-P1](https://github.com/udacity/CarND-LaneLines-P1) 原始视频提取，保留作者署名。E01、E04 封面由教师指定。E05 封面为原有 DETR 实验中两个 Object Query 的真实交叉注意力权重热力图及对应检测区域（网格位置为近似映射）。
 - E03 封面为课程真实弯道检测结果，实验资料沿用 [Udacity CarND-Advanced-Lane-Lines](https://github.com/udacity/CarND-Advanced-Lane-Lines)。
 - 浏览器版与 Python Notebook 的经典视觉实现不保证逐像素完全一致；候选线不是 Ground Truth，也不应将候选线条数当作准确率。
 - 旧版 Notebook 与课件可在 [课程资源仓库](https://github.com/multimodal-vision-ai/courses/tree/main/intelligent-perception) 查看。
