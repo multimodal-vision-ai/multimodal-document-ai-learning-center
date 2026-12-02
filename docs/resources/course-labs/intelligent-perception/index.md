@@ -66,7 +66,7 @@ hide:
   </div>
 </article>
 <article class="mv-course-card" id="e02">
-  <div class="mv-course-card-media"><img src="covers/e02.png" alt="E02 Hough 候选线与左右车道线分类对比" loading="lazy"></div>
+  <div class="mv-course-card-media"><img src="covers/e02.png" alt="E02 Hough 候选线" loading="lazy"></div>
   <div class="mv-course-card-body">
     <h3>E02 · 传统车道线检测</h3>
     <p>通过 Canny、ROI、Hough 与左右车道候选拟合，比较直道、弯道及复杂场景。</p>
@@ -114,7 +114,7 @@ hide:
 <details markdown="1">
 <summary>资源与来源及教学说明</summary>
 
-- E02 封面为课程 Notebook 的 Hough 候选线与左右线段分类原始输出，道路素材来自 [Udacity CarND-LaneLines-P1](https://github.com/udacity/CarND-LaneLines-P1) 原始视频提取，保留作者署名。E01、E04、E05 封面由教师指定。
+- E02 封面为课程 Notebook 的 Hough 候选线原始输出，道路素材来自 [Udacity CarND-LaneLines-P1](https://github.com/udacity/CarND-LaneLines-P1) 原始视频提取，保留作者署名。E01、E04、E05 封面由教师指定。
 - E03 封面为课程真实弯道检测结果，实验资料沿用 [Udacity CarND-Advanced-Lane-Lines](https://github.com/udacity/CarND-Advanced-Lane-Lines)。
 - 浏览器版与 Python Notebook 的经典视觉实现不保证逐像素完全一致；候选线不是 Ground Truth，也不应将候选线条数当作准确率。
 - 旧版 Notebook 与课件可在 [课程资源仓库](https://github.com/multimodal-vision-ai/courses/tree/main/intelligent-perception) 查看。
