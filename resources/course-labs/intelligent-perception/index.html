@@ -2622,142 +2622,81 @@
           
           
             <div class="md-content" data-md-component="content">
-              <article class="md-content__inner md-typeset">
-                
-  
-                  
-
-
-  
-    <a href="https://github.com/multimodal-vision-ai/multimodal-document-ai-learning-center/edit/dev/docs/resources/course-labs/intelligent-perception/index.md" title="编辑此页" class="md-content__button md-icon" rel="edit">
-      
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
-    </a>
-  
-  
-
-
-<h1 id="_1">智能感知与自动驾驶技术<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p><strong>课程资源：章节讲义 · 探索式 Notebook · 浏览器交互实验 · 本地 / Kaggle 实践</strong></p>
-<p>面向计算机及相关专业学生，从道路图像处理、车道线检测逐步学习交通目标感知、风险分析和智能驾驶决策。实验采用真实行车视频截帧，优先让学生理解“原理—代码—观察—反例”。</p>
-<p><a class="md-button" href="../../courses.html">返回推荐课程</a></p>
-<h2 id="_2">课程章节<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>章节</th>
-<th>学习内容</th>
-<th>课件</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>第 1 章</td>
-<td>智能感知与自动驾驶概述</td>
-<td><a href="https://github.com/multimodal-vision-ai/courses/raw/main/intelligent-perception/slides/%E7%AC%AC1%E7%AB%A0%20-%20%E7%BB%AA%E8%AE%BA.pdf">查看 PDF</a></td>
-</tr>
-<tr>
-<td>第 2 章</td>
-<td>视觉传感器、数字图像和图像处理</td>
-<td><a href="https://github.com/multimodal-vision-ai/courses/raw/main/intelligent-perception/slides/%E7%AC%AC2%E7%AB%A0%20-%20%E8%A7%86%E8%A7%89%E4%BC%A0%E6%84%9F%E5%99%A8.pdf">查看 PDF</a></td>
-</tr>
-<tr>
-<td>第 3 章</td>
-<td>车道线感知与经典视觉算法</td>
-<td><a href="https://github.com/multimodal-vision-ai/courses/raw/main/intelligent-perception/slides/%E7%AC%AC3%E7%AB%A0%20-%20%E8%87%AA%E5%8A%A8%E9%A9%BE%E9%A9%B6%E8%BD%A6%E9%81%93%E7%BA%BF%E6%A3%80%E6%B5%8B.pdf">查看 PDF</a></td>
-</tr>
-<tr>
-<td>第 4 章</td>
-<td>道路目标检测</td>
-<td><a href="https://github.com/multimodal-vision-ai/courses/raw/main/intelligent-perception/slides/%E7%AC%AC4%E7%AB%A0%20-%20%E8%87%AA%E5%8A%A8%E9%A9%BE%E9%A9%B6%E7%9B%AE%E6%A0%87%E6%A3%80%E6%B5%8B.pdf">查看 PDF</a></td>
-</tr>
-<tr>
-<td>第 5 章</td>
-<td>智能驾驶决策与控制</td>
-<td><a href="https://github.com/multimodal-vision-ai/courses/raw/main/intelligent-perception/slides/%E7%AC%AC5%E7%AB%A0%20-%20%E8%87%AA%E5%8A%A8%E9%A9%BE%E9%A9%B6%E5%86%B3%E7%AD%96%E6%8E%A7%E5%88%B6.pdf">查看 PDF</a></td>
-</tr>
-</tbody>
-</table>
-<h2 id="_3">探索式实验<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
-<div class="grid cards">
-<ul>
-<li>
-<p><strong>E01 · 道路图像处理与视觉基础</strong></p>
-<p>从实际道路图片学习 HSV、阈值分割、图像滤波、形态学和透视变换。完成 5 项参数探索。</p>
-<p><img alt="E01 黄白标线" src="images/02_solidYellowLeft_yellow_white.jpg" /></p>
-<p><a class="md-button md-button--primary" href="e01-notebook.html">进入 E01 完整实验</a></p>
-</li>
-<li>
-<p><strong>E02 · 传统车道线检测</strong></p>
-<p>通过 Canny → ROI → Hough → 左右车道候选拟合，比较直道、弯道与复杂场景的检测效果。</p>
-<p><img alt="E02 道路车道线" src="images/01_solidWhiteRight_straight_white.jpg" /></p>
-<p><a class="md-button md-button--primary" href="e02-notebook.html">进入 E02 完整实验</a></p>
-</li>
-<li>
-<p><strong>E03 · Advanced Lane Finding V2.0</strong></p>
-<p>通过相机标定、HLS/Sobel 阈值、透视变换、滑动窗口和二次曲线拟合，完成道路车道线检测；包含直道、普通弯道和复杂弯道三段真实视频，以及 18 项探索任务。</p>
-<p><a class="md-button md-button--primary" href="e03-notebook.html">进入 E03 完整实验</a></p>
-</li>
-<li>
-<p><strong>E04 · YOLO 道路目标检测与视觉感知探索</strong></p>
-<p>YOLO26n/s 五个核心实验：基础检测、置信度、IoU/NMS、分辨率与模型、三段真实道路视频。浏览器真实模型推理；支持本地与 Kaggle Notebook。</p>
-<p><a class="md-button md-button--primary" href="e04-notebook.html">进入 E04 DEV 教学实验</a></p>
-</li>
-</ul>
-</div>
-<p>E03 V2.0 已进入独立 DEV 预览审核阶段。E04 V1.0 处于 DEV 人工审核阶段；E05—E08、A01—A02、P01 仍按课程研发路线逐步建设。未经教师人工验收通过的版本不进入正式学生版本。</p>
-<h2 id="notebook">一份标准 Notebook，三种学习方式<a class="headerlink" href="#notebook" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>学习方式</th>
-<th>学生能够做什么</th>
-<th>运行要求</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>在线阅读 Notebook</strong></td>
-<td>查看实验说明、Python 源码与算法结果说明</td>
-<td>浏览器</td>
-</tr>
-<tr>
-<td><strong>在线交互实验</strong></td>
-<td>修改参数，比较原图与输出；图像在学生浏览器本地处理</td>
-<td>浏览器，不需要 Python</td>
-</tr>
-<tr>
-<td><strong>下载独立运行</strong></td>
-<td>下载 <code>.ipynb</code> 与配套图片，使用本地 Jupyter / VS Code / Kaggle 重新运行 Python</td>
-<td>有 Python 或 Kaggle 运行环境</td>
-</tr>
-</tbody>
-</table>
-<div class="admonition info">
-<p class="admonition-title">教学范围与算法边界</p>
-<p>浏览器版与 Python Notebook 采用相同的经典视觉教学路线，但浏览器实现不保证与 OpenCV 逐像素完全一致；左右车道线拟合为演示性候选结果，不是 Ground Truth，也不应将候选线条数当作准确率。</p>
-</div>
-<h3 id="_4">资源与来源<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h3>
-<ul>
-<li>图片由 <a href="https://github.com/udacity/CarND-LaneLines-P1">Udacity CarND-LaneLines-P1</a> 与 <a href="https://github.com/udacity/CarND-Advanced-Lane-Lines">Udacity CarND-Advanced-Lane-Lines</a> 原始视频固定时间点提取，保留作者署名。</li>
-<li>课程的旧版 Notebook 与课件可在 <a href="https://github.com/multimodal-vision-ai/courses/tree/main/intelligent-perception">multimodal-vision-ai/courses</a> 查看。</li>
-</ul>
-
-
-
-
-
-
-
-
-
-
-
-
-                
-  
-
-              </article>
+              <article class="md-content__inner md-typeset"><style>
+.md-main__inner:has(.mv-course-home){max-width:76rem}
+.md-main__inner:has(.mv-course-home) .md-sidebar--secondary{display:none!important}
+.md-main__inner:has(.mv-course-home) .md-content{min-width:0;flex:1}
+.md-typeset .mv-course-home .mv-course-chapters .md-typeset__scrollwrap,
+.md-typeset .mv-course-home .mv-course-chapters .md-typeset__table,
+.md-typeset .mv-course-home .mv-course-chapters table{width:100%}
+.md-typeset .mv-course-home .mv-course-chapters table:not([class]){display:table}
+.mv-course-home .mv-course-intro{color:var(--md-default-fg-color--light);margin:.4rem 0 1.1rem}
+.mv-course-home .mv-course-breadcrumb{font-size:.72rem;margin:0 0 .4rem}
+.mv-course-home .mv-course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;margin:.7rem 0 1.4rem}
+.mv-course-home .mv-course-card{display:flex;flex-direction:column;min-width:0;border:1px solid var(--md-default-fg-color--lightest);border-radius:.45rem;overflow:hidden;background:var(--md-default-bg-color)}
+.mv-course-home .mv-course-card-media{aspect-ratio:16/9;background:var(--md-code-bg-color);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.mv-course-home .mv-course-card-media img{width:100%;height:100%;object-fit:contain;display:block}
+.mv-course-home .mv-course-card-noimage{font-size:.8rem;color:var(--md-default-fg-color--light);letter-spacing:.03em}
+.mv-course-home .mv-course-card-body{display:flex;flex:1;flex-direction:column;gap:.45rem;padding:.8rem}
+.md-typeset .mv-course-home .mv-course-card h3{font-size:.84rem;line-height:1.5;font-weight:700;margin:0;color:var(--md-default-fg-color)}
+.md-typeset .mv-course-home .mv-course-card p{font-size:.73rem;line-height:1.6;margin:0}
+.mv-course-home .mv-course-keywords{color:var(--md-default-fg-color--light);font-size:.65rem}
+.mv-course-home .mv-course-card-link{margin-top:auto;align-self:flex-start;font-size:.72rem;font-weight:700;padding-top:.4rem}
+.mv-course-home .mv-course-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem;margin:.5rem 0 1rem}
+.mv-course-home .mv-course-mode{padding:.65rem;border:1px solid var(--md-default-fg-color--lightest);border-radius:.35rem;font-size:.73rem}
+@media(min-width:76em){.mv-course-home .mv-course-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:44em){.mv-course-home .mv-course-grid,.mv-course-home .mv-course-modes{grid-template-columns:1fr}}
+</style><div class="mv-course-home"><p class="mv-course-breadcrumb"><a href="../../courses.html">推荐课程</a> / 智能感知与自动驾驶技术</p><h1 id="_1">智能感知与自动驾驶技术</h1><p class="mv-course-intro">从道路图像处理、车道线检测与交通目标感知，到智能驾驶决策；结合课程讲义、真实案例和探索式实验学习核心技术。</p><p style="font-size:.7rem;color:#854d0e;background:#fef3c7;padding:.45rem .65rem">V1.1 布局预览 · E01/E04/E05 指定封面尚未上传；实验入口跳转已正式发布的课程，仅用于布局检查。</p><h2 id="_2">课程章节</h2><div class="mv-course-chapters"><table><thead><tr><th>章节</th><th>学习内容</th><th>关联实验</th><th>课件</th></tr></thead><tbody><tr><td>第 1 章</td><td>智能感知与自动驾驶概述</td><td>—</td><td><a href="https://github.com/multimodal-vision-ai/courses/raw/main/intelligent-perception/slides/%E7%AC%AC1%E7%AB%A0%20-%20%E7%BB%AA%E8%AE%BA.pdf">查看 PDF</a></td></tr><tr><td>第 2 章</td><td>视觉传感器、数字图像和图像处理</td><td><a href="https://multimodal-vision-ai.github.io/multimodal-document-ai-learning-center/resources/course-labs/intelligent-perception/e01-notebook.html">E01</a></td><td><a href="https://github.com/multimodal-vision-ai/courses/raw/main/intelligent-perception/slides/%E7%AC%AC2%E7%AB%A0%20-%20%E8%A7%86%E8%A7%89%E4%BC%A0%E6%84%9F%E5%99%A8.pdf">查看 PDF</a></td></tr><tr><td>第 3 章</td><td>车道线感知与经典视觉算法</td><td><a href="https://multimodal-vision-ai.github.io/multimodal-document-ai-learning-center/resources/course-labs/intelligent-perception/e02-notebook.html">E02</a> · <a href="https://multimodal-vision-ai.github.io/multimodal-document-ai-learning-center/resources/course-labs/intelligent-perception/e03-notebook.html">E03</a></td><td><a href="https://github.com/multimodal-vision-ai/courses/raw/main/intelligent-perception/slides/%E7%AC%AC3%E7%AB%A0%20-%20%E8%87%AA%E5%8A%A8%E9%A9%BE%E9%A9%B6%E8%BD%A6%E9%81%93%E7%BA%BF%E6%A3%80%E6%B5%8B.pdf">查看 PDF</a></td></tr><tr><td>第 4 章</td><td>道路目标检测</td><td><a href="https://multimodal-vision-ai.github.io/multimodal-document-ai-learning-center/resources/course-labs/intelligent-perception/e04-notebook.html">E04</a> · <a href="https://multimodal-vision-ai.github.io/multimodal-document-ai-learning-center/resources/course-labs/intelligent-perception/e05-notebook.html">E05</a></td><td><a href="https://github.com/multimodal-vision-ai/courses/raw/main/intelligent-perception/slides/%E7%AC%AC4%E7%AB%A0%20-%20%E8%87%AA%E5%8A%A8%E9%A9%BE%E9%A9%B6%E7%9B%AE%E6%A0%87%E6%A3%80%E6%B5%8B.pdf">查看 PDF</a></td></tr><tr><td>第 5 章</td><td>智能驾驶决策与控制</td><td>—</td><td><a href="https://github.com/multimodal-vision-ai/courses/raw/main/intelligent-perception/slides/%E7%AC%AC5%E7%AB%A0%20-%20%E8%87%AA%E5%8A%A8%E9%A9%BE%E9%A9%B6%E5%86%B3%E7%AD%96%E6%8E%A7%E5%88%B6.pdf">查看 PDF</a></td></tr></tbody></table></div><h2 id="_3">探索式实验</h2><p>选择实验，观察算法效果，探索参数变化。</p><div class="mv-course-grid">
+<article class="mv-course-card" id="e01">
+  <div class="mv-course-card-media"><span class="mv-course-card-noimage">E01 · 指定封面待上传</span></div>
+  <div class="mv-course-card-body">
+    <h3>E01 · 道路图像处理与视觉基础</h3>
+    <p>从真实道路图像学习 HSV、阈值分割、滤波、形态学和透视变换，完成 5 项参数探索。</p>
+    <p class="mv-course-keywords">阈值分割 · 边缘检测 · 形态学</p>
+    <a class="mv-course-card-link" href="https://multimodal-vision-ai.github.io/multimodal-document-ai-learning-center/resources/course-labs/intelligent-perception/e01-notebook.html">进入 E01 完整实验 →</a>
+  </div>
+</article>
+<article class="mv-course-card" id="e02">
+  <div class="mv-course-card-media"><img src="images/01_solidWhiteRight_straight_white.jpg" alt="原有道路车道线图片" loading="lazy"></div>
+  <div class="mv-course-card-body">
+    <h3>E02 · 传统车道线检测</h3>
+    <p>通过 Canny、ROI、Hough 与左右车道候选拟合，比较直道、弯道及复杂场景。</p>
+    <p class="mv-course-keywords">Canny · ROI · Hough</p>
+    <a class="mv-course-card-link" href="https://multimodal-vision-ai.github.io/multimodal-document-ai-learning-center/resources/course-labs/intelligent-perception/e02-notebook.html">进入 E02 完整实验 →</a>
+  </div>
+</article>
+<article class="mv-course-card" id="e03">
+  <div class="mv-course-card-media"><span class="mv-course-card-noimage">E03 · 车道线视频分析</span></div>
+  <div class="mv-course-card-body">
+    <h3>E03 · Advanced Lane Finding V2.0</h3>
+    <p>学习相机标定、阈值、透视变换、滑动窗口与曲线拟合，比较三段真实道路视频。</p>
+    <p class="mv-course-keywords">透视变换 · 滑动窗口 · 曲线拟合</p>
+    <a class="mv-course-card-link" href="https://multimodal-vision-ai.github.io/multimodal-document-ai-learning-center/resources/course-labs/intelligent-perception/e03-notebook.html">进入 E03 完整实验 →</a>
+  </div>
+</article>
+<article class="mv-course-card" id="e04">
+  <div class="mv-course-card-media"><span class="mv-course-card-noimage">E04 · 指定封面待上传</span></div>
+  <div class="mv-course-card-body">
+    <h3>E04 · YOLO 道路目标检测与视觉感知探索</h3>
+    <p>以 YOLO26n/s 为核心，探索置信度、IoU/NMS、分辨率与真实道路视频连续检测。</p>
+    <p class="mv-course-keywords">YOLO26 · 置信度 · IoU / NMS</p>
+    <a class="mv-course-card-link" href="https://multimodal-vision-ai.github.io/multimodal-document-ai-learning-center/resources/course-labs/intelligent-perception/e04-notebook.html">进入 E04 完整实验 →</a>
+  </div>
+</article>
+<article class="mv-course-card" id="e05">
+  <div class="mv-course-card-media"><span class="mv-course-card-noimage">E05 · 指定封面待上传</span></div>
+  <div class="mv-course-card-body">
+    <h3>E05 · 视觉 Transformer 原理与目标检测探索</h3>
+    <p>从 Patch / Token、Attention 到 DETR Object Query，观察遮挡检测及 YOLO / DETR 模型对比。</p>
+    <p class="mv-course-keywords">Attention · Object Query · 模型对比</p>
+    <a class="mv-course-card-link" href="https://multimodal-vision-ai.github.io/multimodal-document-ai-learning-center/resources/course-labs/intelligent-perception/e05-notebook.html">进入 E05 完整实验 →</a>
+  </div>
+</article>
+</div><h2 id="notebook">三种学习方式</h2><div class="mv-course-modes">
+<div class="mv-course-mode"><strong>在线阅读 Notebook</strong><br>浏览实验说明、代码与结果。</div>
+<div class="mv-course-mode"><strong>浏览器交互实验</strong><br>直接调整参数，无需安装 Python。</div>
+<div class="mv-course-mode"><strong>本地 / Kaggle</strong><br>下载 Notebook 与配套素材独立运行。</div>
+</div><details><summary>资源与来源及教学说明</summary><p>课程实验与课件保持原有版本。</p></details></div></article>
             </div>
           
           
