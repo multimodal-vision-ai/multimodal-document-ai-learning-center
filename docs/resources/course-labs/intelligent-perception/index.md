@@ -31,7 +31,7 @@ hide:
 
 <div class="mv-course-home" markdown="1">
 
-<p class="mv-course-breadcrumb"><a href="../../courses.html">推荐课程</a> / 智能感知与自动驾驶技术</p>
+<p class="mv-course-breadcrumb" markdown="span">[推荐课程](../../courses.md) / 智能感知与自动驾驶技术</p>
 
 # 智能感知与自动驾驶技术
 
