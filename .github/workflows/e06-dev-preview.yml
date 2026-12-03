@@ -120,7 +120,7 @@ jobs:
           else
             git switch --orphan dev-preview-e06
           fi
-          git rm -rf --ignore-unmatch . >/dev/null
+          git rm -rf --ignore-unmatch . >/dev/null || true
           git clean -fdx >/dev/null
           cp -a "$RUNNER_TEMP/e06-site/." .
           touch .nojekyll
