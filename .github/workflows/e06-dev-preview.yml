@@ -112,6 +112,8 @@ jobs:
         run: |
           set -euo pipefail
           test -f "$RUNNER_TEMP/e06-site/index.html"
+          git reset --hard HEAD
+          git clean -fdx
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if git ls-remote --exit-code --heads origin dev-preview-e06 >/dev/null 2>&1; then
