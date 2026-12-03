@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>E06 · 自动驾驶决策与控制 | MVAI Learning Center</title>
+<style>
+:root{--ink:#203244;--sub:#617487;--line:#dfe7ed;--blue:#1767ac;--bg:#f4f6f8;--green:#18794e;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","Microsoft Yahei",sans-serif;line-height:1.65}a{color:#1767ac}
+header{height:58px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,4vw,64px);font-size:13px}header a{text-decoration:none;font-weight:700}
+.hero{background:linear-gradient(112deg,#eaf2f8,#f8fafc 78%);padding:34px clamp(18px,4vw,64px) 28px;border-bottom:1px solid var(--line)}.hero-inner{max-width:1260px;margin:auto}
+.eyebrow{font-size:10px;font-weight:900;letter-spacing:1.7px;color:#1767ac}h1{font-size:clamp(26px,3.2vw,38px);line-height:1.25;margin:8px 0 10px}.hero p{max-width:850px;color:#526a7d;font-size:14px;margin:0 0 17px}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12px;color:#36546b}.flow span{padding:6px 10px;border:1px solid #d5e1eb;border-radius:6px;background:#fff}.flow b{color:#8294a3}
+.summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:20px;max-width:900px}.summary-card{background:#fff;border:1px solid #e0e8ef;border-radius:9px;padding:12px 14px}.summary-card strong{display:block;font-size:20px;color:#1d4e73}.summary-card small{font-size:11px;color:var(--sub)}
+.mode-tabs{display:flex;background:#fff;border-bottom:1px solid var(--line);padding:0 clamp(12px,4vw,64px);position:sticky;top:0;z-index:30}.mode-tab{border:0;background:transparent;color:#5a7185;padding:16px 18px;font-size:13px;font-weight:800;border-bottom:3px solid transparent;cursor:pointer}.mode-tab.active{color:var(--blue);border-color:var(--blue)}
+main{max-width:1260px;margin:0 auto;padding:26px clamp(14px,3vw,28px) 70px}.mode{display:none}.mode.active{display:block}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}h2{font-size:22px;margin:0 0 4px}h3{font-size:16px;margin:0 0 8px}.sub{font-size:13px;color:var(--sub);margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid #cbd9e5;border-radius:7px;padding:9px 13px;background:#fff;color:#315b7b;font-size:12px;font-weight:750;text-decoration:none;cursor:pointer}.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.notice{border:1px solid #d8e4ed;border-left:4px solid #5484a8;background:#f9fbfd;border-radius:7px;padding:12px 15px;font-size:12px;line-height:1.8;color:#4f6577;margin:14px 0}.notice.warning{border-left-color:#c58a27;background:#fffaf1;color:#775319}
+.card,.result-panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:17px;margin:16px 0;min-width:0}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.metric{border:1px solid #e7edf2;border-radius:8px;padding:12px}.metric strong{font-size:21px;display:block;color:#1f5276}.metric span{font-size:11px;color:var(--sub)}
+.compare{width:100%;border-collapse:collapse;font-size:12px;margin-top:12px}.compare th,.compare td{border-bottom:1px solid #e8edf1;padding:9px 10px;text-align:left}.compare th{color:#5c7183;background:#f7f9fb}.good{color:var(--green);font-weight:800}.bad{color:var(--red);font-weight:800}
+.two-col{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(260px,.8fr);gap:16px}.notebook-layout{display:grid;grid-template-columns:190px minmax(0,1fr);gap:16px;align-items:start}
+.toc{position:sticky;top:76px;max-height:calc(100vh - 95px);overflow:auto;background:#fff;border:1px solid var(--line);border-radius:9px;padding:14px}.toc h3{font-size:11px;color:#688196;letter-spacing:.7px}.toc a{display:block;text-decoration:none;color:#48647b;font-size:11px;line-height:1.5;padding:6px 2px;border-bottom:1px solid #f0f3f6}
+.nb-cell{background:#fff;border:1px solid var(--line);border-radius:10px;margin:0 0 13px;overflow:hidden}.nb-md{padding:18px 22px;font-size:13px;line-height:1.85}.nb-md h1{font-size:23px}.nb-md h2{font-size:18px;margin:16px 0 8px}.nb-md h3{font-size:15px;margin:13px 0 6px}.nb-md p{margin:8px 0}.nb-md ul,.nb-md ol{padding-left:24px;margin:8px 0}.nb-md li{margin:4px 0}
+.nb-md table{width:100%;border-collapse:collapse;font-size:12px;margin:10px 0;display:block;overflow:auto}.nb-md th,.nb-md td{border:1px solid #e2e8ee;padding:7px 9px;text-align:left}.nb-md th{background:#f3f7fa}.nb-md blockquote{border-left:3px solid #8ba7bc;padding:6px 12px;margin:10px 0;background:#f7fafc;color:#526779}.nb-md code{background:#f0f3f6;border-radius:4px;padding:1px 4px;font-family:ui-monospace,Consolas,monospace;font-size:.92em}.nb-md pre{background:#f6f8fa;border:1px solid #e8edf1;border-radius:6px;padding:10px;overflow:auto;white-space:pre-wrap}.math{background:#f7f9fb;border-left:3px solid #8da5b8;padding:9px 12px;white-space:pre-wrap;font-family:ui-monospace,Consolas,monospace;font-size:12px}
+.code-cell{border-top:1px solid #e8edf1;background:#fafbfd}.code-cell summary{cursor:pointer;padding:10px 15px;font-size:12px;color:#4f6b82;font-weight:750}.code-cell pre{margin:0;padding:14px 18px;max-height:620px;overflow:auto;background:#f7f9fb;border-top:1px solid #e8edf1;font-size:11px;line-height:1.65;tab-size:4;white-space:pre}
+.output{padding:12px 16px;border-top:1px solid #edf1f4;background:#fff}.output img{max-width:100%;height:auto;display:block;margin:5px auto;border:1px solid #e6ebef;border-radius:5px}.output pre{margin:0;background:#f6f8fa;border-radius:6px;padding:10px;white-space:pre-wrap;overflow:auto;font-size:11px;line-height:1.6}.output figcaption{font-size:10px;color:#8796a3;text-align:center;margin-top:4px}
+#notebook-status{font-size:11px;color:#687d8e;margin:12px 2px}.status-error{background:#fff1f0;border:1px solid #f3c8c4;color:#9b2c22;padding:12px;border-radius:7px}
+.lab-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.lab-tab{border:1px solid #d6e1e9;background:#fff;border-radius:7px;padding:9px 13px;font-size:12px;font-weight:750;color:#526d82;cursor:pointer}.lab-tab.active{background:#eaf3fa;border-color:#8eb3cf;color:#155d91}.lab-panel{display:none}.lab-panel.active{display:block}
+.channel-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.8fr);gap:16px}.channel-buttons{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-bottom:12px}.channel-button{border:1px solid #dce5ec;border-radius:6px;background:#fff;padding:8px 4px;font-size:11px;color:#4c667a;cursor:pointer}.channel-button.active{border-color:#4b83aa;background:#edf5fa;color:#155b8a;font-weight:800}
+.channel-graphic{background:#111827;border-radius:8px;padding:10px;min-height:220px;display:flex;align-items:center;justify-content:center}.channel-graphic svg{width:100%;max-height:280px}.channel-explain{background:#f7fafc;border:1px solid #e7edf1;border-radius:8px;padding:15px}.channel-explain p{font-size:13px;color:#536b7f}.small-label{font-size:10px;color:#7a8b98;letter-spacing:.6px;font-weight:800}
+.range-row{display:grid;grid-template-columns:150px minmax(120px,1fr) 65px;gap:12px;align-items:center;margin:16px 0}.range-row label{font-size:13px;font-weight:700}.range-row input{width:100%;accent-color:var(--blue)}.range-value{font-variant-numeric:tabular-nums;text-align:right;font-weight:800;color:#1d5b86}
+.action-display{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}.action-box{border:1px solid #e5ebf0;border-radius:8px;padding:13px}.action-box strong{font-size:18px;display:block}.action-box span{font-size:12px;color:var(--sub)}.action-road{height:165px;border-radius:8px;background:#17212b;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}.action-road svg{height:100%;width:100%}
+.reward-formula{font-family:ui-monospace,Consolas,monospace;background:#f4f7f9;padding:12px;border-radius:7px;font-size:13px}.reward-result{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}.reward-result div{background:#f7fafc;border:1px solid #e5edf2;border-radius:7px;padding:12px}.reward-result strong{font-size:20px;display:block}.reward-result span{font-size:11px;color:var(--sub)}
+.terminal-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}.terminal-grid div{border:1px solid #e6edf2;border-radius:7px;padding:10px}.terminal-grid strong{display:block;font-size:16px}.terminal-grid span{font-size:10px;color:var(--sub)}
+.steps{counter-reset:step;display:grid;gap:10px}.step{counter-increment:step;background:#fff;border:1px solid var(--line);border-radius:9px;padding:13px 15px 13px 52px;position:relative}.step:before{content:counter(step,decimal-leading-zero);position:absolute;left:14px;top:14px;color:#1767ac;font-size:13px;font-weight:900}.step p{margin:4px 0 0;color:#5d7284;font-size:12px}
+pre.command{background:#182431;color:#e7f1f8;border-radius:7px;padding:14px;overflow:auto;font-size:12px;line-height:1.7}footer{margin-top:32px;text-align:center;font-size:11px;color:#8493a0}
+@media(max-width:900px){.summary-grid,.metrics{grid-template-columns:repeat(2,1fr)}.notebook-layout{grid-template-columns:1fr}.toc{position:static;max-height:190px}.channel-grid,.two-col{grid-template-columns:1fr}}
+@media(max-width:620px){.mode-tab{flex:1;padding:13px 6px;font-size:11px}.summary-grid,.metrics{grid-template-columns:repeat(2,1fr)}.range-row{grid-template-columns:1fr 60px}.range-row label{grid-column:1/-1}.range-row input{grid-column:1}.range-value{grid-column:2;grid-row:2}.channel-buttons{grid-template-columns:repeat(2,1fr)}.action-display,.reward-result{grid-template-columns:1fr}.terminal-grid{grid-template-columns:repeat(2,1fr)}.nb-md{padding:14px}}
+
+.risk-card{margin-top:18px}
+.risk-event-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:14px 0}
+.risk-event-grid>div{padding:12px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.035)}
+.risk-event-grid strong{display:block;font-size:1.1rem;letter-spacing:.01em}
+.risk-event-grid span{display:block;margin-top:5px;color:var(--muted);font-size:.8rem}
+@media(max-width:720px){.risk-event-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Prevent long Notebook source/output lines from widening the mobile grid. */
+.notebook-layout,.notebook-layout>* ,#notebook-cells,.nb-cell,.nb-md,.output{min-width:0;max-width:100%}
+.nb-md pre,.output pre{max-width:100%;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.nb-md table{max-width:100%;table-layout:auto}
+.compare{max-width:100%;table-layout:fixed;overflow-wrap:anywhere}
+.compare th,.compare td{overflow-wrap:anywhere;word-break:break-word}
+@media(max-width:900px){.notebook-layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){.compare{font-size:10px}.compare th,.compare td{padding:6px 4px}}
+
+</style>
+</head>
+<body><div role="note" style="position:relative;z-index:10;padding:.4rem 1rem;text-align:center;background:#fef3c7;color:#713f12;font:600 14px/1.5 system-ui,sans-serif">DEV 预览版 · E06 独立研发分支 · 非正式发布站点</div>
+<header><a href="https://multimodal-vision-ai.github.io/multimodal-document-ai-learning-center/resources/course-labs/intelligent-perception/">← 返回智能感知课程</a><span>MVAI Learning Center · E06</span></header>
+<section class="hero"><div class="hero-inner">
+<div class="eyebrow">E06 · CORE EXPERIMENT</div><h1>自动驾驶决策与控制</h1>
+<p>从道路目标感知与距离估计出发，理解环境状态、驾驶动作和奖励反馈，再通过 MetaDrive 与 PPO 观察智能体如何学习驾驶策略。</p>
+<div class="flow"><span>目标检测与测距</span><b>→</b><span>环境状态</span><b>→</b><span>PPO 决策</span><b>→</b><span>转向 / 加速 / 制动</span></div>
+<div class="summary-grid">
+<div class="summary-card"><strong>84×84×5</strong><small>MetaDrive 鸟瞰观测</small></div><div class="summary-card"><strong>2 维</strong><small>连续控制动作</small></div>
+<div class="summary-card"><strong>200 次</strong><small>PPO 更新 · 每次 256 步</small></div><div class="summary-card"><strong>51,200</strong><small>实际训练环境步数</small></div>
+</div></div></section>
+<nav class="mode-tabs" aria-label="学习方式">
+<button class="mode-tab active" data-mode="study">01 · 在线学习 Notebook</button><button class="mode-tab" data-mode="interactive">02 · 浏览器交互实验</button><button class="mode-tab" data-mode="run">03 · 本地 / Kaggle 运行</button>
+</nav>
+<main>
+<section class="mode active" id="mode-study">
+<div class="section-head"><div><h2>01 · 在线学习 Notebook</h2><p class="sub">同一份已运行的标准 Notebook。Python 源码默认折叠，真实运行输出直接展示。</p></div>
+<div><button class="btn" id="toggle-codes">展开全部 Python 代码</button> <a class="btn primary" href="downloads/E06_MetaDrive_Notebook_V1.2.ipynb" download>下载标准 Notebook</a></div></div>
+<div class="notice">本页读取的是本次实际运行的 E06 V1.2 Notebook，保留原始 Markdown、Python 代码和已保存的运行输出。在线页面用于阅读；完整 MetaDrive 仿真需要下载 Notebook，在本地或 Kaggle 环境中运行。</div>
+<div class="result-panel"><h3>V1.2 实际运行结果 · 先看模型表现</h3>
+<div class="metrics"><div class="metric"><strong>20%</strong><span>独立测试成功率 · 1 / 5</span></div><div class="metric"><strong>80%</strong><span>独立测试车辆碰撞率 · 4 / 5</span></div><div class="metric"><strong>82.40%</strong><span>平均路线完成度</span></div><div class="metric"><strong>16.09%</strong><span>平均风险暴露比例</span></div></div>
+<table class="compare"><thead><tr><th>指标</th><th>V1.1 基线</th><th>V1.2</th><th>变化</th></tr></thead><tbody>
+<tr><td>独立测试成功率</td><td>0%</td><td class="good">20%</td><td>提高 20 个百分点</td></tr><tr><td>独立测试碰撞率</td><td>100%</td><td class="good">80%</td><td>下降 20 个百分点</td></tr>
+<tr><td>平均路线完成度</td><td>43.20%</td><td class="good">82.40%</td><td>提高 39.20 个百分点</td></tr><tr><td>平均风险暴露比例</td><td>28.62%</td><td class="good">16.09%</td><td>下降 12.53 个百分点</td></tr>
+</tbody></table>
+<div class="notice warning"><strong>结果解释：</strong>V1.2 比 V1.1 有明显改善，但 5 次独立测试仍有 4 次发生碰撞。它是一个尚未解决安全驾驶问题的 PPO 策略，不能称为已经学会安全驾驶。</div>
+</div>
+<div class="two-col">
+<div class="card"><h3>不同交通密度下的泛化测试</h3><table class="compare"><thead><tr><th>交通密度</th><th>成功率</th><th>碰撞率</th><th>平均路线完成度</th></tr></thead><tbody>
+<tr><td>0.1</td><td>0 / 3</td><td class="bad">100%</td><td>70.23%</td></tr><tr><td>0.2</td><td>0 / 3</td><td class="bad">100%</td><td>41.73%</td></tr><tr><td>0.3</td><td>0 / 3</td><td class="bad">100%</td><td>31.54%</td></tr></tbody></table><p class="sub">交通参与者增加后，路线完成度下降；三个密度组均未成功到达终点。</p></div>
+<div class="card"><h3>训练与模型筛选</h3><p><strong>训练耗时：</strong>488.70 秒（本次 RTX 3080 环境）</p><p><strong>模型选择：</strong>Update 025</p><p><strong>验证结果：</strong>3 个验证种子中 0 次成功、3 次碰撞。</p><p class="sub">8 个检查点在验证集上的碰撞率均为 100%。Update 025 只是按风险暴露和路线完成度筛出的相对较好检查点，不代表安全通过。</p></div>
+</div>
+<div class="card risk-card" id="risk-monitor-frame">
+<h3>真实独立测试中的严重风险事件</h3>
+<p class="sub">该关键帧来自 V1.2 首个独立测试种子 seed 3000 的实际 PPO 推理。</p>
+<div class="risk-event-grid">
+  <div><strong>seed 3000</strong><span>独立测试种子</span></div>
+  <div><strong>Step 234</strong><span>风险监测时刻</span></div>
+  <div><strong>1.2 m</strong><span>净间距</span></div>
+  <div><strong>0.1 s</strong><span>TTC</span></div>
+  <div><strong>CRITICAL</strong><span>风险等级</span></div>
+</div>
+<p class="sub">这不是安全驾驶成功案例，而是策略仍然进入严重危险状态的证据。教学中应把它与 20% 的独立测试成功率、80% 的碰撞率结合起来分析。</p>
+</div>
+
+<div class="section-head" style="margin-top:24px"><div><h2>完整 Notebook 内容</h2><p class="sub">20 个 Markdown 单元格 · 17 个 Python 单元格 · 6 组图像输出</p></div><span id="notebook-status">正在加载已运行的 Notebook…</span></div>
+<div class="notebook-layout"><aside class="toc" id="notebook-toc"><h3>NOTEBOOK 章节</h3><p class="sub">加载后显示章节索引</p></aside><div id="notebook-cells"></div></div><div id="notebook-error"></div>
+</section>
+
+<section class="mode" id="mode-interactive">
+<div class="section-head"><div><h2>02 · 浏览器交互实验</h2><p class="sub">通过轻量交互理解状态、动作和奖励的关系；这里不运行完整 MetaDrive 物理仿真。</p></div></div>
+<div class="notice">交互模块用于理解 PPO 的输入和控制变量。车辆示意、动作方向和奖励计算均为教学辅助，不是模型推理结果，也不代表 MetaDrive 的车辆动力学。</div>
+<div class="lab-tabs" role="tablist"><button class="lab-tab active" data-lab="state">实验 A · 状态空间</button><button class="lab-tab" data-lab="action">实验 B · 连续动作</button><button class="lab-tab" data-lab="reward">实验 C · 奖励函数</button></div>
+<section class="lab-panel active" id="lab-state"><div class="card">
+<h3>84×84×5：智能体看到了什么？</h3><p class="sub">MetaDrive 0.4.3 的五通道实际顺序。选择通道，查看它提供的信息。</p>
+<div class="channel-grid" style="margin-top:14px"><div><div class="channel-buttons" id="channel-buttons">
+<button class="channel-button active" data-channel="0">0 · 道路</button><button class="channel-button" data-channel="1">1 · 自车轨迹</button><button class="channel-button" data-channel="2">2 · 当前交通</button><button class="channel-button" data-channel="3">3 · 前一帧</button><button class="channel-button" data-channel="4">4 · 前两帧</button>
+</div><div class="channel-graphic" id="channel-graphic"></div><p class="sub" style="margin-top:8px">概念示意图：用于解释通道含义，不是仿真器输出截图。</p></div>
+<div class="channel-explain"><div class="small-label" id="channel-index">CHANNEL 0</div><h3 id="channel-title">道路网络</h3><p id="channel-description"></p><p><strong>可以帮助判断：</strong><span id="channel-use"></span></p><p><strong>不能单独说明：</strong><span id="channel-limit"></span></p></div></div>
+</div><div class="notice">通道 0 是道路网络，通道 1 是自车历史位置；通道 2—4 是当前及前两帧交通流。该观测中没有单独的导航通道。净间距、TTC 和风险等级由 Notebook 的仿真安全监测模块另外计算，没有拼接进 PPO 的五通道输入。</div></section>
+
+<section class="lab-panel" id="lab-action"><div class="card"><h3>二维连续动作：转向与纵向控制</h3><p class="sub">两个动作都在 [-1, 1] 范围内。改变滑块，观察动作含义和简化方向示意。</p>
+<div class="range-row"><label for="steering">a₁ · Steering</label><input id="steering" type="range" min="-1" max="1" step="0.01" value="0"><output class="range-value" id="steering-value">0.00</output></div>
+<div class="range-row"><label for="throttle">a₂ · Throttle / Brake</label><input id="throttle" type="range" min="-1" max="1" step="0.01" value="0.35"><output class="range-value" id="throttle-value">0.35</output></div>
+<div class="action-display"><div class="action-box"><span>当前转向</span><strong id="steering-label">回正</strong><span>负值左转 · 正值右转</span></div><div class="action-box"><span>当前纵向控制</span><strong id="throttle-label">加速</strong><span>正值加速 · 负值制动</span></div></div>
+<div class="action-road" style="margin-top:14px"><svg viewBox="0 0 500 165" role="img" aria-label="转向动作方向示意"><rect x="175" y="0" width="150" height="165" fill="#344250"/><path d="M250 0V165" stroke="#e5e7eb" stroke-width="3" stroke-dasharray="12 12" opacity=".7"/><path id="action-path" d="M250 145 Q250 90 250 30" stroke="#79c4f0" stroke-width="5" fill="none" stroke-linecap="round"/><g id="action-car" transform="translate(250 125)"><rect x="-15" y="-25" width="30" height="50" rx="8" fill="#f4f7fa" stroke="#1b2935" stroke-width="3"/><rect x="-10" y="-18" width="20" height="12" rx="3" fill="#7aa8c5"/></g><text x="250" y="18" text-anchor="middle" fill="#dbe8f0" font-size="11">前进方向</text></svg></div>
+<p class="sub" id="action-explanation" style="margin-top:10px">动作向量 a = [0.00, 0.35]：方向回正，纵向加速。</p><div class="notice">方向图只展示转向符号和幅度，不计算转弯半径、速度、轮胎侧偏或碰撞。真实车辆轨迹由 MetaDrive 环境执行动作后产生。</div>
+</div></section>
+
+<section class="lab-panel" id="lab-reward"><div class="card"><h3>奖励塑形：基础奖励减去安全惩罚</h3><p class="sub">调整基础奖励和风险分数，观察安全惩罚如何改变当前步骤的反馈。</p>
+<div class="reward-formula">Rₜ = R<sub>MetaDrive,t</sub> − P<sub>safety,t</sub><br>P<sub>safety</sub> = 0.8 × risk_score</div>
+<div class="range-row"><label for="base-reward">基础奖励（示例输入）</label><input id="base-reward" type="range" min="-1" max="2" step="0.01" value="0.60"><output class="range-value" id="base-reward-value">0.60</output></div>
+<div class="range-row"><label for="risk-score">风险分数</label><input id="risk-score" type="range" min="0" max="1" step="0.01" value="0.5"><output class="range-value" id="risk-score-value">0.50</output></div>
+<div class="reward-result"><div><span>基础奖励</span><strong id="base-result">0.60</strong></div><div><span>安全惩罚</span><strong id="penalty-result">0.40</strong></div><div><span>塑形后奖励</span><strong id="shaped-result">0.20</strong></div></div>
+<div class="notice">这里的基础奖励是可调示例值，风险惩罚按 Notebook 的上限 0.8 × 风险分数计算。MetaDrive 的基础奖励会随前进进度、速度和车道位置动态变化；本页面不复刻完整奖励函数。</div>
+<h3 style="margin-top:18px">V1.2 Notebook 实际终止奖励 / 惩罚配置</h3>
+<div class="terminal-grid"><div><strong class="good">+20</strong><span>成功到达终点</span></div><div><strong class="bad">−25</strong><span>车辆碰撞</span></div><div><strong class="bad">−15</strong><span>驶出道路</span></div><div><strong class="bad">−25 / −10</strong><span>物体碰撞 / 人行道碰撞</span></div></div>
+<p class="sub" style="margin-top:10px">连续奖励系数：driving_reward = 1.0；speed_reward = 0.05；启用 use_lateral_reward。终止事件独立处理，终止步骤不再叠加连续安全惩罚。</p>
+</div></section>
+</section>
+
+<section class="mode" id="mode-run">
+<div class="section-head"><div><h2>03 · 本地 / Kaggle 运行</h2><p class="sub">完整仿真由 Notebook 执行。课堂浏览器交互不要求安装 Python。</p></div><a class="btn primary" href="downloads/E06_MetaDrive_Notebook_V1.2.ipynb" download>下载标准 Notebook</a></div>
+<div class="two-col">
+<div class="card"><h3>本地 WSL / VS Code</h3><p class="sub">本次实际运行环境：WSL2 Ubuntu、Python 3.11.18、RTX 3080 10GB。</p>
+<div class="steps" style="margin-top:14px">
+<div class="step"><strong>激活已有环境</strong><pre class="command">source ~/.venvs/metadrive/bin/activate</pre><p>使用已验证的 metadrive 环境，不要随意升级依赖。</p></div>
+<div class="step"><strong>进入 Notebook 目录</strong><pre class="command">cd ~/projects/metadrive/notebooks/E06_Distance_Demo</pre><p>将下载的 Notebook 放在该目录，保留原有 V1.1 的 outputs_e06 目录以便配对对比。</p></div>
+<div class="step"><strong>启动 Jupyter</strong><pre class="command">jupyter lab</pre><p>选择 Python 3.11 / metadrive Kernel，打开 Notebook 后按顺序运行。</p></div>
+</div></div>
+<div class="card"><h3>Kaggle Notebook</h3><p class="sub">可以上传同一份 .ipynb 进行运行；完整 MetaDrive 无头环境需先做兼容性检查。</p>
+<div class="steps" style="margin-top:14px">
+<div class="step"><strong>上传 Notebook</strong><p>在 Kaggle 新建 Notebook，导入下载的 E06 V1.2 文件。</p></div>
+<div class="step"><strong>核对依赖版本</strong><pre class="command">!pip install metadrive-simulator==0.4.3 gymnasium==0.29.1 stable-baselines3==2.9.2</pre><p>若当前环境版本已经匹配，不必重复安装；依赖安装后按 Kaggle 提示重启 Session。</p></div>
+<div class="step"><strong>先做环境冒烟测试</strong><p>先运行 00、01 节，确认 MetaDrive 导入、环境 reset 和一步 step 成功，再运行训练部分。</p></div>
+<div class="step"><strong>运行并保存结果</strong><p>训练会写入 outputs_e06_v12/。需要保留结果时，将输出目录下载或打包到 Kaggle Output。</p></div>
+</div><div class="notice warning">Kaggle 的 MetaDrive 无头渲染兼容性尚未单独验收。不要把“Notebook 可上传”理解为“完整训练已在 Kaggle 验证通过”。</div></div>
+</div>
+<div class="card"><h3>本次 V1.2 固定环境与关键参数</h3><table class="compare"><tbody>
+<tr><th>MetaDrive</th><td>0.4.3</td><th>Stable-Baselines3</th><td>2.9.2</td></tr><tr><th>Python</th><td>3.11.18</td><th>PyTorch</th><td>2.9.1+cu126</td></tr>
+<tr><th>观测</th><td>84×84×5（PPO 内部为 5×84×84）</td><th>动作</th><td>二维连续动作</td></tr><tr><th>PPO 更新</th><td>200 次</td><th>每次优化 epoch</th><td>4 次</td></tr>
+<tr><th>每次采样</th><td>256 步</td><th>总环境步数</th><td>51,200</td></tr><tr><th>学习率</th><td>0.0001</td><th>clip range / target KL</th><td>0.1 / 0.03</td></tr>
+</tbody></table></div>
+</section>
+<footer>MVAI Learning Center · E06 自动驾驶决策与控制 · 学生学习页面</footer>
+</main>
+<script src="e06.js"></script>
+</body></html>
