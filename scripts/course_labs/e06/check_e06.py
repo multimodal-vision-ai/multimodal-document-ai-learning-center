@@ -36,7 +36,7 @@ try:
     ast.parse(replay_source)
 except SyntaxError as exc:
     raise SystemExit(f"E06 replay generator has a Python syntax error: {exc}")
-if re.search(r"\\.learn\\s*\\(", replay_source):
+if re.search(r"\.learn\s*\(", replay_source):
     raise SystemExit("E06 replay generator must load the selected PPO checkpoint without training")
 
 for token in ('id="mode-study"', 'id="mode-interactive"', 'id="mode-run"', 'id="notebook-cells"', 'id="channel-graphic"'):
