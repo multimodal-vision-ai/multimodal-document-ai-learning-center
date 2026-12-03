@@ -104,6 +104,13 @@ try:
         page.goto(f"{base}/e06-app/index.html", wait_until="domcontentloaded", timeout=30000)
         page.wait_for_function('document.getElementById("notebook-status")?.textContent.includes("37 个单元格")', timeout=45000)
         overflow = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+        if overflow > 4:
+            offenders = page.evaluate("""() => Array.from(document.querySelectorAll('body *')).map(el => {
+              const r = el.getBoundingClientRect();
+              return {tag:el.tagName,id:el.id,className:String(el.className || ''),left:Math.round(r.left),right:Math.round(r.right),width:Math.round(r.width),scrollWidth:el.scrollWidth,clientWidth:el.clientWidth,text:(el.innerText || '').slice(0,80)};
+            }).filter(x => x.right > innerWidth + 4 || x.left < -4 || x.scrollWidth > x.clientWidth + 20).sort((a,b) => (b.right-innerWidth)-(a.right-innerWidth)).slice(0,15)""")
+            print("Mobile overflow diagnostics:", offenders)
+            page.screenshot(path=str(Path(os.environ.get("RUNNER_TEMP", "/tmp")) / "e06-mobile-overflow.png"), full_page=True)
         assert overflow <= 4, f"Mobile horizontal overflow: {overflow}px"
 
         if errors:

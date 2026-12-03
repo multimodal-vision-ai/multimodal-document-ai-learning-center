@@ -45,6 +45,16 @@ pre.command{background:#182431;color:#e7f1f8;border-radius:7px;padding:14px;over
 .risk-event-grid span{display:block;margin-top:5px;color:var(--muted);font-size:.8rem}
 @media(max-width:720px){.risk-event-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+
+/* Prevent long Notebook source/output lines from widening the mobile grid. */
+.notebook-layout,.notebook-layout>* ,#notebook-cells,.nb-cell,.nb-md,.output{min-width:0;max-width:100%}
+.nb-md pre,.output pre{max-width:100%;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.nb-md table{max-width:100%;table-layout:auto}
+.compare{max-width:100%;table-layout:fixed;overflow-wrap:anywhere}
+.compare th,.compare td{overflow-wrap:anywhere;word-break:break-word}
+@media(max-width:900px){.notebook-layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){.compare{font-size:10px}.compare th,.compare td{padding:6px 4px}}
+
 </style>
 </head>
 <body>
