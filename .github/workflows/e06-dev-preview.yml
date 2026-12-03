@@ -26,7 +26,7 @@ permissions:
 jobs:
   build-and-publish:
     name: Build, test, and publish isolated E06 preview
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout dedicated E06 development branch
         uses: actions/checkout@v4
