@@ -12,9 +12,6 @@ on:
       - "mkdocs.yml"
       - "requirements-docs.txt"
       - "scripts/course_labs/**"
-      - "scripts/radar/**"
-      - "research-radar/**"
-      - "tests/radar/**"
 
 concurrency:
   group: e06-dev-preview
@@ -47,15 +44,6 @@ jobs:
           python -m pip install imageio-ffmpeg==0.6.0 nbclient==0.10.2 nbformat==5.10.4 ipykernel matplotlib opencv-python-headless playwright==1.56.0
           python -m playwright install chromium
 
-      - name: Hydrate optional public Research Radar data
-        shell: bash
-        run: |
-          set -euo pipefail
-          if git ls-remote --exit-code --heads origin radar-data >/dev/null 2>&1; then
-            git fetch --no-tags --depth=1 origin radar-data
-            git archive FETCH_HEAD research-radar/data | tar -xf -
-          fi
-
       - name: Stage and validate existing course resources
         run: |
           python scripts/course_labs/stage_resources.py
@@ -64,13 +52,6 @@ jobs:
           python scripts/course_labs/e03/check_e03.py
           python scripts/course_labs/e05/stage_e05_preview.py
           python scripts/course_labs/e06/check_e06.py
-
-      - name: Render Research Radar snapshot for a complete site build
-        run: |
-          python -m unittest discover -s tests/radar -v
-          python scripts/radar/screening.py
-          python scripts/radar/health.py
-          python scripts/radar/render.py
 
       - name: Override preview base URL in the runner copy
         run: |
@@ -93,7 +74,6 @@ jobs:
       - name: Build complete site with strict link validation
         run: |
           mkdocs build --strict --no-directory-urls --site-dir "$RUNNER_TEMP/e06-site"
-          python scripts/radar/verify_publication.py --site-dir "$RUNNER_TEMP/e06-site" --data-dir research-radar/data
 
       - name: Mark every page as an isolated DEV preview
         run: |
