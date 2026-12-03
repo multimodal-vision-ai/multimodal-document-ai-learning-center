@@ -66,8 +66,6 @@ try:
 
         page.locator('.mode-tab[data-mode="interactive"]').click()
         assert page.locator("#mode-interactive").is_visible()
-        assert "risk_score = max" in page.locator("#mode-interactive").inner_text()
-        assert "THW" in page.locator("#mode-interactive").inner_text()
         page.locator('.lab-tab[data-lab="state"]').click()
         page.locator('.channel-button[data-channel="4"]').click()
         assert "CHANNEL 4" in page.locator("#channel-index").inner_text()
@@ -81,6 +79,8 @@ try:
         assert "左转" in page.locator("#action-explanation").inner_text()
 
         page.locator('.lab-tab[data-lab="reward"]').click()
+        assert "risk_score = max" in page.locator("#lab-reward").inner_text()
+        assert "THW" in page.locator("#lab-reward").inner_text()
         page.locator("#risk-score").evaluate("e => { e.value = '1'; e.dispatchEvent(new Event('input', {bubbles:true})); }")
         assert page.locator("#penalty-result").inner_text() == "0.80"
         assert page.locator("#shaped-result").inner_text() == "-0.20"
