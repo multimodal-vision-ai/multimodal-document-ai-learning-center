@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[3]
 BASE = ROOT / "docs/resources/course-labs/intelligent-perception"
 APP = BASE / "e06-app"
 NOTEBOOK = APP / "downloads/E06_MetaDrive_Notebook_V1.2.ipynb"
+REPLAY_SCRIPT = ROOT / "scripts/course_labs/e06/generate_metadrive_replay.py"
 
 REQUIRED = [
     BASE / "index.md",
@@ -20,6 +21,7 @@ REQUIRED = [
     APP / "index.html",
     APP / "e06.js",
     NOTEBOOK,
+    REPLAY_SCRIPT,
 ]
 for path in REQUIRED:
     if not path.is_file() or path.stat().st_size == 0:
@@ -29,6 +31,13 @@ page = (APP / "index.html").read_text(encoding="utf-8")
 script = (APP / "e06.js").read_text(encoding="utf-8")
 home = (BASE / "index.md").read_text(encoding="utf-8")
 redirect = (BASE / "e06-notebook.html").read_text(encoding="utf-8")
+replay_source = REPLAY_SCRIPT.read_text(encoding="utf-8")
+try:
+    ast.parse(replay_source)
+except SyntaxError as exc:
+    raise SystemExit(f"E06 replay generator has a Python syntax error: {exc}")
+if re.search(r"\\.learn\\s*\\(", replay_source):
+    raise SystemExit("E06 replay generator must load the selected PPO checkpoint without training")
 
 for token in ('id="mode-study"', 'id="mode-interactive"', 'id="mode-run"', 'id="notebook-cells"', 'id="channel-graphic"'):
     if token not in page:
@@ -91,4 +100,5 @@ subprocess.run([node, "--check", str(APP / "e06.js")], check=True)
 
 print("E06 static validation PASS")
 print(f"Notebook: {len(cells)} cells ({len(markdown_cells)} Markdown, {len(code_cells)} Python); {len(with_outputs)} executed code cells; {len(image_outputs)} image outputs")
+print("Replay generator syntax and no-training guard: PASS")
 print("Student page links, verified result values, teaching boundaries, and e06.js syntax: PASS")
