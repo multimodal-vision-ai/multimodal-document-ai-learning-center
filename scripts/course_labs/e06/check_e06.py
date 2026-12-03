@@ -71,7 +71,7 @@ output_text = "\n".join(
     for cell in code_cells for output in cell.get("outputs", [])
     if output.get("output_type") == "stream"
 )
-for required in ("'success_rate': 0.2", "'collision_rate': 0.8", "'mean_route_completion': 0.824017", "E06_MetaDrive_V1.2_results_for_review.zip"):
+for required in ('"success_rate": 0.2', '"collision_rate": 0.8', '"mean_route_completion": 0.824017', "E06_MetaDrive_V1.2_results_for_review.zip"):
     if required not in output_text:
         raise SystemExit(f"Executed Notebook output is missing expected V1.2 evidence: {required}")
 
