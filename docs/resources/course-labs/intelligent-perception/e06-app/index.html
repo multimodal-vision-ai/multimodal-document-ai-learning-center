@@ -37,10 +37,18 @@ main{max-width:1260px;margin:0 auto;padding:26px clamp(14px,3vw,28px) 70px}.mode
 pre.command{background:#182431;color:#e7f1f8;border-radius:7px;padding:14px;overflow:auto;font-size:12px;line-height:1.7}footer{margin-top:32px;text-align:center;font-size:11px;color:#8493a0}
 @media(max-width:900px){.summary-grid,.metrics{grid-template-columns:repeat(2,1fr)}.notebook-layout{grid-template-columns:1fr}.toc{position:static;max-height:190px}.channel-grid,.two-col{grid-template-columns:1fr}}
 @media(max-width:620px){.mode-tab{flex:1;padding:13px 6px;font-size:11px}.summary-grid,.metrics{grid-template-columns:repeat(2,1fr)}.range-row{grid-template-columns:1fr 60px}.range-row label{grid-column:1/-1}.range-row input{grid-column:1}.range-value{grid-column:2;grid-row:2}.channel-buttons{grid-template-columns:repeat(2,1fr)}.action-display,.reward-result{grid-template-columns:1fr}.terminal-grid{grid-template-columns:repeat(2,1fr)}.nb-md{padding:14px}}
+
+.risk-card{margin-top:18px}
+.risk-event-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:14px 0}
+.risk-event-grid>div{padding:12px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.035)}
+.risk-event-grid strong{display:block;font-size:1.1rem;letter-spacing:.01em}
+.risk-event-grid span{display:block;margin-top:5px;color:var(--muted);font-size:.8rem}
+@media(max-width:720px){.risk-event-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>
-<header><a href="../index.md">← 返回智能感知课程</a><span>MVAI Learning Center · E06</span></header>
+<header><a href="https://multimodal-vision-ai.github.io/multimodal-document-ai-learning-center/resources/course-labs/intelligent-perception/">← 返回智能感知课程</a><span>MVAI Learning Center · E06</span></header>
 <section class="hero"><div class="hero-inner">
 <div class="eyebrow">E06 · CORE EXPERIMENT</div><h1>自动驾驶决策与控制</h1>
 <p>从道路目标感知与距离估计出发，理解环境状态、驾驶动作和奖励反馈，再通过 MetaDrive 与 PPO 观察智能体如何学习驾驶策略。</p>
@@ -70,6 +78,19 @@ pre.command{background:#182431;color:#e7f1f8;border-radius:7px;padding:14px;over
 <tr><td>0.1</td><td>0 / 3</td><td class="bad">100%</td><td>70.23%</td></tr><tr><td>0.2</td><td>0 / 3</td><td class="bad">100%</td><td>41.73%</td></tr><tr><td>0.3</td><td>0 / 3</td><td class="bad">100%</td><td>31.54%</td></tr></tbody></table><p class="sub">交通参与者增加后，路线完成度下降；三个密度组均未成功到达终点。</p></div>
 <div class="card"><h3>训练与模型筛选</h3><p><strong>训练耗时：</strong>488.70 秒（本次 RTX 3080 环境）</p><p><strong>模型选择：</strong>Update 025</p><p><strong>验证结果：</strong>3 个验证种子中 0 次成功、3 次碰撞。</p><p class="sub">8 个检查点在验证集上的碰撞率均为 100%。Update 025 只是按风险暴露和路线完成度筛出的相对较好检查点，不代表安全通过。</p></div>
 </div>
+<div class="card risk-card" id="risk-monitor-frame">
+<h3>真实独立测试中的严重风险事件</h3>
+<p class="sub">该关键帧来自 V1.2 首个独立测试种子 seed 3000 的实际 PPO 推理。</p>
+<div class="risk-event-grid">
+  <div><strong>seed 3000</strong><span>独立测试种子</span></div>
+  <div><strong>Step 234</strong><span>风险监测时刻</span></div>
+  <div><strong>1.2 m</strong><span>净间距</span></div>
+  <div><strong>0.1 s</strong><span>TTC</span></div>
+  <div><strong>CRITICAL</strong><span>风险等级</span></div>
+</div>
+<p class="sub">这不是安全驾驶成功案例，而是策略仍然进入严重危险状态的证据。教学中应把它与 20% 的独立测试成功率、80% 的碰撞率结合起来分析。</p>
+</div>
+
 <div class="section-head" style="margin-top:24px"><div><h2>完整 Notebook 内容</h2><p class="sub">20 个 Markdown 单元格 · 17 个 Python 单元格 · 6 组图像输出</p></div><span id="notebook-status">正在加载已运行的 Notebook…</span></div>
 <div class="notebook-layout"><aside class="toc" id="notebook-toc"><h3>NOTEBOOK 章节</h3><p class="sub">加载后显示章节索引</p></aside><div id="notebook-cells"></div></div><div id="notebook-error"></div>
 </section>

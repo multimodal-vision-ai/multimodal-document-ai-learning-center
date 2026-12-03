@@ -69,6 +69,9 @@ jobs:
       - name: Stage approved E05 V1.3 teaching app and validate data contracts
         run: python scripts/course_labs/e05/stage_e05_preview.py
 
+      - name: Validate E06 V1.2 Notebook and student page
+        run: python scripts/course_labs/e06/check_e06.py
+
       - name: Validate navigation and internal links
         run: mkdocs build --strict
       - name: Simulate production Pages radar snapshot validation
