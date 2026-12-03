@@ -51,6 +51,7 @@ jobs:
           python scripts/course_labs/e03/stage_e03_dev.py
           python scripts/course_labs/e03/check_e03.py
           python scripts/course_labs/e05/stage_e05_preview.py
+          python scripts/course_labs/e06/stage_e06_teaching_assets.py
           python scripts/course_labs/e06/check_e06.py
 
       - name: Override preview base URL in the runner copy
