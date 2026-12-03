@@ -75,7 +75,7 @@ for required in ('"success_rate": 0.2', '"collision_rate": 0.8', '"mean_route_co
     if required not in output_text:
         raise SystemExit(f"Executed Notebook output is missing expected V1.2 evidence: {required}")
 
-for value in ("20%", "80%", "82.40%", "16.09%", "488.70 秒", "Update 025", "Step 234", "1.2 m", "0.1 s", "CRITICAL"):
+for value in ("20%", "80%", "82.40%", "16.09%", "488.70 秒", "Update 025", "Step 234", "1.2 m", "0.1 s", "CRITICAL", "E04 真实道路测距", "PPT 中的 100/500 epoch 教学示例", "risk_score = max(r_gap, r_TTC)", "THW = 当前距离 / 自车速度"):
     if value not in page:
         raise SystemExit(f"E06 result panel is missing verified result value: {value}")
 for value in ("没有拼接进 PPO 的五通道输入", "不运行完整 MetaDrive 物理仿真", "尚未单独验收", 'id="risk-monitor-frame"'):

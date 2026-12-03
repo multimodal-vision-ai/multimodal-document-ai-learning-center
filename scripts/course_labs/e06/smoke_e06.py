@@ -53,6 +53,8 @@ try:
         assert page.locator(".output img").count() == 6
         assert page.locator(".nb-md table").count() >= 5, "Notebook Markdown tables did not render"
         assert "独立测试成功率" in page.locator("#mode-study").inner_text()
+        assert "E04 的检测框和测距 CSV 没有直接接入 PPO" in page.locator("#mode-study").inner_text()
+        assert "PPT 中的 100/500 epoch 教学示例" in page.locator("#mode-study").inner_text()
         risk_event = page.locator("#risk-monitor-frame")
         assert risk_event.count() == 1
         assert "CRITICAL" in risk_event.inner_text()
@@ -64,6 +66,8 @@ try:
 
         page.locator('.mode-tab[data-mode="interactive"]').click()
         assert page.locator("#mode-interactive").is_visible()
+        assert "risk_score = max" in page.locator("#mode-interactive").inner_text()
+        assert "THW" in page.locator("#mode-interactive").inner_text()
         page.locator('.lab-tab[data-lab="state"]').click()
         page.locator('.channel-button[data-channel="4"]').click()
         assert "CHANNEL 4" in page.locator("#channel-index").inner_text()
