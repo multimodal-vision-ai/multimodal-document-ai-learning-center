@@ -125,7 +125,7 @@ class RawVideoWriter:
 
 def stable_chase_poster(video: Path, poster: Path, fps: float) -> None:
     # Avoid the MetaDrive startup logo: choose a stable frame around five seconds.
-    seconds = min(5.0, max(0.0, (video.stat().st_size > 0) * 5.0))
+    seconds = 5.0 if video.stat().st_size > 0 else 0.0
     subprocess.run(
         [
             ffmpeg_executable(), "-hide_banner", "-loglevel", "error", "-y",
@@ -280,7 +280,7 @@ def build(args: argparse.Namespace) -> Path:
                 "video": observation_video_rel,
                 "poster": observation_poster_rel,
                 "width": 1260,
-                "height": 334,
+                "height": 338,
                 "frames": int(len(observations)),
                 "label": "84×84×5 鸟瞰观测回放",
             },
