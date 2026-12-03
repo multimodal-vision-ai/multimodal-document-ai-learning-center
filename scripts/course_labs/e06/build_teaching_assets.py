@@ -148,7 +148,11 @@ def safe_zip_name(value: str) -> str:
 def build(args: argparse.Namespace) -> Path:
     results_dir = args.results_dir.expanduser().resolve()
     replay_dir = results_dir / "metadrive_replay"
-    manifest_path = replay_dir / "manifest.json"
+    teaching_manifest_path = replay_dir / "E06_v20_teaching_manifest.json"
+    manifest_path = (
+        teaching_manifest_path if teaching_manifest_path.is_file()
+        else replay_dir / "manifest.json"
+    )
     notebook_path = args.notebook.expanduser().resolve()
 
     for required in (manifest_path, results_dir / "E06_v20_run_summary.json", notebook_path):
