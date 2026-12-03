@@ -58,11 +58,11 @@ pre.command{background:#182431;color:#e7f1f8;border-radius:7px;padding:14px;over
 </style>
 </head>
 <body><div role="note" style="position:relative;z-index:10;padding:.4rem 1rem;text-align:center;background:#fef3c7;color:#713f12;font:600 14px/1.5 system-ui,sans-serif">DEV 预览版 · E06 独立研发分支 · 非正式发布站点</div>
-<header><a href="https://multimodal-vision-ai.github.io/multimodal-document-ai-learning-center/resources/course-labs/intelligent-perception/">← 返回智能感知课程</a><span>MVAI Learning Center · E06</span></header>
+<header><a href="../index.html">← 返回智能感知课程</a><span>MVAI Learning Center · E06</span></header>
 <section class="hero"><div class="hero-inner">
 <div class="eyebrow">E06 · CORE EXPERIMENT</div><h1>自动驾驶决策与控制</h1>
 <p>从道路目标感知与距离估计出发，理解环境状态、驾驶动作和奖励反馈，再通过 MetaDrive 与 PPO 观察智能体如何学习驾驶策略。</p>
-<div class="flow"><span>目标检测与测距</span><b>→</b><span>环境状态</span><b>→</b><span>PPO 决策</span><b>→</b><span>转向 / 加速 / 制动</span></div>
+<div class="flow"><span>E04 真实道路：目标检测 → 单目测距 → TTC</span><b>教学衔接，不是数据直连</b><span>E06 MetaDrive：84×84×5 鸟瞰状态 → PPO → 连续控制</span></div>
 <div class="summary-grid">
 <div class="summary-card"><strong>84×84×5</strong><small>MetaDrive 鸟瞰观测</small></div><div class="summary-card"><strong>2 维</strong><small>连续控制动作</small></div>
 <div class="summary-card"><strong>200 次</strong><small>PPO 更新 · 每次 256 步</small></div><div class="summary-card"><strong>51,200</strong><small>实际训练环境步数</small></div>
@@ -74,19 +74,19 @@ pre.command{background:#182431;color:#e7f1f8;border-radius:7px;padding:14px;over
 <section class="mode active" id="mode-study">
 <div class="section-head"><div><h2>01 · 在线学习 Notebook</h2><p class="sub">同一份已运行的标准 Notebook。Python 源码默认折叠，真实运行输出直接展示。</p></div>
 <div><button class="btn" id="toggle-codes">展开全部 Python 代码</button> <a class="btn primary" href="downloads/E06_MetaDrive_Notebook_V1.2.ipynb" download>下载标准 Notebook</a></div></div>
-<div class="notice">本页读取的是本次实际运行的 E06 V1.2 Notebook，保留原始 Markdown、Python 代码和已保存的运行输出。在线页面用于阅读；完整 MetaDrive 仿真需要下载 Notebook，在本地或 Kaggle 环境中运行。</div>
+<div class="notice">本页读取的是本次实际运行的 E06 V1.2 Notebook，保留原始 Markdown、Python 代码和已保存的运行输出。在线页面用于阅读；完整 MetaDrive 仿真需要下载 Notebook，在本地或 Kaggle 环境中运行。<strong>教学边界：</strong>E04 真实道路测距使用 YOLO26s、ByteTrack、相机标定和车辆尺寸先验；E06 的 PPO 输入仍是 MetaDrive 0.4.3 的 84×84×5 鸟瞰观测，安全监测读取仿真器内部车辆状态。两者是相互衔接但独立的教学链，E04 的检测框和测距 CSV 没有直接接入 PPO。</div>
 <div class="result-panel"><h3>V1.2 实际运行结果 · 先看模型表现</h3>
 <div class="metrics"><div class="metric"><strong>20%</strong><span>独立测试成功率 · 1 / 5</span></div><div class="metric"><strong>80%</strong><span>独立测试车辆碰撞率 · 4 / 5</span></div><div class="metric"><strong>82.40%</strong><span>平均路线完成度</span></div><div class="metric"><strong>16.09%</strong><span>平均风险暴露比例</span></div></div>
 <table class="compare"><thead><tr><th>指标</th><th>V1.1 基线</th><th>V1.2</th><th>变化</th></tr></thead><tbody>
 <tr><td>独立测试成功率</td><td>0%</td><td class="good">20%</td><td>提高 20 个百分点</td></tr><tr><td>独立测试碰撞率</td><td>100%</td><td class="good">80%</td><td>下降 20 个百分点</td></tr>
 <tr><td>平均路线完成度</td><td>43.20%</td><td class="good">82.40%</td><td>提高 39.20 个百分点</td></tr><tr><td>平均风险暴露比例</td><td>28.62%</td><td class="good">16.09%</td><td>下降 12.53 个百分点</td></tr>
 </tbody></table>
-<div class="notice warning"><strong>结果解释：</strong>V1.2 比 V1.1 有明显改善，但 5 次独立测试仍有 4 次发生碰撞。它是一个尚未解决安全驾驶问题的 PPO 策略，不能称为已经学会安全驾驶。</div>
+<div class="notice warning"><strong>结果解释：</strong>V1.2 比 V1.1 有明显改善，但 5 次独立测试仍有 4 次发生碰撞。20% 成功率仅描述本次 5 个独立测试种子的结果，样本量不足以证明稳定的泛化能力。它仍是一个尚未解决安全驾驶问题的 PPO 策略，不能称为已经学会安全驾驶。</div>
 </div>
 <div class="two-col">
 <div class="card"><h3>不同交通密度下的泛化测试</h3><table class="compare"><thead><tr><th>交通密度</th><th>成功率</th><th>碰撞率</th><th>平均路线完成度</th></tr></thead><tbody>
 <tr><td>0.1</td><td>0 / 3</td><td class="bad">100%</td><td>70.23%</td></tr><tr><td>0.2</td><td>0 / 3</td><td class="bad">100%</td><td>41.73%</td></tr><tr><td>0.3</td><td>0 / 3</td><td class="bad">100%</td><td>31.54%</td></tr></tbody></table><p class="sub">交通参与者增加后，路线完成度下降；三个密度组均未成功到达终点。</p></div>
-<div class="card"><h3>训练与模型筛选</h3><p><strong>训练耗时：</strong>488.70 秒（本次 RTX 3080 环境）</p><p><strong>模型选择：</strong>Update 025</p><p><strong>验证结果：</strong>3 个验证种子中 0 次成功、3 次碰撞。</p><p class="sub">8 个检查点在验证集上的碰撞率均为 100%。Update 025 只是按风险暴露和路线完成度筛出的相对较好检查点，不代表安全通过。</p></div>
+<div class="card"><h3>训练与模型筛选</h3><p><strong>训练耗时：</strong>488.70 秒（本次 RTX 3080 环境）</p><p><strong>模型选择：</strong>Update 025</p><p><strong>验证结果：</strong>3 个验证种子中 0 次成功、3 次碰撞。</p><p><strong>PPO 计数：</strong>200 次 update；每次采样 256 步，每次更新最多 4 个优化 epoch。</p><p class="sub">update 与 optimization epoch 是两个不同层级的计数，不应与 PPT 中的 100/500 epoch 教学示例混为一谈。</p><p class="sub">8 个检查点在验证集上的碰撞率均为 100%。Update 025 只是按风险暴露和路线完成度筛出的相对较好检查点，不代表安全通过。</p></div>
 </div>
 <div class="card risk-card" id="risk-monitor-frame">
 <h3>真实独立测试中的严重风险事件</h3>
@@ -126,11 +126,11 @@ pre.command{background:#182431;color:#e7f1f8;border-radius:7px;padding:14px;over
 </div></section>
 
 <section class="lab-panel" id="lab-reward"><div class="card"><h3>奖励塑形：基础奖励减去安全惩罚</h3><p class="sub">调整基础奖励和风险分数，观察安全惩罚如何改变当前步骤的反馈。</p>
-<div class="reward-formula">Rₜ = R<sub>MetaDrive,t</sub> − P<sub>safety,t</sub><br>P<sub>safety</sub> = 0.8 × risk_score</div>
+<div class="reward-formula">Rₜ = R<sub>MetaDrive,t</sub> − P<sub>safety,t</sub><br>r<sub>gap</sub> = clip((d<sub>safe</sub> − d<sub>gap</sub>) / d<sub>safe</sub>, 0, 1)<br>r<sub>TTC</sub> = clip((TTC<sub>warn</sub> − TTC) / TTC<sub>warn</sub>, 0, 1)<br>risk_score = max(r<sub>gap</sub>, r<sub>TTC</sub>)<br>P<sub>safety</sub> = 0.8 × risk_score</div>
 <div class="range-row"><label for="base-reward">基础奖励（示例输入）</label><input id="base-reward" type="range" min="-1" max="2" step="0.01" value="0.60"><output class="range-value" id="base-reward-value">0.60</output></div>
-<div class="range-row"><label for="risk-score">风险分数</label><input id="risk-score" type="range" min="0" max="1" step="0.01" value="0.5"><output class="range-value" id="risk-score-value">0.50</output></div>
+<div class="range-row"><label for="risk-score">风险分数（0–1）</label><input id="risk-score" type="range" min="0" max="1" step="0.01" value="0.5"><output class="range-value" id="risk-score-value">0.50</output></div>
 <div class="reward-result"><div><span>基础奖励</span><strong id="base-result">0.60</strong></div><div><span>安全惩罚</span><strong id="penalty-result">0.40</strong></div><div><span>塑形后奖励</span><strong id="shaped-result">0.20</strong></div></div>
-<div class="notice">这里的基础奖励是可调示例值，风险惩罚按 Notebook 的上限 0.8 × 风险分数计算。MetaDrive 的基础奖励会随前进进度、速度和车道位置动态变化；本页面不复刻完整奖励函数。</div>
+<div class="notice">这里的基础奖励是可调示例值。Notebook 中的风险分数取净间距风险与 TTC 风险的较大值；没有前向目标时风险分数为 0，单步安全惩罚上限为 0.8。TTC 使用相对接近速度，假设当前速度关系保持不变，不等于碰撞概率；THW = 当前距离 / 自车速度，不能与 TTC 混用。MetaDrive 的基础奖励还会随前进进度、速度和车道位置动态变化；本页面不复刻完整奖励函数。PPT 中的 +10/-5 是教学示例，下面列出的是 V1.2 Notebook 的实际配置。奖励塑形不是形式化安全保证。</div>
 <h3 style="margin-top:18px">V1.2 Notebook 实际终止奖励 / 惩罚配置</h3>
 <div class="terminal-grid"><div><strong class="good">+20</strong><span>成功到达终点</span></div><div><strong class="bad">−25</strong><span>车辆碰撞</span></div><div><strong class="bad">−15</strong><span>驶出道路</span></div><div><strong class="bad">−25 / −10</strong><span>物体碰撞 / 人行道碰撞</span></div></div>
 <p class="sub" style="margin-top:10px">连续奖励系数：driving_reward = 1.0；speed_reward = 0.05；启用 use_lateral_reward。终止事件独立处理，终止步骤不再叠加连续安全惩罚。</p>
