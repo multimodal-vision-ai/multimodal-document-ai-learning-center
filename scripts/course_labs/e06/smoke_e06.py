@@ -58,7 +58,7 @@ def main() -> None:
             assert page.locator(".nb-markdown-cell").count() == 29
             assert page.locator(".nb-code-cell").count() == 26
             assert page.locator(".nb-code-cell details:not([open])").count() == 26
-            assert page.locator('a[download][href*="E06_MetaDrive_Notebook_V2.0.ipynb"]').count() == 1
+            assert page.locator('a[download][href*="E06_MetaDrive_Notebook_V2.0.ipynb"]').count() == 2, "Online and local/Kaggle entry points must download the same V2.0 Notebook"
 
             page.locator('.mode-tab[data-mode="interactive"]').click()
             assert page.locator(".experiment-nav-item").count() == 5
