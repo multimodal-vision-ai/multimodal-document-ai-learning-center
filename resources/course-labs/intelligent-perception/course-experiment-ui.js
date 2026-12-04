@@ -38,6 +38,7 @@
       var link = panel.querySelector('[data-preview-link]');
       var image = panel.querySelector('[data-preview-image]');
       var caption = panel.querySelector('[data-preview-caption]');
+      var current = panel.querySelector('[data-preview-current]');
       function select(button) {
         buttons.forEach(function (item) {
           var active = item === button;
@@ -59,6 +60,7 @@
           image.alt = button.dataset.previewAlt || '';
         }
         if (caption) caption.textContent = button.dataset.previewCaption || '';
+        if (current) current.textContent = '当前实验 · ' + (button.querySelector('.number')?.textContent || '');
         root.setAttribute('data-active-preview', button.dataset.previewId || '');
       }
       buttons.forEach(function (button) {
