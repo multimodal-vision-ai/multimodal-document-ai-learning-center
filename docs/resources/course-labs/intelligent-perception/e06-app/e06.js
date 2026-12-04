@@ -221,7 +221,7 @@
     var toggle = $('#toggle-codes');
     if (toggle && !toggle.dataset.bound) {
       toggle.dataset.bound = 'true';
-      var details = function () { return $('details.code-cell', root); };
+      var details = function () { return $$('details.code-cell', root); };
       var label = function () {
         var all = details().length && details().every(function (d) { return d.open; });
         toggle.textContent = all ? '折叠全部 Python 代码' : '展开全部 Python 代码';
