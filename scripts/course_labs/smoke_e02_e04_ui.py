@@ -62,9 +62,9 @@ def main() -> None:
             assert page.locator("#mode-interactive").is_visible()
             assert page.locator("[data-mvai-preview-item]").count() == 5
             page.locator('[data-preview-id="hough"]').click()
-            assert "Hough 候选线" in page.locator("[data-preview-title]").inner_text()
+            assert "Hough 候选线" in page.locator("[data-mvai-preview-panel] h3[data-preview-title]").inner_text()
             assert "exp=hough" in page.locator("[data-preview-link]").get_attribute("href")
-            page.wait_for_function("() => { const i=document.querySelector('[data-preview-image]'); return i && i.complete && i.naturalWidth>100; }", timeout=15000)
+            page.wait_for_function("() => { const i=document.querySelector('[data-mvai-preview-panel] img[data-preview-image]'); return i && i.complete && i.naturalWidth>100; }", timeout=15000)
 
             # E03: five core Notebook experiments plus the retained video and limits units.
             page.goto(base + "/e03-notebook.html", wait_until="domcontentloaded")
@@ -77,7 +77,7 @@ def main() -> None:
             assert page.locator("[data-mvai-preview-item]").count() == 5
             page.locator('[data-preview-id="video"]').click()
             assert "tab=video" in page.locator("[data-preview-link]").get_attribute("href")
-            page.wait_for_function("() => { const i=document.querySelector('[data-preview-image]'); return i && i.complete && i.naturalWidth>100; }", timeout=15000)
+            page.wait_for_function("() => { const i=document.querySelector('[data-mvai-preview-panel] img[data-preview-image]'); return i && i.complete && i.naturalWidth>100; }", timeout=15000)
 
             e03 = browser.new_page(viewport={"width": 1280, "height": 900})
             e03.on("pageerror", lambda error: errors.append(str(error)))
@@ -107,7 +107,7 @@ def main() -> None:
             assert e04page.locator("[data-mvai-preview-item]").count() == 5
             e04page.locator('[data-preview-id="nms"]').click()
             assert "tab=3" in e04page.locator("[data-preview-link]").get_attribute("href")
-            e04page.wait_for_function("() => { const i=document.querySelector('[data-preview-image]'); return i && i.complete && i.naturalWidth>100; }", timeout=15000)
+            e04page.wait_for_function("() => { const i=document.querySelector('[data-mvai-preview-panel] img[data-preview-image]'); return i && i.complete && i.naturalWidth>100; }", timeout=15000)
 
             e04lab = browser.new_page(viewport={"width": 1280, "height": 900})
             e04lab.on("pageerror", lambda error: errors.append(str(error)))
