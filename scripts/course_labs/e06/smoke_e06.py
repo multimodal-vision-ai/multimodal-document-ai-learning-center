@@ -131,21 +131,21 @@ def main() -> None:
             assert page.locator(".nb-code-cell").count() == 26
             assert page.locator(".nb-cell").count() == 55
             assert page.locator(".nb-code-cell details:not([open])").count() == 26
-            assert page.locator(".lesson-notebook-details").count() == 6
-            assert page.locator(".lesson-notebook-details:not([open])").count() == 6
+            assert page.locator(".lesson-notebook-details").count() == 0, "Notebook markdown and saved outputs should be visible without a second outer accordion"
+            assert page.locator(".output-details").count() >= 1, "Very long saved logs should be collapsed separately"
+            assert page.locator(".output-details:not([open])").count() >= 1
             assert page.locator("#lesson-state-action .lesson-channel-cell").count() == 5
             assert page.locator("#lesson-evaluation .lesson-evaluation-metric").count() == 3
             assert page.locator("#lesson-delivery .lesson-asset-item").count() == 4
-            assert "7 个单元格" in page.locator("#lesson-setup details.lesson-notebook-details > summary").inner_text()
-            page.locator("#lesson-setup details.lesson-notebook-details > summary").click()
             assert page.locator("#lesson-setup .nb-cell").count() == 7
-            page.locator("#lesson-setup details.lesson-notebook-details > summary").click()
             cell_indices = page.locator(".nb-cell").evaluate_all("(els) => els.map(el => Number(el.dataset.cell))")
             assert sorted(cell_indices) == list(range(55)), f"Notebook cells must appear exactly once and in full: {cell_indices}"
+            study_bounds = page.locator("#mode-study .study-page").evaluate("(el) => { const r=el.getBoundingClientRect(); return {width:r.width,left:r.left,right:r.right}; }")
+            assert study_bounds["width"] <= 780, f"E06 Notebook should use a centered E05-style narrow column: {study_bounds}"
+            assert abs(study_bounds["left"] - (1440-study_bounds["width"])/2) <= 3, f"E06 Notebook column should be centered: {study_bounds}"
             assert page.locator("#notebook-toc").count() == 0, "E05-style lesson cards should not retain the long sticky TOC column"
-            assert page.locator(".lesson-card").count() == 6
             for card in page.locator(".lesson-card").all():
-                assert card.locator(".code-cell").count() >= 1, "Each E05-style lesson card must expose its relevant Python source"
+                assert card.locator(".code-cell").count() >= 1, "Each lesson card must expose its relevant Python source"
                 assert card.locator(".lesson-task").count() == 1, "Each lesson card must include its exploration task"
                 assert card.locator(".lesson-links a").count() >= 1, "Each lesson card must link to the related browser experiment"
             assert page.locator("#lesson-training .lesson-training-chart img").count() == 1
@@ -179,14 +179,13 @@ def main() -> None:
             }""")
             assert bounds["ordered"] and bounds["right"] <= bounds["parentRight"] + 2, f"local/Kaggle columns overlap or overflow: {bounds}"
             assert abs(bounds["leftWidth"] - bounds["rightWidth"]) <= 2, f"local/Kaggle columns should have equal width: {bounds}"
-            assert page.locator("#mode-run pre.command").count() == 4
+            assert page.locator("#mode-run pre.command").count() == 2
             assert page.locator("#mode-run .run-mode-download").count() == 2
             run_downloads = page.locator("#mode-run .run-mode-download").evaluate_all("(els) => els.map(el => el.getAttribute('href'))")
             assert len(set(run_downloads)) == 1, f"local and Kaggle must use the same Notebook: {run_downloads}"
-            assert page.locator("#mode-run .run-mode-local .run-step").count() == 4
-            assert page.locator("#mode-run .run-mode-kaggle .run-step").count() == 5
-            assert page.locator("#mode-run .run-profile-item").count() == 3
-            assert page.locator("#mode-run .run-mode-warning").is_visible()
+            assert page.locator("#mode-run .run-step").count() == 0
+            assert page.locator("#mode-run .run-profile-panel").count() == 0
+            assert page.locator("#mode-run .run-bottom-note").is_visible()
             assert "GENERATE_REPLAY = False" in page.locator("#mode-run").inner_text()
 
             page.locator('.mode-tab[data-mode="interactive"]').click()
@@ -270,6 +269,8 @@ def main() -> None:
             page.wait_for_timeout(250)
             mobile_columns = page.locator("#mode-run .run-modes").evaluate("(el) => getComputedStyle(el).gridTemplateColumns.split(' ').length")
             assert mobile_columns == 1, f"local/Kaggle columns should stack on narrow screens, got {mobile_columns}"
+            study_mobile_width = page.locator("#mode-study .study-page").evaluate("(el) => el.getBoundingClientRect().width")
+            assert study_mobile_width <= 390, f"Notebook column should fit the mobile viewport, got {study_mobile_width}px"
             mobile_overflow = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
             assert mobile_overflow <= 2, f"mobile horizontal overflow in local/Kaggle section: {mobile_overflow}px"
             for path in (
@@ -290,7 +291,7 @@ def main() -> None:
     finally:
         server.shutdown()
         server.server_close()
-    print("E06 Chromium smoke tests passed: six E05-style Notebook lesson cards, collapsible code, local/Kaggle two-column layout, 5 independent labs, synchronized replay, state tensors, charts, mobile layout.")
+    print("E06 Chromium smoke tests passed: centered compact Notebook cards, visible Markdown/results, collapsed Python and long logs, concise Local/Kaggle two-column cards, 5 independent labs, synchronized replay, state tensors, charts, mobile layout.")
 
 
 if __name__ == "__main__":
