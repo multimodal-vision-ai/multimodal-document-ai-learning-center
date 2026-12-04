@@ -28,7 +28,6 @@ jobs:
       contents: write
     env:
       PREVIEW_BRANCH: dev-preview-course-two-modes
-      SITE_DIR: ${{ runner.temp }}/course-two-modes-site
     steps:
       - name: Checkout the isolated course development branch
         uses: actions/checkout@v4
@@ -80,6 +79,8 @@ jobs:
           key: e05-video-compare-v1-${{ hashFiles('scripts/course_labs/e05/video_compare.py', 'scripts/course_labs/e04/E04-material-review.zip') }}
 
       - name: Set the isolated preview base URL and build MkDocs
+        env:
+          SITE_DIR: ${{ runner.temp }}/course-two-modes-site
         run: |
           python - <<'PY'
           from pathlib import Path
@@ -101,6 +102,7 @@ jobs:
       - name: Stage E04 WebGPU/WASM application and verify real browser inference
         shell: bash
         env:
+          SITE_DIR: ${{ runner.temp }}/course-two-modes-site
           YOLO_AUTOINSTALL: "False"
           OMP_NUM_THREADS: "2"
           E04_SOURCE_REF: ${{ github.sha }}
@@ -165,6 +167,8 @@ jobs:
           key: e05-video-compare-v1-${{ hashFiles('scripts/course_labs/e05/video_compare.py', 'scripts/course_labs/e04/E04-material-review.zip') }}
 
       - name: Install Chromium and run all six course browser regressions
+        env:
+          SITE_DIR: ${{ runner.temp }}/course-two-modes-site
         timeout-minutes: 45
         run: |
           python -m playwright install chromium
