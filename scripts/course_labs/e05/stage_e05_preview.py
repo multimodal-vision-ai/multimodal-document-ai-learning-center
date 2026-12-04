@@ -208,7 +208,7 @@ def organize_experiment_pages(root: Path) -> None:
         ("interactive", "01 · 在线实验探索", False),
         ("local", "02 · Notebook 下载与运行", False),
     ):
-        pattern = re.compile(r'(<button\\b(?=[^>]*data-tab=["\\\']' + tab_id + r'["\\\'])[^>]*>)(.*?)(</button>)', re.S)
+        pattern = re.compile(r"(<button\b(?=[^>]*data-tab=['\"]" + tab_id + r"['\"])[^>]*>)(.*?)(</button>)", re.S)
         html, count = pattern.subn(lambda m: patch_tab(m, label, hide), html, count=1)
         if count != 1:
             raise SystemExit(f"E05 two-mode tab missing or duplicated: {tab_id}")
