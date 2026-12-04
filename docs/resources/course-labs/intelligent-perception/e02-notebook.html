@@ -378,6 +378,7 @@ fetch("downloads/"+name+"?online_reader=v2-20261122",{cache:"no-store"})
   if(num<4)throw Error("当前数据缺少实际运行图像，请刷新到新版本");
   nb.cells.forEach(renderCell);
   appendVideoOutput();
+  selectChapter("chapter-1");
   document.getElementById("status").textContent="真实执行后的 Notebook 教学内容 · "+chapterCount+" 章节 · "+codeCount+" 个 Python 代码单元 · "+imageCount+" 组运行图像";
 }).catch(e=>reportFailure(e.message));
 
