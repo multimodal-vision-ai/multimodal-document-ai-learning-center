@@ -162,8 +162,10 @@ def main() -> None:
             assert desktop_overflow <= 2, f"desktop Notebook layout has horizontal overflow: {desktop_overflow}px"
             assert page.locator('a[download][href*="E06_MetaDrive_Notebook_V2.0.ipynb"]').count() == 3, "Online, local, and Kaggle entry points must download the same V2.0 Notebook"
             page.locator("#toggle-codes").click()
+            assert page.locator(".lesson-notebook-details[open]").count() == 6
             assert page.locator(".nb-code-cell details[open]").count() == 26
             page.locator("#toggle-codes").click()
+            assert page.locator(".lesson-notebook-details:not([open])").count() == 6
             assert page.locator(".nb-code-cell details:not([open])").count() == 26
 
             page.locator('.mode-tab[data-mode="run"]').click()
