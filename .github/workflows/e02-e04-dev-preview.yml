@@ -1,0 +1,205 @@
+name: E02–E04 isolated DEV preview
+
+on:
+  push:
+    branches:
+      - dev-e02-e04-ui-v1.0
+    paths:
+      - ".github/workflows/e02-e04-dev-preview.yml"
+      - "docs/resources/course-labs/intelligent-perception/**"
+      - "scripts/course_labs/**"
+      - "requirements-docs.txt"
+      - "requirements-e06-ci.txt"
+      - "mkdocs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: e02-e04-ui-dev-preview
+  cancel-in-progress: true
+
+jobs:
+  build-test-publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      SITE_DIR: ${{ runner.temp }}/e02-e04-site
+      PREVIEW_BRANCH: dev-preview-e02-e04
+    steps:
+      - name: Checkout isolated E02–E04 development branch
+        uses: actions/checkout@v4
+        with:
+          ref: dev-e02-e04-ui-v1.0
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install documentation and browser-QA dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-docs.txt -r requirements-e06-ci.txt
+          python -m playwright install chromium
+
+      - name: Stage the approved E01/E02 and E03 teaching resources
+        run: |
+          python scripts/course_labs/stage_resources.py
+          python scripts/course_labs/check_student.py
+          python scripts/course_labs/e03/stage_e03_dev.py
+          python scripts/course_labs/e03/check_e03.py
+
+      - name: Point the runner copy at the isolated DEV preview
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          path = Path("mkdocs.yml")
+          text = path.read_text(encoding="utf-8")
+          target = (
+              "site_url: https://raw.githack.com/"
+              "multimodal-vision-ai/multimodal-document-ai-learning-center"
+              "/dev-preview-e02-e04/"
+          )
+          updated, count = re.subn(r"(?m)^site_url: .*$", target, text)
+          if count != 1:
+              raise SystemExit("Could not locate exactly one MkDocs site_url.")
+          path.write_text(updated, encoding="utf-8")
+          PY
+
+      - name: Build the complete Learning Center site
+        run: mkdocs build --strict --no-directory-urls --site-dir "$SITE_DIR"
+
+      - name: Set up Node for the E04 WebGPU runtime package
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Stage the approved E04 application into the isolated site
+        shell: bash
+        env:
+          YOLO_AUTOINSTALL: "False"
+          OMP_NUM_THREADS: "2"
+          E04_SOURCE_REF: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/e04-env"
+          P="$RUNNER_TEMP/e04-env/bin/python"
+          "$P" -m pip install --upgrade pip
+          "$P" -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          "$P" -m pip install ultralytics==8.4.219 onnx onnxruntime pillow nbclient nbformat ipykernel
+          E04="$SITE_DIR/resources/course-labs/intelligent-perception/e04-app"
+          "$P" scripts/course_labs/e04/stage_e04_preview.py "$E04" "$RUNNER_TEMP/e04-stage" "$E04_SOURCE_REF"
+
+      - name: Check Python QA and staging scripts compile
+        run: |
+          python -m compileall -q \
+            scripts/course_labs/smoke_browser.py \
+            scripts/course_labs/smoke_e02_e04_ui.py \
+            scripts/course_labs/e03/stage_e03_dev.py \
+            scripts/course_labs/e04/stage_e04_preview.py
+
+      - name: Verify existing E02/E03 browser interactions
+        run: |
+          ln -s "$SITE_DIR" "$RUNNER_TEMP/dev-site"
+          python scripts/course_labs/smoke_browser.py
+
+      - name: Verify E02–E04 compact layout, navigation and responsive behavior
+        timeout-minutes: 20
+        run: python scripts/course_labs/smoke_e02_e04_ui.py "$SITE_DIR"
+
+      - name: Mark generated pages as DEV-only
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          root = Path("${{ runner.temp }}") / "e02-e04-site"
+          banner = (
+              '<div id="mvai-dev-banner" style="position:sticky;top:0;z-index:99999;'
+              'padding:7px 14px;background:#fff2cc;border-bottom:1px solid #e5c46b;'
+              'color:#6b4b00;text-align:center;font:700 12px/1.4 system-ui">'
+              'DEV 预览版 · E02–E04 界面优化 · 非正式发布网站</div>'
+          )
+          count = 0
+          for path in root.rglob("*.html"):
+              text = path.read_text(encoding="utf-8")
+              if 'id="mvai-dev-banner"' in text:
+                  continue
+              updated, n = re.subn(r"(<body\\b[^>]*>)", r"\\1" + banner, text, count=1, flags=re.I)
+              if n:
+                  path.write_text(updated, encoding="utf-8")
+                  count += 1
+          if not count:
+              raise SystemExit("No HTML pages received the DEV-only marker.")
+          print(f"Marked {count} HTML pages as DEV-only.")
+          PY
+
+      - name: Publish the isolated DEV site to its own preview branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITE_DIR: ${{ runner.temp }}/e02-e04-site
+          PREVIEW_BRANCH: dev-preview-e02-e04
+        shell: bash
+        run: |
+          set -euo pipefail
+          PUBLISH_DIR="$RUNNER_TEMP/e02-e04-preview-publish"
+          mkdir -p "$PUBLISH_DIR"
+          cd "$PUBLISH_DIR"
+          git init
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch origin "$PREVIEW_BRANCH"; then
+            git checkout -B "$PREVIEW_BRANCH" FETCH_HEAD
+          else
+            git checkout --orphan "$PREVIEW_BRANCH"
+          fi
+          git rm -rf . >/dev/null 2>&1 || true
+          cp -a "$SITE_DIR"/. .
+          git add -A
+          if git diff --cached --quiet; then
+            echo "E02–E04 DEV preview is already up to date."
+          else
+            git commit -m "docs(preview): publish E02-E04 compact UI DEV site [skip ci]"
+            git push origin "HEAD:refs/heads/$PREVIEW_BRANCH" --force
+          fi
+
+      - name: Verify the pinned CDN preview pages
+        shell: bash
+        run: |
+          set -euo pipefail
+          preview_sha="$(git ls-remote origin "refs/heads/$PREVIEW_BRANCH" | awk '{print $1}')"
+          if [ -z "$preview_sha" ]; then
+            echo "Could not resolve the DEV preview branch SHA."
+            exit 1
+          fi
+          base="https://rawcdn.githack.com/${GITHUB_REPOSITORY}/${preview_sha}/resources/course-labs/intelligent-perception"
+          for pair in \
+            "e02-notebook.html|E02 · 传统车道线检测" \
+            "e03-notebook.html|E03 · 高级车道线检测" \
+            "e04-app/index.html|E04 · YOLO 道路目标检测"; do
+            path="${pair%%|*}"
+            marker="${pair#*|}"
+            ok=0
+            for attempt in 1 2 3 4 5 6; do
+              if curl --fail --location --silent --show-error "$base/$path" -o "$RUNNER_TEMP/preview-check.html" \
+                && grep -Fq "$marker" "$RUNNER_TEMP/preview-check.html" \
+                && grep -Fq "mvai-dev-banner" "$RUNNER_TEMP/preview-check.html"; then
+                ok=1
+                break
+              fi
+              sleep 5
+            done
+            if [ "$ok" -ne 1 ]; then
+              echo "Pinned CDN verification failed for $path"
+              exit 1
+            fi
+          done
+          echo "E02–E04 DEV preview SHA: $preview_sha"
+          echo "E02: $base/e02-notebook.html"
+          echo "E03: $base/e03-notebook.html"
+          echo "E04: $base/e04-app/index.html"
