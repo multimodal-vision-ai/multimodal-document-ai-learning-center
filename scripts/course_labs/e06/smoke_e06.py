@@ -131,6 +131,15 @@ def main() -> None:
             assert page.locator(".nb-code-cell").count() == 26
             assert page.locator(".nb-cell").count() == 55
             assert page.locator(".nb-code-cell details:not([open])").count() == 26
+            assert page.locator(".lesson-notebook-details").count() == 6
+            assert page.locator(".lesson-notebook-details:not([open])").count() == 6
+            assert page.locator("#lesson-state-action .lesson-channel-cell").count() == 5
+            assert page.locator("#lesson-evaluation .lesson-evaluation-metric").count() == 3
+            assert page.locator("#lesson-delivery .lesson-asset-item").count() == 4
+            assert page.locator("#lesson-setup .lesson-notebook-details summary").inner_text().includes("7 个单元格")
+            page.locator("#lesson-setup .lesson-notebook-details summary").click()
+            assert page.locator("#lesson-setup .nb-cell").count() == 7
+            page.locator("#lesson-setup .lesson-notebook-details summary").click()
             cell_indices = page.locator(".nb-cell").evaluate_all("(els) => els.map(el => Number(el.dataset.cell))")
             assert sorted(cell_indices) == list(range(55)), f"Notebook cells must appear exactly once and in full: {cell_indices}"
             assert page.locator("#notebook-toc").count() == 0, "E05-style lesson cards should not retain the long sticky TOC column"
@@ -139,9 +148,10 @@ def main() -> None:
                 assert card.locator(".code-cell").count() >= 1, "Each E05-style lesson card must expose its relevant Python source"
                 assert card.locator(".lesson-task").count() == 1, "Each lesson card must include its exploration task"
                 assert card.locator(".lesson-links a").count() >= 1, "Each lesson card must link to the related browser experiment"
-            assert page.locator("#lesson-evaluation .lesson-results img").count() == 2
-            assert page.locator("#lesson-replay .lesson-poster img").count() == 1
-            for selector in ("#lesson-evaluation .lesson-results img", "#lesson-replay .lesson-poster img"):
+            assert page.locator("#lesson-training .lesson-training-chart img").count() == 1
+            assert page.locator("#lesson-evaluation .lesson-evaluation-chart img").count() == 1
+            assert page.locator("#lesson-replay .lesson-poster-grid img").count() == 4
+            for selector in ("#lesson-training .lesson-training-chart img", "#lesson-evaluation .lesson-evaluation-chart img", "#lesson-replay .lesson-poster-grid img"):
                 images = page.locator(selector).all()
                 assert images, f"expected teaching images for {selector}"
                 for image in images:
@@ -150,7 +160,7 @@ def main() -> None:
                     assert image.evaluate("(img) => img.complete && img.naturalWidth > 0"), f"teaching image failed to decode: {selector}"
             desktop_overflow = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
             assert desktop_overflow <= 2, f"desktop Notebook layout has horizontal overflow: {desktop_overflow}px"
-            assert page.locator('a[download][href*="E06_MetaDrive_Notebook_V2.0.ipynb"]').count() == 2, "Online and local/Kaggle entry points must download the same V2.0 Notebook"
+            assert page.locator('a[download][href*="E06_MetaDrive_Notebook_V2.0.ipynb"]').count() == 3, "Online, local, and Kaggle entry points must download the same V2.0 Notebook"
             page.locator("#toggle-codes").click()
             assert page.locator(".nb-code-cell details[open]").count() == 26
             page.locator("#toggle-codes").click()
@@ -168,6 +178,14 @@ def main() -> None:
             assert bounds["ordered"] and bounds["right"] <= bounds["parentRight"] + 2, f"local/Kaggle columns overlap or overflow: {bounds}"
             assert abs(bounds["leftWidth"] - bounds["rightWidth"]) <= 2, f"local/Kaggle columns should have equal width: {bounds}"
             assert page.locator("#mode-run pre.command").count() == 4
+            assert page.locator("#mode-run .run-mode-download").count() == 2
+            run_downloads = page.locator("#mode-run .run-mode-download").evaluate_all("(els) => els.map(el => el.getAttribute('href'))")
+            assert len(set(run_downloads)) == 1, f"local and Kaggle must use the same Notebook: {run_downloads}"
+            assert page.locator("#mode-run .run-mode-local .run-step").count() == 4
+            assert page.locator("#mode-run .run-mode-kaggle .run-step").count() == 5
+            assert page.locator("#mode-run .run-profile-item").count() == 3
+            assert page.locator("#mode-run .run-mode-warning").is_visible()
+            assert "GENERATE_REPLAY = False" in page.locator("#mode-run").inner_text()
 
             page.locator('.mode-tab[data-mode="interactive"]').click()
             assert page.locator(".experiment-nav-item").count() == 5
