@@ -288,3 +288,4 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, {once:true}); else init();
 })();
+// E06 V2.0.3: trigger isolated DEV preview verification for the E05-style layout update.
