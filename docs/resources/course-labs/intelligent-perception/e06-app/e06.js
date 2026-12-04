@@ -191,7 +191,7 @@
     function updateToggleLabel() {
       if (!toggle) return;
       var section = $('details.lesson-notebook-details', preview);
-      var details = $('details.code-cell', preview);
+      var details = $$('details.code-cell', preview);
       var allOpen = !!section && section.open && details.length > 0 && details.every(function (d) { return d.open; });
       toggle.textContent = allOpen ? '折叠本单元 Notebook 内容与代码' : '展开本单元 Notebook 内容与代码';
       toggle.setAttribute('aria-expanded', String(!!allOpen));
@@ -270,7 +270,7 @@
       toggle.dataset.bound = 'true';
       toggle.addEventListener('click', function () {
         var section = $('details.lesson-notebook-details', preview);
-        var details = $('details.code-cell', preview);
+        var details = $$('details.code-cell', preview);
         if (!section) return;
         var allOpen = section.open && details.length > 0 && details.every(function (d) { return d.open; });
         section.open = !allOpen;
