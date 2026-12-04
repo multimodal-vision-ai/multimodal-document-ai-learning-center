@@ -180,7 +180,7 @@ def main() -> None:
                 assert page.locator("#notebookLessonPreview .nb-cell").count() == cell_count, f"{lesson_id} cell count mismatch"
                 assert page.locator("#notebookLessonPreview .nb-markdown-cell").count() == markdown_count, f"{lesson_id} Markdown count mismatch"
                 assert page.locator("#notebookLessonPreview .nb-code-cell").count() == code_count, f"{lesson_id} Python cell count mismatch"
-                assert page.locator("#notebookLessonPreview .nb-code-cell details:not([open])").count() == code_count, f"{lesson_id} code should remain collapsed"
+                assert page.locator("#notebookLessonPreview .nb-code-cell details.code-cell:not([open])").count() == code_count, f"{lesson_id} code should remain collapsed"
                 observed_indices.extend(page.locator("#notebookLessonPreview .nb-cell").evaluate_all("(els) => els.map(el => Number(el.dataset.cell))"))
                 log_summaries.extend(page.locator("#notebookLessonPreview .output-details summary").all_inner_texts())
                 if lesson_id == "state-action":
@@ -215,7 +215,7 @@ def main() -> None:
             page.locator("#toggle-codes").click()
             assert page.locator("#notebookLessonPreview details.lesson-notebook-details[open]").count() == 1
             setup_code_count = int(page.locator("#notebookLessonNav .lesson-nav-item[data-lesson-id='setup']").get_attribute("data-code-count"))
-            assert page.locator("#notebookLessonPreview .nb-code-cell details[open]").count() == setup_code_count
+            assert page.locator("#notebookLessonPreview .nb-code-cell details.code-cell[open]").count() == setup_code_count
             page.locator("#toggle-codes").click()
             assert page.locator("#notebookLessonPreview details.lesson-notebook-details:not([open])").count() == 1
             assert not page.locator("#notebookLessonPreview .lesson-content").is_visible()
