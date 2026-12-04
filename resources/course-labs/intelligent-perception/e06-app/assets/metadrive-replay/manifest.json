@@ -1,0 +1,415 @@
+{
+  "version": "E06-teaching-assets-2.1",
+  "simulator": "MetaDrive 0.4.3",
+  "policy": "E06 PPO V2.0 selected policy; model weights are not distributed",
+  "training_profile": "standard",
+  "reward_profile": "safety_plus",
+  "deterministic": true,
+  "capture_method": {
+    "chase": "MetaDrive 0.4.3 Panda3D BaseEnv.capture()",
+    "observation": "Generated from saved real 84x84x5 PPO observation tensors; not an RGB camera."
+  },
+  "episodes": [
+    {
+      "id": "seed-3000",
+      "seed": 3000,
+      "outcome": "collision",
+      "teaching_role": "collision_case",
+      "evaluation_split": "holdout",
+      "included_in_original_holdout": true,
+      "traffic_density": 0.1,
+      "safety_penalty_max": 1.0,
+      "deterministic": true,
+      "fps": 10.0,
+      "frames": 256,
+      "duration_s": 25.5,
+      "views": {
+        "chase": {
+          "video": "episodes/seed-3000-chase.mp4",
+          "poster": "posters/seed-3000-poster.jpg",
+          "width": 768,
+          "height": 432,
+          "frames": 256,
+          "label": "真实 MetaDrive 3D 跟车视角"
+        }
+      },
+      "telemetry": "telemetry/seed-3000.json.gz",
+      "state_observations_binary": "state/seed-3000.bin.gz",
+      "state_shape": [
+        256,
+        84,
+        84,
+        5
+      ],
+      "state_dtype": "uint8",
+      "state_channel_order": [
+        "road_network",
+        "past_pos",
+        "traffic_t",
+        "traffic_t-1",
+        "traffic_t-2"
+      ],
+      "metrics": {
+        "seed": 3000,
+        "episode_return": 167.69792404784727,
+        "steps": 256,
+        "arrive_dest": false,
+        "crash_vehicle": true,
+        "crash_object": false,
+        "crash_sidewalk": false,
+        "out_of_road": false,
+        "route_completion": 0.8319203644864749,
+        "min_gap_m": 0.0,
+        "min_ttc_s": 0.09015993930431672,
+        "warning_steps": 42,
+        "risk_exposure_ratio": 0.1640625,
+        "mean_speed_mps": 8.763523347280815
+      },
+      "events": [
+        {
+          "frame_index": 211,
+          "step": 212,
+          "time_s": 21.1,
+          "type": "warning",
+          "label": "WARNING"
+        },
+        {
+          "frame_index": 218,
+          "step": 219,
+          "time_s": 21.8,
+          "type": "warning",
+          "label": "WARNING"
+        },
+        {
+          "frame_index": 236,
+          "step": 237,
+          "time_s": 23.6,
+          "type": "danger",
+          "label": "DANGER"
+        },
+        {
+          "frame_index": 245,
+          "step": 246,
+          "time_s": 24.5,
+          "type": "critical",
+          "label": "CRITICAL"
+        },
+        {
+          "frame_index": 255,
+          "step": 256,
+          "time_s": 25.5,
+          "type": "collision",
+          "label": "车辆碰撞"
+        }
+      ]
+    },
+    {
+      "id": "seed-3001",
+      "seed": 3001,
+      "outcome": "collision",
+      "teaching_role": "supplementary_collision_case",
+      "evaluation_split": "holdout",
+      "included_in_original_holdout": true,
+      "traffic_density": 0.1,
+      "safety_penalty_max": 1.0,
+      "deterministic": true,
+      "fps": 10.0,
+      "frames": 174,
+      "duration_s": 17.3,
+      "views": {
+        "chase": {
+          "video": "episodes/seed-3001-chase.mp4",
+          "poster": "posters/seed-3001-poster.jpg",
+          "width": 768,
+          "height": 432,
+          "frames": 174,
+          "label": "真实 MetaDrive 3D 跟车视角"
+        }
+      },
+      "telemetry": "telemetry/seed-3001.json.gz",
+      "state_observations_binary": "state/seed-3001.bin.gz",
+      "state_shape": [
+        174,
+        84,
+        84,
+        5
+      ],
+      "state_dtype": "uint8",
+      "state_channel_order": [
+        "road_network",
+        "past_pos",
+        "traffic_t",
+        "traffic_t-1",
+        "traffic_t-2"
+      ],
+      "metrics": {
+        "seed": 3001,
+        "episode_return": 76.58291996480003,
+        "steps": 174,
+        "arrive_dest": false,
+        "crash_vehicle": true,
+        "crash_object": false,
+        "crash_sidewalk": false,
+        "out_of_road": false,
+        "route_completion": 0.6618922521574887,
+        "min_gap_m": 0.03946069061625046,
+        "min_ttc_s": 0.052550399267956745,
+        "warning_steps": 54,
+        "risk_exposure_ratio": 0.3103448275862069,
+        "mean_speed_mps": 8.676047845684252
+      },
+      "events": [
+        {
+          "frame_index": 95,
+          "step": 96,
+          "time_s": 9.5,
+          "type": "warning",
+          "label": "WARNING"
+        },
+        {
+          "frame_index": 99,
+          "step": 100,
+          "time_s": 9.9,
+          "type": "warning",
+          "label": "WARNING"
+        },
+        {
+          "frame_index": 105,
+          "step": 106,
+          "time_s": 10.5,
+          "type": "warning",
+          "label": "WARNING"
+        },
+        {
+          "frame_index": 114,
+          "step": 115,
+          "time_s": 11.4,
+          "type": "warning",
+          "label": "WARNING"
+        },
+        {
+          "frame_index": 130,
+          "step": 131,
+          "time_s": 13.0,
+          "type": "warning",
+          "label": "WARNING"
+        },
+        {
+          "frame_index": 134,
+          "step": 135,
+          "time_s": 13.4,
+          "type": "warning",
+          "label": "WARNING"
+        },
+        {
+          "frame_index": 139,
+          "step": 140,
+          "time_s": 13.9,
+          "type": "warning",
+          "label": "WARNING"
+        },
+        {
+          "frame_index": 151,
+          "step": 152,
+          "time_s": 15.1,
+          "type": "danger",
+          "label": "DANGER"
+        },
+        {
+          "frame_index": 162,
+          "step": 163,
+          "time_s": 16.2,
+          "type": "critical",
+          "label": "CRITICAL"
+        },
+        {
+          "frame_index": 173,
+          "step": 174,
+          "time_s": 17.3,
+          "type": "collision",
+          "label": "车辆碰撞"
+        }
+      ]
+    },
+    {
+      "id": "seed-3105",
+      "seed": 3105,
+      "outcome": "arrived",
+      "teaching_role": "safe_arrival_case",
+      "evaluation_split": "extended_test_supplementary",
+      "included_in_original_holdout": false,
+      "traffic_density": 0.1,
+      "safety_penalty_max": 0.8,
+      "deterministic": true,
+      "fps": 10.0,
+      "frames": 349,
+      "duration_s": 34.8,
+      "views": {
+        "chase": {
+          "video": "episodes/seed-3105-chase.mp4",
+          "poster": "posters/seed-3105-poster.jpg",
+          "width": 768,
+          "height": 432,
+          "frames": 349,
+          "label": "真实 MetaDrive 3D 跟车视角"
+        }
+      },
+      "telemetry": "telemetry/seed-3105.json.gz",
+      "state_observations_binary": "state/seed-3105.bin.gz",
+      "state_shape": [
+        349,
+        84,
+        84,
+        5
+      ],
+      "state_dtype": "uint8",
+      "state_channel_order": [
+        "road_network",
+        "past_pos",
+        "traffic_t",
+        "traffic_t-1",
+        "traffic_t-2"
+      ],
+      "metrics": {
+        "seed": 3105,
+        "episode_return": 278.96757476155994,
+        "steps": 349,
+        "arrive_dest": true,
+        "crash_vehicle": false,
+        "crash_object": false,
+        "crash_sidewalk": false,
+        "out_of_road": false,
+        "route_completion": 0.985686018433562,
+        "min_gap_m": 10.028596038395376,
+        "min_ttc_s": 4.372217242365514,
+        "warning_steps": 0,
+        "risk_exposure_ratio": 0.0,
+        "mean_speed_mps": 8.420243164247491
+      },
+      "events": [
+        {
+          "frame_index": 348,
+          "step": 349,
+          "time_s": 34.8,
+          "type": "arrive_dest",
+          "label": "到达终点"
+        }
+      ]
+    },
+    {
+      "id": "seed-3114",
+      "seed": 3114,
+      "outcome": "arrived",
+      "teaching_role": "risky_arrival_case",
+      "evaluation_split": "extended_test_supplementary",
+      "included_in_original_holdout": false,
+      "traffic_density": 0.1,
+      "safety_penalty_max": 0.8,
+      "deterministic": true,
+      "fps": 10.0,
+      "frames": 394,
+      "duration_s": 39.3,
+      "views": {
+        "chase": {
+          "video": "episodes/seed-3114-chase.mp4",
+          "poster": "posters/seed-3114-poster.jpg",
+          "width": 768,
+          "height": 432,
+          "frames": 394,
+          "label": "真实 MetaDrive 3D 跟车视角"
+        }
+      },
+      "telemetry": "telemetry/seed-3114.json.gz",
+      "state_observations_binary": "state/seed-3114.bin.gz",
+      "state_shape": [
+        394,
+        84,
+        84,
+        5
+      ],
+      "state_dtype": "uint8",
+      "state_channel_order": [
+        "road_network",
+        "past_pos",
+        "traffic_t",
+        "traffic_t-1",
+        "traffic_t-2"
+      ],
+      "metrics": {
+        "seed": 3114,
+        "episode_return": 257.3784267689642,
+        "steps": 394,
+        "arrive_dest": true,
+        "crash_vehicle": false,
+        "crash_object": false,
+        "crash_sidewalk": false,
+        "out_of_road": false,
+        "route_completion": 0.9852683622015662,
+        "min_gap_m": 3.2519832390207473,
+        "min_ttc_s": 2.2401544371216136,
+        "warning_steps": 111,
+        "risk_exposure_ratio": 0.2817258883248731,
+        "mean_speed_mps": 8.014641727396652
+      },
+      "events": [
+        {
+          "frame_index": 264,
+          "step": 265,
+          "time_s": 26.4,
+          "type": "warning",
+          "label": "WARNING"
+        },
+        {
+          "frame_index": 274,
+          "step": 275,
+          "time_s": 27.4,
+          "type": "warning",
+          "label": "WARNING"
+        },
+        {
+          "frame_index": 283,
+          "step": 284,
+          "time_s": 28.3,
+          "type": "warning",
+          "label": "WARNING"
+        },
+        {
+          "frame_index": 290,
+          "step": 291,
+          "time_s": 29.0,
+          "type": "warning",
+          "label": "WARNING"
+        },
+        {
+          "frame_index": 311,
+          "step": 312,
+          "time_s": 31.1,
+          "type": "danger",
+          "label": "DANGER"
+        },
+        {
+          "frame_index": 312,
+          "step": 313,
+          "time_s": 31.2,
+          "type": "warning",
+          "label": "WARNING"
+        },
+        {
+          "frame_index": 358,
+          "step": 359,
+          "time_s": 35.8,
+          "type": "danger",
+          "label": "DANGER"
+        },
+        {
+          "frame_index": 393,
+          "step": 394,
+          "time_s": 39.3,
+          "type": "arrive_dest",
+          "label": "到达终点"
+        }
+      ]
+    }
+  ],
+  "teaching_note": "Seeds 3000 and 3001 are holdout examples; seeds 3105 and 3114 are supplementary extended-test teaching episodes and are not included in the original five-seed holdout statistics. Videos, telemetry, and state tensors refer to the same episode."
+}

@@ -1,0 +1,6 @@
+﻿seed,episode_return,steps,arrive_dest,crash,crash_vehicle,crash_object,any_collision,crash_sidewalk,out_of_road,route_completion,min_gap_m,min_ttc_s,warning_steps,danger_steps,critical_steps,risk_exposure_ratio,mean_speed_mps,outcome,model
+3000,171.86868462203438,256,False,True,True,False,True,False,False,0.8319203644864749,0.0,0.09015993930431672,42,20,11,0.1640625,8.763523347280815,collision,V2.0 selected
+3001,81.40064614648527,174,False,True,True,False,True,False,False,0.6618922521574887,0.03946069061625046,0.052550399267956745,54,23,12,0.3103448275862069,8.676047845684252,collision,V2.0 selected
+3002,204.7927248799978,307,False,True,True,False,True,False,False,0.8962203196334634,0.0,0.0,49,19,10,0.15960912052117263,8.70798126288386,collision,V2.0 selected
+3003,63.1566614612578,168,False,True,True,False,True,False,False,0.45456334767317014,0.011451541788977337,0.04217337989889665,48,25,12,0.2857142857142857,8.000550339414877,collision,V2.0 selected
+3004,93.88488802373851,187,False,True,True,False,True,False,False,0.7106239033115394,0.0,0.058031828443484326,34,25,10,0.18181818181818182,8.761141883364745,collision,V2.0 selected

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>MetaDrive 真实仿真回放 | E06 V2.0</title>
+<link rel="stylesheet" href="e06-labs.css"></head>
+<body data-lab="replay"><div role="note" style="position:relative;z-index:10;padding:.4rem 1rem;text-align:center;background:#fef3c7;color:#713f12;font:600 14px/1.5 system-ui,sans-serif">DEV 预览版 · E06 V2.0 独立研发分支 · 非正式发布站点</div>
+<header class="topbar"><a href="../index.html?mode=interactive">← 返回 E06 实验首页</a><span>MVAI Learning Center · E06 V2.0</span></header>
+<div class="page-wrap">
+<div class="page-head"><div><div class="eyebrow">E06 · BROWSER LAB · MODULE 01</div><h1>MetaDrive 真实仿真回放</h1><p class="sub">选择成功、风险或碰撞案例，逐帧观察车辆动作和风险变化。</p></div><a class="btn" href="../index.html?mode=interactive">全部实验</a></div>
+<div class="lab-layout"><nav class="lab-nav"><h3>实验导航</h3><a href="replay.html" class="active">01 · 真实仿真回放</a><a href="state.html" class="">02 · 84×84×5 状态空间</a><a href="action.html" class="">03 · 连续动作与控制</a><a href="risk.html" class="">04 · TTC 与风险监测</a><a href="training.html" class="">05 · PPO 训练与评价</a></nav><main class="lab-main">
+<div class="card">
+  <div class="control-row">
+    <label for="episode-select">选择真实仿真案例</label>
+    <select id="episode-select"></select>
+    <label for="speed-select">播放速度</label>
+    <select id="speed-select"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+    <span id="replay-load-status" class="sub">正在加载案例…</span>
+  </div>
+  <div class="notice">播放的是本地预先生成的 MetaDrive 3D Chase 视频。时间轴按 10 FPS 与同一 episode 的逐帧遥测同步；这不是浏览器实时仿真。</div>
+  <div class="video-wrap"><video id="replay-video" controls playsinline preload="metadata"></video></div>
+  <div class="video-tools">
+    <button class="btn primary" id="replay-play">播放 / 暂停</button>
+    <input id="replay-step" type="range" min="0" max="0" step="1" value="0" aria-label="仿真 Step">
+    <span class="progress-meta" id="replay-step-label">Step —</span>
+  </div>
+</div>
+<div class="card">
+  <h2>当前 Step 的真实状态</h2>
+  <div class="metric-grid">
+    <div class="metric"><strong id="replay-speed">—</strong><span>车速 · m/s</span></div>
+    <div class="metric"><strong id="replay-steering">—</strong><span>Steering · [-1, 1]</span></div>
+    <div class="metric"><strong id="replay-throttle">—</strong><span>Throttle / Brake · [-1, 1]</span></div>
+    <div class="metric"><strong id="replay-route">—</strong><span>路线完成度</span></div>
+    <div class="metric"><strong id="replay-gap">—</strong><span>净间距 · m</span></div>
+    <div class="metric"><strong id="replay-ttc">—</strong><span>TTC · s</span></div>
+    <div class="metric"><strong id="replay-thw">—</strong><span>THW · s</span></div>
+    <div class="metric"><strong id="replay-risk"><span class="risk-pill">—</span></strong><span>当前风险等级</span></div>
+  </div>
+  <p class="sub" id="replay-context" style="margin-top:10px"></p>
+</div>
+<div class="card">
+  <h2>关键事件时间轴</h2>
+  <p class="sub" style="margin-bottom:10px">点击事件按钮，视频会跳转到该事件对应的 frame_index。</p>
+  <div class="event-list" id="replay-events"></div>
+</div>
+<footer>真实仿真素材 · V2.0 PPO 策略 · 不在浏览器中运行 MetaDrive</footer></main></div>
+</div>
+<script src="e06-labs.js"></script>
+</body></html>

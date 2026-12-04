@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  var NOTEBOOK_URL = 'downloads/E06_MetaDrive_Notebook_V1.2.ipynb';
+  var NOTEBOOK_URL = 'downloads/E06_MetaDrive_Notebook_V2.0.ipynb';
   var $ = function (s, root) { return (root || document).querySelector(s); };
   var $$ = function (s, root) { return Array.from((root || document).querySelectorAll(s)); };
   var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]); }); };
@@ -85,13 +85,19 @@
   }
   function renderOutput(o) {
     if (!o) return '';
-    if (o.output_type === 'stream') { var stream = stripAnsi(o.text); return stream.trim() ? '<div class="output"><pre>' + esc(stream) + '</pre></div>' : ''; }
-    if (o.output_type === 'error') { var trace = Array.isArray(o.traceback) ? o.traceback.map(stripAnsi).join('\n') : (o.ename || 'Error') + ': ' + (o.evalue || ''); return '<div class="output"><pre class="status-error">' + esc(trace) + '</pre></div>'; }
+    if (o.output_type === 'stream') {
+      var stream = stripAnsi(o.text);
+      return stream.trim() ? '<div class="output"><pre>' + esc(stream) + '</pre></div>' : '';
+    }
+    if (o.output_type === 'error') {
+      var trace = Array.isArray(o.traceback) ? o.traceback.map(stripAnsi).join('\n') : (o.ename || 'Error') + ': ' + (o.evalue || '');
+      return '<div class="output"><pre class="status-error">' + esc(trace) + '</pre></div>';
+    }
     var d = o.data || {}, key, mime;
     if (d['image/png']) { key = 'image/png'; mime = 'image/png'; }
     else if (d['image/jpeg']) { key = 'image/jpeg'; mime = 'image/jpeg'; }
     else if (d['image/gif']) { key = 'image/gif'; mime = 'image/gif'; }
-    if (key) return '<div class="output"><img loading="lazy" decoding="async" alt="Notebook 真实运行图像输出" src="data:' + mime + ';base64,' + text(d[key]).replace(/\s/g, '') + '"></div>';
+    if (key) return '<div class="output"><img loading="lazy" decoding="async" alt="Notebook 已保存的运行图像输出" src="data:' + mime + ';base64,' + text(d[key]).replace(/\s/g, '') + '"></div>';
     if (d['text/html']) return '<div class="output notebook-html-output">' + safeNotebookHtml(d['text/html']) + '</div>';
     if (d['text/markdown']) return '<div class="output"><div class="nb-md">' + markdown(d['text/markdown'], 'output').html + '</div></div>';
     if (d['text/latex']) return '<div class="output"><div class="math">' + esc(d['text/latex']) + '</div></div>';
@@ -101,17 +107,21 @@
   function renderNotebook(nb) {
     var root = $('#notebook-cells'), toc = $('#notebook-toc'), status = $('#notebook-status');
     if (!root || !toc || !status) return;
-    var cells = Array.isArray(nb.cells) ? nb.cells : [], mdCount = cells.filter(function (c) { return c.cell_type === 'markdown'; }).length;
-    var codeCells = cells.filter(function (c) { return c.cell_type === 'code'; }), executed = codeCells.filter(function (c) { return (c.outputs || []).length; }).length;
+    var cells = Array.isArray(nb.cells) ? nb.cells : [];
+    var mdCount = cells.filter(function (c) { return c.cell_type === 'markdown'; }).length;
+    var codeCells = cells.filter(function (c) { return c.cell_type === 'code'; });
+    var executed = codeCells.filter(function (c) { return (c.outputs || []).length; }).length;
     var images = codeCells.reduce(function (sum, c) { return sum + (c.outputs || []).filter(function (o) { var d = o.data || {}; return !!(d['image/png'] || d['image/jpeg'] || d['image/gif']); }).length; }, 0);
     var html = [], heads = [], ci = 0;
     cells.forEach(function (c, index) {
       var src = text(c.source);
       if (c.cell_type === 'markdown') {
-        var result = markdown(src, index); result.headings.forEach(function (h) { if (h.level <= 3) heads.push(h); });
+        var result = markdown(src, index);
+        result.headings.forEach(function (h) { if (h.level <= 3) heads.push(h); });
         html.push('<article class="nb-cell nb-markdown-cell" data-cell="' + index + '"><div class="nb-md">' + result.html + '</div></article>');
       } else if (c.cell_type === 'code') {
-        ci++; var outs = (c.outputs || []).map(renderOutput).filter(Boolean).join('');
+        ci++;
+        var outs = (c.outputs || []).map(renderOutput).filter(Boolean).join('');
         var run = c.execution_count == null ? '未执行' : '执行序号 ' + c.execution_count;
         html.push('<article class="nb-cell nb-code-cell" data-cell="' + index + '"><details class="code-cell"><summary>Python · Cell ' + String(ci).padStart(2, '0') + ' · ' + run + ' · 展开查看源码</summary><pre><code>' + esc(src) + '</code></pre></details>' + (outs || '<div class="output"><p class="sub">此单元格用于定义函数或配置，没有独立展示输出。</p></div>') + '</article>');
       }
@@ -123,74 +133,114 @@
     if (toggle) {
       var details = function () { return $$('details.code-cell', root); };
       var label = function () { var all = details().length && details().every(function (d) { return d.open; }); toggle.textContent = all ? '折叠全部 Python 代码' : '展开全部 Python 代码'; toggle.setAttribute('aria-expanded', String(!!all)); };
-      toggle.addEventListener('click', function () { var all = details().length && details().every(function (d) { return d.open; }); details().forEach(function (d) { d.open = !all; }); label(); });
+      toggle.addEventListener('click', function () {
+        var all = details().length && details().every(function (d) { return d.open; });
+        details().forEach(function (d) { d.open = !all; }); label();
+      });
       details().forEach(function (d) { d.addEventListener('toggle', label); }); label();
     }
   }
   function loadNotebook() {
     var status = $('#notebook-status'), error = $('#notebook-error');
-    if (status) status.textContent = '正在读取已运行的 V1.2 Notebook…';
-    fetch(NOTEBOOK_URL, {cache:'no-store'}).then(function (r) { if (!r.ok) throw new Error('Notebook 请求失败：HTTP ' + r.status); return r.json(); }).then(function (nb) {
+    if (status) status.textContent = '正在读取 V2.0 教学版 Notebook…';
+    fetch(NOTEBOOK_URL, {cache:'no-store'}).then(function (r) {
+      if (!r.ok) throw new Error('Notebook 请求失败：HTTP ' + r.status);
+      return r.json();
+    }).then(function (nb) {
       if (nb.nbformat !== 4 || !Array.isArray(nb.cells)) throw new Error('Notebook 格式校验失败');
       renderNotebook(nb); if (error) error.innerHTML = '';
-    }).catch(function (e) { if (status) status.textContent = 'Notebook 加载失败'; if (error) error.innerHTML = '<div class="status-error">' + esc(e.message || e) + '。可直接下载标准 Notebook 后在本地或 Kaggle 环境运行。</div>'; });
+    }).catch(function (e) {
+      if (status) status.textContent = 'Notebook 加载失败';
+      if (error) error.innerHTML = '<div class="status-error">' + esc(e.message || e) + '。可直接下载标准 Notebook 后在本地或 Kaggle 环境运行。</div>';
+    });
   }
-
-  var CHANNELS = [
-    {title:'道路网络',name:'CHANNEL 0 · road_network',description:'把道路网络和车道结构绘制成灰度图，提供道路走向、边界和可行驶区域的空间信息。',use:'识别道路延伸方向、车道布局以及自车所在道路区域。',limit:'不能单独告诉智能体其他车辆在哪里，也不能直接提供车辆间距或 TTC。'},
-    {title:'自车历史位置',name:'CHANNEL 1 · past_pos',description:'记录自车此前经过的位置点，形成一条短时历史轨迹。',use:'辅助理解车辆刚才沿什么方向行驶、是否发生偏移。',limit:'不是车辆速度数值，也不是未来轨迹预测；历史轨迹不等于下一步动作。'},
-    {title:'当前交通流',name:'CHANNEL 2 · traffic_flow(t)',description:'显示当前时刻自车周围其他交通参与者在鸟瞰图中的位置。',use:'观察邻近车辆相对自车的位置分布。',limit:'单帧位置本身不能完整表达车辆运动方向和接近速度。'},
-    {title:'前一时刻交通流',name:'CHANNEL 3 · traffic_flow(t−1)',description:'保留前一个仿真时刻的交通流画面，与当前帧进行对照。',use:'比较车辆位置变化，辅助理解邻车是否正在接近或远离。',limit:'这是离散历史帧，不是精确的速度向量或 TTC 数值。'},
-    {title:'前两时刻交通流',name:'CHANNEL 4 · traffic_flow(t−2)',description:'保留更早一个时刻的交通流画面，让策略网络看到更长一点的时间变化。',use:'结合当前帧和前一帧，观察邻车运动趋势。',limit:'三帧图像不等于完整轨迹预测；TTC 仍由 Notebook 的仿真真值安全监测模块另行估计。'}
-  ];
-  function channelSvg(i) {
-    var road = '<rect x="92" y="8" width="120" height="188" rx="3" fill="#555f69"/><path d="M152 8V196" stroke="#e8edf2" stroke-width="3" stroke-dasharray="13 11"/><path d="M98 8V196M206 8V196" stroke="#aeb8c2" stroke-width="2"/>', trail = '<path d="M152 176 L152 156 L152 137 L152 118 L152 99" stroke="#f5f7fa" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round" fill="none"/><rect x="143" y="164" width="18" height="28" rx="4" fill="#55b7ed" stroke="#e8f6ff" stroke-width="2"/>',
-      car = function (x,y,c) { return '<rect x="' + x + '" y="' + y + '" width="18" height="30" rx="4" fill="' + (c || '#dce5ed') + '" stroke="#1b2732" stroke-width="2"/><rect x="' + (x+4) + '" y="' + (y+5) + '" width="10" height="7" rx="2" fill="#7799b0"/>'; },
-      traffic = i >= 2 ? car(i===2?126:i===3?118:110,i===2?66:i===3?58:50) + car(i===2?174:i===3?181:188,i===2?112:i===3?120:128,'#b9c9d6') : '',
-      overlay = i === 0 ? '' : i === 1 ? trail : traffic, labels = ['ROAD NETWORK','EGO HISTORY','TRAFFIC · t','TRAFFIC · t−1','TRAFFIC · t−2'];
-    return '<svg viewBox="0 0 304 204" role="img" aria-label="' + labels[i] + ' 概念示意图"><rect width="304" height="204" rx="8" fill="#101820"/>' + road + overlay + '<text x="12" y="18" fill="#dbe5ed" font-size="9" letter-spacing="1">' + labels[i] + '</text></svg>';
-  }
-  function selectChannel(i) {
-    var d = CHANNELS[i]; if (!d) return;
-    var graphic = $('#channel-graphic'); if (graphic) graphic.innerHTML = channelSvg(i);
-    var map = {'channel-index':d.name,'channel-title':d.title,'channel-description':d.description,'channel-use':d.use,'channel-limit':d.limit};
-    Object.keys(map).forEach(function (id) { var n = document.getElementById(id); if (n) n.textContent = map[id]; });
-    $$('.channel-button').forEach(function (b) { var active = Number(b.dataset.channel) === i; b.classList.toggle('active', active); b.setAttribute('aria-pressed', String(active)); });
-  }
-  function updateAction() {
-    var steering = Number($('#steering') ? $('#steering').value : 0), throttle = Number($('#throttle') ? $('#throttle').value : 0.35);
-    if ($('#steering-value')) $('#steering-value').textContent = steering.toFixed(2);
-    if ($('#throttle-value')) $('#throttle-value').textContent = throttle.toFixed(2);
-    var sl = steering < -0.05 ? '左转' : steering > 0.05 ? '右转' : '回正', tl = throttle > 0.05 ? '加速' : throttle < -0.05 ? '制动' : '松开 / 保持';
-    if ($('#steering-label')) $('#steering-label').textContent = sl; if ($('#throttle-label')) $('#throttle-label').textContent = tl;
-    var bend = steering * 90, path = $('#action-path'), car = $('#action-car');
-    if (path) path.setAttribute('d', 'M250 145 C' + (250+bend*0.06) + ' 112 ' + (250+bend*0.55) + ' 64 ' + (250+bend) + ' 30');
-    if (car) car.setAttribute('transform', 'translate(250 125) rotate(' + (steering*24) + ')');
-    if ($('#action-explanation')) $('#action-explanation').textContent = '动作向量 a = [' + steering.toFixed(2) + ', ' + throttle.toFixed(2) + ']：方向' + sl + '，纵向' + tl + '。';
-  }
-  function updateReward() {
-    var base = Number($('#base-reward') ? $('#base-reward').value : 0.6), risk = Number($('#risk-score') ? $('#risk-score').value : 0.5), penalty = 0.8 * Math.max(0, Math.min(1, risk)), shaped = base - penalty;
-    var vals = {'base-reward-value':base.toFixed(2),'risk-score-value':risk.toFixed(2),'base-result':base.toFixed(2),'penalty-result':penalty.toFixed(2),'shaped-result':shaped.toFixed(2)};
-    Object.keys(vals).forEach(function (id) { var n = document.getElementById(id); if (n) n.textContent = vals[id]; });
-  }
-  function mode(name) {
+  function setMode(name) {
     var selected = ['study','interactive','run'].indexOf(name) >= 0 ? name : 'study';
-    $$('.mode-tab').forEach(function (b) { var on = b.dataset.mode === selected; b.classList.toggle('active', on); b.setAttribute('aria-selected', String(on)); });
+    $$('.mode-tab').forEach(function (b) {
+      var on = b.dataset.mode === selected;
+      b.classList.toggle('active', on); b.setAttribute('aria-selected', String(on));
+    });
     $$('.mode').forEach(function (p) { p.classList.toggle('active', p.id === 'mode-' + selected); });
   }
-  function lab(name) {
-    var selected = ['state','action','reward'].indexOf(name) >= 0 ? name : 'state';
-    $$('.lab-tab').forEach(function (b) { var on = b.dataset.lab === selected; b.classList.toggle('active', on); b.setAttribute('aria-selected', String(on)); });
-    $$('.lab-panel').forEach(function (p) { p.classList.toggle('active', p.id === 'lab-' + selected); });
+
+  var LAB_PREVIEWS = {
+    replay: {
+      number:'01', title:'01 · MetaDrive 真实仿真回放',
+      description:'选择碰撞、低风险成功或有风险但成功到达的真实案例，播放 3D 跟车视频，并逐帧查看同一 episode 的车辆动作、速度、路线进度和风险变化。',
+      focus:'从 Seed 3000 的风险升级与碰撞过程开始，再切换 Seed 3105 和 3114，理解最终结果相同为“到达”时，驾驶过程也可能不同。',
+      href:'labs/replay.html',
+      visual:'<img src="assets/metadrive-replay/posters/seed-3000-poster.jpg" alt="MetaDrive Seed 3000 真实 3D 仿真画面"><figcaption>真实 MetaDrive 预录画面 · 10 FPS · 不是浏览器实时仿真</figcaption>'
+    },
+    state: {
+      number:'02', title:'02 · 84×84×5 状态空间',
+      description:'逐帧查看 PPO 实际接收的五通道状态张量，理解道路网络、自车历史位置，以及当前和前两帧交通流如何共同构成策略输入。',
+      focus:'切换四组 episode 和任意 Step，分别放大单个通道或并排观察五个通道。这里展示的是仿真状态编码，不是 RGB 摄像头图像。',
+      href:'labs/state.html',
+      visual:'<div class="preview-state-grid"><div class="preview-state-cell">0 · Road</div><div class="preview-state-cell">1 · Ego</div><div class="preview-state-cell">2 · t</div><div class="preview-state-cell">3 · t−1</div><div class="preview-state-cell">4 · t−2</div></div><p class="preview-visual-caption">五通道结构示意 · 实验页读取真实 84×84×5 逐帧观测</p>'
+    },
+    action: {
+      number:'03', title:'03 · 连续动作与车辆控制',
+      description:'观察 PPO 在真实 MetaDrive episode 中输出的 Steering 与 Throttle/Brake 两维连续动作，以及车辆速度如何随 Step 变化。',
+      focus:'选择案例并拖动 Step，读取该帧真实动作值；三条曲线来自同一份逐帧遥测，不是概念滑块或浏览器重新推理。',
+      href:'labs/action.html',
+      visual:'<svg class="preview-chart" viewBox="0 0 600 230" role="img" aria-label="连续动作曲线示意"><g stroke="#e5ebf0" stroke-width="1"><path d="M35 30H580M35 85H580M35 140H580M35 195H580"/></g><path d="M35 112 C80 40 120 165 170 90 S260 55 300 120 S390 185 430 85 S520 50 580 105" fill="none" stroke="#1767ac" stroke-width="3"/><path d="M35 155 C90 150 120 65 180 85 S280 175 330 145 S420 60 470 90 S540 165 580 145" fill="none" stroke="#0f8b73" stroke-width="3"/><text x="38" y="20" fill="#526a7d" font-size="12">Steering / Throttle · 概念预览</text><text x="580" y="220" text-anchor="end" fill="#617487" font-size="11">真实曲线在实验页按 episode 绘制</text></svg>'
+    },
+    risk: {
+      number:'04', title:'04 · TTC、净间距与风险监测',
+      description:'观察保险杠净间距、TTC、THW 和风险等级如何随时间变化，并将 WARNING、DANGER、CRITICAL 等事件定位到真实视频对应帧。',
+      focus:'区分 TTC 与 THW：TTC 是纵向恒定相对速度假设下的接近时间估计，不是碰撞概率；无有效前向目标时不填造数值。',
+      href:'labs/risk.html',
+      visual:'<div class="preview-risk"><strong>风险等级时间轴 · 示意</strong><div class="preview-risk-track"><span></span><span></span><span></span><span></span></div><div class="preview-risk-labels"><span><i style="background:#83b89b"></i>SAFE</span><span><i style="background:#e6b64c"></i>WARNING</span><span><i style="background:#ed9855"></i>DANGER</span><span><i style="background:#d45a5a"></i>CRITICAL</span></div><p class="preview-visual-caption">示意图仅说明等级顺序 · 真实事件时间来自逐帧遥测</p></div>'
+    },
+    training: {
+      number:'05', title:'05 · PPO 奖励与训练过程',
+      description:'查看 V2.0 PPO 训练回报、训练 episode 结果、验证历史、五组独立 holdout、不同交通密度实验和 20 个扩展测试场景。',
+      focus:'区分训练过程、holdout 与扩展测试。Seed 3105 和 3114 是扩展测试中的补充教学案例，不属于原始五组 holdout。',
+      href:'labs/training.html',
+      visual:'<img src="evaluation/E06_training_return_v20.png" alt="V2.0 PPO 训练回报曲线"><figcaption>V2.0 实际训练回报曲线 · 来源于已完成的训练记录</figcaption>'
+    }
+  };
+  function selectLabPreview(name) {
+    var item = LAB_PREVIEWS[name] || LAB_PREVIEWS.replay;
+    var fields = {
+      experimentPreviewNumber:item.number,
+      experimentPreviewTitle:item.title,
+      experimentPreviewDescription:item.description,
+      experimentPreviewFocus:item.focus
+    };
+    Object.keys(fields).forEach(function(id) {
+      var node = document.getElementById(id);
+      if (node) node.textContent = fields[id];
+    });
+    var open = $('#experimentPreviewOpen');
+    if (open) open.href = item.href;
+    var visual = $('#experimentPreviewVisual');
+    if (visual) visual.innerHTML = item.visual;
+    $$('.experiment-nav-item').forEach(function(button) {
+      var active = button.dataset.experiment === name;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-selected', String(active));
+    });
   }
+  function initLabDirectory() {
+    var buttons = $$('.experiment-nav-item');
+    if (!buttons.length) return;
+    buttons.forEach(function(button) {
+      button.addEventListener('click', function() {
+        selectLabPreview(button.dataset.experiment);
+      });
+    });
+    var q = new URLSearchParams(location.search);
+    if (q.has('lab')) selectLabPreview(q.get('lab'));
+    else selectLabPreview('replay');
+  }
+
   function init() {
-    $$('.mode-tab').forEach(function (b) { b.addEventListener('click', function () { mode(b.dataset.mode); }); });
-    $$('.lab-tab').forEach(function (b) { b.addEventListener('click', function () { lab(b.dataset.lab); }); });
-    $$('.channel-button').forEach(function (b) { b.addEventListener('click', function () { selectChannel(Number(b.dataset.channel)); }); });
-    ['steering','throttle'].forEach(function (id) { var n = document.getElementById(id); if (n) n.addEventListener('input', updateAction); });
-    ['base-reward','risk-score'].forEach(function (id) { var n = document.getElementById(id); if (n) n.addEventListener('input', updateReward); });
-    var q = new URLSearchParams(location.search); if (q.has('mode')) mode(q.get('mode')); if (q.has('lab')) lab(q.get('lab'));
-    selectChannel(0); updateAction(); updateReward(); loadNotebook();
+    $$('.mode-tab').forEach(function (b) { b.addEventListener('click', function () { setMode(b.dataset.mode); }); });
+    var q = new URLSearchParams(location.search);
+    if (q.has('mode')) setMode(q.get('mode'));
+    initLabDirectory();
+    loadNotebook();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, {once:true}); else init();
 })();
