@@ -87,7 +87,13 @@
     if (!o) return '';
     if (o.output_type === 'stream') {
       var stream = stripAnsi(o.text);
-      return stream.trim() ? '<div class="output"><pre>' + esc(stream) + '</pre></div>' : '';
+      if (!stream.trim()) return '';
+      var streamLines = stream.trim().split(/\r?\n/);
+      if (streamLines.length > 12 || stream.length > 1600) {
+        var tail = streamLines.slice(-2).join(' · ').slice(0, 150);
+        return '<details class="output-details"><summary>运行日志 · ' + streamLines.length.toLocaleString('en-US') + ' 行 · ' + esc(tail) + '（展开）</summary><div class="output"><pre>' + esc(stream) + '</pre></div></details>';
+      }
+      return '<div class="output"><pre>' + esc(stream) + '</pre></div>';
     }
     if (o.output_type === 'error') {
       var trace = Array.isArray(o.traceback) ? o.traceback.map(stripAnsi).join('\n') : (o.ename || 'Error') + ': ' + (o.evalue || '');
@@ -105,14 +111,13 @@
     return '';
   }
   var LESSON_GROUPS = [
-    {id:'setup',title:'01 · 实验目标与运行准备',start:0,end:6,summary:'先明确本实验的学习目标、技术边界和运行环境，再统一设置训练规模与实验参数。',task:'先核对 Python、PyTorch、CUDA 与 MetaDrive 版本，再决定 RUN_PROFILE；不要在未核对版本时自动升级依赖。',links:[{label:'查看 PPO 训练与评价实验',href:'labs/training.html'}]},
-    {id:'state-action',title:'02 · MetaDrive 环境、状态与动作',start:7,end:14,summary:'从程序化道路环境出发，理解 PPO 实际接收的五通道状态观测，以及 steering、throttle/brake 两维连续动作。',task:'逐个观察五个状态通道，并区分 PPO 的连续控制输出与普通图像分类结果。',links:[{label:'查看 84×84×5 状态空间',href:'labs/state.html'},{label:'查看连续动作与车辆控制',href:'labs/action.html'}]},
-    {id:'training',title:'03 · PPO 训练与模型选择',start:15,end:24,summary:'理解多指标评估、训练场景难度递进、训练回调、PPO update，以及训练结束后的独立验证和模型选择。',task:'比较训练回报与多指标验证；思考为什么不能只根据 return 选择自动驾驶策略。',links:[{label:'查看 PPO 奖励与训练过程',href:'labs/training.html'}]},
-    {id:'evaluation',title:'04 · 训练结果与独立测试',start:25,end:34,summary:'分别查看训练曲线、五组独立 holdout、不同交通密度测试和 20 个扩展测试场景，避免把不同测试集合并解释。',task:'分别记录 holdout、交通密度和扩展测试结果；思考为什么小样本成功率不能直接代表真实道路安全能力。',links:[{label:'打开训练与测试结果',href:'labs/training.html'}]},
-    {id:'replay',title:'05 · 真实仿真回放与逐帧数据',start:35,end:47,summary:'使用真实 MetaDrive episode 生成 3D 跟车视频、逐帧遥测和 84×84×5 状态观测，分析动作、速度与风险如何随时间变化。',task:'切换不同 episode，观察视频、逐帧遥测和状态张量是否对应同一仿真 Step。',links:[{label:'真实仿真回放',href:'labs/replay.html'},{label:'五通道状态观测',href:'labs/state.html'},{label:'动作与车辆控制',href:'labs/action.html'},{label:'TTC 与风险监测',href:'labs/risk.html'}]},
-    {id:'delivery',title:'06 · 结果整理与教学资源交付',start:48,end:54,summary:'汇总训练参数、独立测试指标和回放素材，检查网页教学资源与本地完整结果包，并明确模型权重的保存边界。',task:'复核实验摘要、测试 CSV、视频与状态文件；PPO checkpoint 只保留在本地运行目录，不上传学生公开网页。',links:[{label:'查看真实案例与风险分析',href:'labs/replay.html'},{label:'查看训练与评价汇总',href:'labs/training.html'}]}
+    {id:'setup',navTitle:'实验目标与准备',navHint:'环境检查 · 实验参数',title:'01 · 实验目标与运行准备',start:0,end:6,summary:'先明确本实验的学习目标、技术边界和运行环境，再统一设置训练规模与实验参数。',task:'先核对 Python、PyTorch、CUDA 与 MetaDrive 版本，再决定 RUN_PROFILE；不要在未核对版本时自动升级依赖。',links:[{label:'查看 PPO 训练与评价实验',href:'labs/training.html'}]},
+    {id:'state-action',navTitle:'环境、状态与动作',navHint:'84×84×5 · 连续控制',title:'02 · MetaDrive 环境、状态与动作',start:7,end:14,summary:'从程序化道路环境出发，理解 PPO 实际接收的五通道状态观测，以及 steering、throttle/brake 两维连续动作。',task:'逐个观察五个状态通道，并区分 PPO 的连续控制输出与普通图像分类结果。',links:[{label:'查看 84×84×5 状态空间',href:'labs/state.html'},{label:'查看连续动作与车辆控制',href:'labs/action.html'}]},
+    {id:'training',navTitle:'PPO 训练与模型选择',navHint:'策略训练 · 参数配置',title:'03 · PPO 训练与模型选择',start:15,end:24,summary:'理解多指标评估、训练场景难度递进、训练回调、PPO update，以及训练结束后的独立验证和模型选择。',task:'比较训练回报与多指标验证；思考为什么不能只根据 return 选择自动驾驶策略。',links:[{label:'查看 PPO 奖励与训练过程',href:'labs/training.html'}]},
+    {id:'evaluation',navTitle:'训练结果与独立测试',navHint:'Holdout · 扩展测试',title:'04 · 训练结果与独立测试',start:25,end:34,summary:'分别查看训练曲线、五组独立 holdout、不同交通密度测试和 20 个扩展测试场景，避免把不同测试集合并解释。',task:'分别记录 holdout、交通密度和扩展测试结果；思考为什么小样本成功率不能直接代表真实道路安全能力。',links:[{label:'打开训练与测试结果',href:'labs/training.html'}]},
+    {id:'replay',navTitle:'仿真回放与逐帧数据',navHint:'真实视频 · 遥测分析',title:'05 · 真实仿真回放与逐帧数据',start:35,end:47,summary:'使用真实 MetaDrive episode 生成 3D 跟车视频、逐帧遥测和 84×84×5 状态观测，分析动作、速度与风险如何随时间变化。',task:'切换不同 episode，观察视频、逐帧遥测和状态张量是否对应同一仿真 Step。',links:[{label:'真实仿真回放',href:'labs/replay.html'},{label:'五通道状态观测',href:'labs/state.html'},{label:'动作与车辆控制',href:'labs/action.html'},{label:'TTC 与风险监测',href:'labs/risk.html'}]},
+    {id:'delivery',navTitle:'结果整理与资源交付',navHint:'视频 · CSV · 状态张量',title:'06 · 结果整理与教学资源交付',start:48,end:54,summary:'汇总训练参数、独立测试指标和回放素材，检查网页教学资源与本地完整结果包，并明确模型权重的保存边界。',task:'复核实验摘要、测试 CSV、视频与状态文件；PPO checkpoint 只保留在本地运行目录，不上传学生公开网页。',links:[{label:'查看真实案例与风险分析',href:'labs/replay.html'},{label:'查看训练与评价汇总',href:'labs/training.html'}]}
   ];
-
 
   function lessonVisualHtml(id) {
     if (id === 'setup') {
@@ -173,6 +178,42 @@
     return '';
   }
 
+  function lessonHtml(lesson, lessonIndex, cells) {
+    var body = [], unitCells = cells.slice(lesson.start, lesson.end + 1);
+    var unitMarkdown = unitCells.filter(function (c) { return c.cell_type === 'markdown'; }).length;
+    var unitCode = unitCells.filter(function (c) { return c.cell_type === 'code'; }).length;
+    var codeIndex = 0;
+    LESSON_GROUPS.slice(0, lessonIndex).forEach(function (previous) {
+      codeIndex += cells.slice(previous.start, previous.end + 1).filter(function (c) { return c.cell_type === 'code'; }).length;
+    });
+    unitCells.forEach(function (cell, offset) {
+      var index = lesson.start + offset, source = text(cell.source);
+      if (cell.cell_type === 'markdown') {
+        if (index === 0) source = source.replace(/^# E06[^\n]*\n+/, '');
+        var rendered = markdown(source, index);
+        body.push('<div class="nb-cell nb-markdown-cell" data-cell="' + index + '"><div class="nb-md">' + rendered.html + '</div></div>');
+      } else if (cell.cell_type === 'code') {
+        codeIndex++;
+        var outputs = (cell.outputs || []).map(renderOutput).filter(Boolean).join('');
+        var execution = cell.execution_count == null ? ((cell.outputs || []).length ? '含保存输出' : '未执行') : '执行序号 ' + cell.execution_count;
+        body.push('<div class="nb-cell nb-code-cell" data-cell="' + index + '"><details class="code-cell"><summary>Python · Cell ' + String(codeIndex).padStart(2, '0') + ' · ' + execution + ' · 展开查看源码</summary><pre><code>' + esc(source) + '</code></pre></details>' + outputs + '</div>');
+      }
+    });
+    var links = (lesson.links || []).map(function (link) {
+      return '<a class="btn" href="' + esc(link.href) + '">' + esc(link.label) + '</a>';
+    }).join('');
+    return '<article class="lesson-card" id="lesson-' + esc(lesson.id) + '">'
+      + '<header class="lesson-card-header"><div class="lesson-card-meta"><p class="lesson-kicker">学习单元 ' + String(lessonIndex + 1).padStart(2, '0') + '</p>'
+      + '<span class="lesson-cell-count">' + unitCells.length + ' 个 Notebook 单元格 · ' + unitMarkdown + ' 段讲解 · ' + unitCode + ' 个 Python 单元格</span></div>'
+      + '<h2>' + esc(lesson.title) + '</h2><p class="lesson-summary">' + esc(lesson.summary) + '</p></header>'
+      + lessonVisualHtml(lesson.id)
+      + '<div class="lesson-teaching-grid"><section class="lesson-teaching-panel lesson-teaching-focus"><h3>本单元要点</h3><p>' + esc(lesson.summary) + '</p></section>'
+      + '<section class="lesson-teaching-panel lesson-task"><h3>课堂探索</h3><p>' + esc(lesson.task) + '</p></section></div>'
+      + '<div class="lesson-links">' + links + '</div>'
+      + '<details class="lesson-notebook-details"><summary>展开完整 Notebook 内容 · ' + unitCells.length + ' 个单元格（含讲解、代码和保存输出）</summary>'
+      + '<div class="lesson-content"><div class="lesson-notebook-cells">' + body.join('') + '</div></div></details></article>';
+  }
+
   function renderNotebookLessons(nb) {
     var root = $('#notebook-lessons'), status = $('#notebook-status');
     if (!root || !status) return;
@@ -180,64 +221,72 @@
     var mdCount = cells.filter(function (c) { return c.cell_type === 'markdown'; }).length;
     var codeCells = cells.filter(function (c) { return c.cell_type === 'code'; });
     var executed = codeCells.filter(function (c) { return (c.outputs || []).length; }).length;
-    var codeIndex = 0;
-    var lessonsHtml = LESSON_GROUPS.map(function (lesson, lessonIndex) {
-      var body = [], unitCells = cells.slice(lesson.start, lesson.end + 1);
-      var unitMarkdown = unitCells.filter(function (c) { return c.cell_type === 'markdown'; }).length;
-      var unitCode = unitCells.filter(function (c) { return c.cell_type === 'code'; }).length;
-      unitCells.forEach(function (cell, offset) {
-        var index = lesson.start + offset, source = text(cell.source);
-        if (cell.cell_type === 'markdown') {
-          if (index === 0) source = source.replace(/^# E06[^\n]*\n+/, '');
-          var rendered = markdown(source, index);
-          body.push('<div class="nb-cell nb-markdown-cell" data-cell="' + index + '"><div class="nb-md">' + rendered.html + '</div></div>');
-        } else if (cell.cell_type === 'code') {
-          codeIndex++;
-          var outputs = (cell.outputs || []).map(renderOutput).filter(Boolean).join('');
-          var execution = cell.execution_count == null ? ((cell.outputs || []).length ? '含保存输出' : '未执行') : '执行序号 ' + cell.execution_count;
-          body.push('<div class="nb-cell nb-code-cell" data-cell="' + index + '"><details class="code-cell"><summary>Python · Cell ' + String(codeIndex).padStart(2, '0') + ' · ' + execution + ' · 展开查看源码</summary><pre><code>' + esc(source) + '</code></pre></details>' + outputs + '</div>');
-        }
-      });
-      var links = (lesson.links || []).map(function (link) {
-        return '<a class="btn" href="' + esc(link.href) + '">' + esc(link.label) + '</a>';
-      }).join('');
-      return '<article class="lesson-card" id="lesson-' + esc(lesson.id) + '">'
-        + '<header class="lesson-card-header"><div class="lesson-card-meta"><p class="lesson-kicker">学习单元 ' + String(lessonIndex + 1).padStart(2, '0') + '</p>'
-        + '<span class="lesson-cell-count">' + unitCells.length + ' 个 Notebook 单元格 · ' + unitMarkdown + ' 段讲解 · ' + unitCode + ' 个 Python 单元格</span></div>'
-        + '<h2>' + esc(lesson.title) + '</h2><p class="lesson-summary">' + esc(lesson.summary) + '</p></header>'
-        + lessonVisualHtml(lesson.id)
-        + '<div class="lesson-teaching-grid"><section class="lesson-teaching-panel lesson-concept"><h3>本单元要点</h3><p>' + esc(lesson.summary) + '</p></section>'
-        + '<section class="lesson-teaching-panel lesson-task"><h3>课堂探索</h3><p>' + esc(lesson.task) + '</p></section></div>'
-        + '<div class="lesson-links">' + links + '</div>'
-        + '<details class="lesson-notebook-details"><summary>展开完整 Notebook 内容 · ' + unitCells.length + ' 个单元格（含讲解、代码和保存输出）</summary>'
-        + '<div class="lesson-notebook-cells">' + body.join('') + '</div></details></article>';
+    var navHtml = LESSON_GROUPS.map(function (lesson, index) {
+      var unitCells = cells.slice(lesson.start, lesson.end + 1);
+      var markdownCount = unitCells.filter(function (c) { return c.cell_type === 'markdown'; }).length;
+      var codeCount = unitCells.filter(function (c) { return c.cell_type === 'code'; }).length;
+      return '<button type="button" class="lesson-nav-item' + (index === 0 ? ' active' : '') + '" role="tab"'
+        + ' data-lesson-id="' + esc(lesson.id) + '" data-cell-count="' + unitCells.length + '"'
+        + ' data-markdown-count="' + markdownCount + '" data-code-count="' + codeCount + '"'
+        + ' aria-selected="' + (index === 0 ? 'true' : 'false') + '" aria-controls="notebookLessonPreview">'
+        + '<span class="lesson-nav-number">' + String(index + 1).padStart(2, '0') + '</span>'
+        + '<strong>' + esc(lesson.navTitle) + '</strong><small>' + esc(lesson.navHint) + '</small>'
+        + '<span class="lesson-nav-count">' + unitCells.length + ' 个单元格</span></button>';
     }).join('');
-    root.innerHTML = lessonsHtml;
-    status.textContent = cells.length + ' 个单元格 · ' + LESSON_GROUPS.length + ' 个教学单元 · ' + mdCount + ' 个 Markdown · ' + codeCells.length + ' 个 Python · ' + executed + ' 个代码单元格含保存输出';
+    root.innerHTML = '<div id="notebookLessonLayout" class="notebook-lesson-layout">'
+      + '<nav id="notebookLessonNav" class="notebook-lesson-nav" role="tablist" aria-label="Notebook 教学单元">' + navHtml + '</nav>'
+      + '<section id="notebookLessonPreview" class="notebook-lesson-preview" role="tabpanel" aria-live="polite"></section></div>';
+    var preview = $('#notebookLessonPreview', root);
+    var nav = $$('#notebookLessonNav .lesson-nav-item', root);
     var toggle = $('#toggle-codes');
+    function updateToggleLabel() {
+      if (!toggle) return;
+      var section = $('details.lesson-notebook-details', preview);
+      var codeDetails = $$('details.code-cell', preview);
+      var allOpen = !!(section && section.open && codeDetails.length && codeDetails.every(function (d) { return d.open; }));
+      toggle.textContent = allOpen ? '折叠当前单元完整内容与代码' : '展开当前单元完整内容与代码';
+      toggle.setAttribute('aria-expanded', String(allOpen));
+    }
+    function selectLesson(id) {
+      var index = LESSON_GROUPS.findIndex(function (lesson) { return lesson.id === id; });
+      if (index < 0) index = 0;
+      var lesson = LESSON_GROUPS[index];
+      preview.innerHTML = lessonHtml(lesson, index, cells);
+      nav.forEach(function (button) {
+        var active = button.dataset.lessonId === lesson.id;
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-selected', String(active));
+      });
+      var section = $('details.lesson-notebook-details', preview);
+      if (section) section.addEventListener('toggle', updateToggleLabel);
+      $$('details.code-cell', preview).forEach(function (detail) {
+        detail.addEventListener('toggle', updateToggleLabel);
+      });
+      updateToggleLabel();
+    }
+    nav.forEach(function (button) {
+      button.addEventListener('click', function () { selectLesson(button.dataset.lessonId); });
+    });
     if (toggle && !toggle.dataset.bound) {
       toggle.dataset.bound = 'true';
-      var sections = function () { return $$('details.lesson-notebook-details', root); };
-      var details = function () { return $$('details.code-cell', root); };
-      var label = function () {
-        var allSections = sections().length && sections().every(function (d) { return d.open; });
-        var allCodes = details().length && details().every(function (d) { return d.open; });
-        var all = allSections && allCodes;
-        toggle.textContent = all ? '折叠全部 Notebook 内容与代码' : '展开全部 Notebook 内容与代码';
-        toggle.setAttribute('aria-expanded', String(!!all));
-      };
       toggle.addEventListener('click', function () {
-        var allSections = sections().length && sections().every(function (d) { return d.open; });
-        var allCodes = details().length && details().every(function (d) { return d.open; });
-        var all = allSections && allCodes;
-        sections().forEach(function (d) { d.open = !all; });
-        details().forEach(function (d) { d.open = !all; });
-        label();
+        var section = $('details.lesson-notebook-details', preview);
+        if (!section) return;
+        var codeDetails = $$('details.code-cell', preview);
+        var allOpen = section.open && codeDetails.length && codeDetails.every(function (d) { return d.open; });
+        if (allOpen) {
+          codeDetails.forEach(function (d) { d.open = false; });
+          section.open = false;
+        } else {
+          section.open = true;
+          codeDetails.forEach(function (d) { d.open = true; });
+        }
+        updateToggleLabel();
       });
-      details().forEach(function (d) { d.addEventListener('toggle', label); });
-      sections().forEach(function (d) { d.addEventListener('toggle', label); });
-      label();
     }
+    selectLesson(LESSON_GROUPS[0].id);
+    status.textContent = cells.length + ' 个单元格 · ' + LESSON_GROUPS.length + ' 个教学单元 · ' + mdCount
+      + ' 个 Markdown · ' + codeCells.length + ' 个 Python · ' + executed + ' 个代码单元格含保存输出';
   }
 
   function loadNotebook() {

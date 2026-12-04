@@ -117,162 +117,246 @@ footer{margin-top:32px;text-align:center;font-size:11px;color:#8493a0}
 @media(max-width:480px){.experiment-sidebar{grid-template-columns:1fr}.experiment-preview{padding:15px}.experiment-preview-copy h3{font-size:18px}}
 
 
-/* E06 V2.0.3 · align Notebook study and local/Kaggle layout with the accepted E05 V1.3 pattern */
-.study-intro{margin-bottom:16px}
-.study-intro .section-head{align-items:center;margin-bottom:8px}
-.study-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
-#notebook-status{font-size:11px;color:#687d8e;margin:10px 2px 0}
-.lesson-list{display:grid;gap:16px;min-width:0}
-.lesson-card{min-width:0;max-width:100%;background:#fff;border:1px solid var(--line);border-radius:13px;padding:24px;margin:0;scroll-margin-top:14px;overflow:hidden}
-.lesson-card-header{margin-bottom:14px}
-.lesson-kicker{font-size:11px;font-weight:800;letter-spacing:.04em;color:var(--blue);margin:0 0 5px}
-.lesson-card-header h2{font-size:21px;line-height:1.4;margin:0 0 7px}
-.lesson-summary{font-size:13px;color:#526a7d;line-height:1.75;margin:0}
-.lesson-content{min-width:0;max-width:100%}
-.lesson-card .nb-cell{min-width:0;max-width:100%;background:transparent;border:0;border-radius:0;margin:0 0 10px;overflow:visible}
-.lesson-card .nb-markdown-cell{padding:0}
-.lesson-card .nb-markdown-cell .nb-md{padding:0;font-size:13px;line-height:1.85}
-.lesson-card .nb-markdown-cell .nb-md h1{font-size:22px}
-.lesson-card .nb-markdown-cell .nb-md h2{font-size:18px;margin:14px 0 7px}
-.lesson-card .nb-markdown-cell .nb-md h3{font-size:15px;margin:12px 0 6px}
-.lesson-card .nb-markdown-cell .nb-md p{margin:7px 0 10px}
-.lesson-card .nb-markdown-cell .nb-md table{max-width:100%}
-.lesson-card .nb-code-cell{border:1px solid #dfe7ed;border-radius:8px;background:#fafbfd;margin:12px 0;overflow:hidden}
-.lesson-card .code-cell{margin:0;border:0;background:transparent}
-.lesson-card .code-cell summary{cursor:pointer;padding:11px 14px;font-size:12px;color:#315d7b;font-weight:750}
-.lesson-card .code-cell pre{margin:0;padding:14px 16px;max-height:620px;overflow:auto;background:#f1f5f8;border-top:1px solid #e2eaf0;font-size:11px;line-height:1.65;tab-size:4;white-space:pre;max-width:100%}
-.lesson-card .output{padding:12px 15px;border-top:1px solid #e8edf1;background:#fff;min-width:0;max-width:100%;overflow:auto}
-.lesson-card .output img{max-width:100%;height:auto;display:block;margin:5px auto;border:1px solid #e6ebef;border-radius:6px}
-.lesson-extra{margin:14px 0 16px;min-width:0}
-.lesson-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:12px 0}
-.lesson-metric{min-width:0;background:#f1f6fa;border:1px solid #e2ebf1;border-radius:7px;padding:10px 12px}
-.lesson-metric strong{display:block;color:#145c95;font-size:20px;font-variant-numeric:tabular-nums}
-.lesson-metric span{display:block;color:#607585;font-size:11px;line-height:1.45}
-.lesson-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:12px 0}
-.lesson-results figure{min-width:0;border:1px solid #dfe7ed;border-radius:8px;padding:10px;background:#fff}
-.lesson-results img{display:block;width:100%;height:auto;max-width:100%;border:1px solid #e7edf2;border-radius:6px}
-.lesson-results figcaption,.lesson-poster figcaption{font-size:11px;color:#607585;margin-top:7px}
-.lesson-poster{max-width:620px;margin:12px 0}
-.lesson-poster img{display:block;width:100%;height:auto;max-width:100%;border:1px solid #dfe7ed;border-radius:8px}
-.lesson-task{margin:14px 0 10px}
-.lesson-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.lesson-links .btn{font-size:12px}
-.run-section{min-width:0}
-.run-section-head{align-items:flex-end;margin-bottom:10px}
-.run-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px;align-items:start;margin-top:14px;min-width:0}
-.run-mode{min-width:0;max-width:100%;overflow-wrap:anywhere}
-.run-mode h3{font-size:19px;line-height:1.4;margin:0 0 8px}
-.run-mode>.sub{font-size:13px;line-height:1.7;margin:0 0 14px}
-.run-steps{min-width:0;max-width:100%}
-.run-step{min-width:0;max-width:100%;margin:0 0 14px;padding:0 0 13px;border-bottom:1px solid #e6edf2}
-.run-step:last-child{border-bottom:0;margin-bottom:8px}
-.run-step-title{font-size:14px;font-weight:800;color:#23465f;margin:0 0 7px}
-.run-step-number{display:inline-grid;place-items:center;width:27px;height:27px;margin-right:7px;border-radius:6px;background:#eaf3fa;color:var(--blue);font-size:12px;font-weight:900}
-.run-step>p:not(.run-step-title){font-size:12px;line-height:1.7;color:#5d7284;margin:6px 0 0;overflow-wrap:anywhere}
-.run-step pre.command{display:block;width:100%;max-width:100%;min-width:0;margin:7px 0 5px;padding:13px 14px;border-radius:7px;background:#f1f5f8;color:#20394c;border:1px solid #e2eaf0;font-size:12px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;overflow:auto}
-.run-mode .btn{margin:7px 0 4px}
-.run-warning{margin-top:12px}
-.run-footer-note{margin-top:20px}
-@media(max-width:850px){.lesson-card{padding:18px}.lesson-results{grid-template-columns:1fr}.run-modes{grid-template-columns:1fr;gap:22px}}
-@media(max-width:620px){.study-actions{justify-content:flex-start;width:100%}.study-actions .btn{flex:1}.lesson-card{padding:14px}.lesson-card-header h2{font-size:18px}.lesson-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.run-section-head{align-items:flex-start}.run-section-head>.btn{width:100%}}
-
-
-/* E06 V2.0.4 · substantial 01/03 teaching layout correction */
-.study-intro .section-head{align-items:flex-start}
-.study-intro .sub{max-width:920px}
-.study-actions{flex-shrink:0}
-.lesson-list{display:grid;gap:18px;min-width:0}
-.lesson-card{padding:24px;border-radius:13px;background:#fff;border:1px solid var(--line);min-width:0;overflow:hidden}
-.lesson-card-header{margin-bottom:14px}
-.lesson-card-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:7px}
-.lesson-kicker{font-size:11px;font-weight:850;letter-spacing:.04em;color:var(--blue);margin:0}
-.lesson-cell-count{font-size:11px;color:#718494;background:#f2f6f8;border:1px solid #e2eaf0;border-radius:20px;padding:4px 9px}
-.lesson-card-header h2{font-size:21px;line-height:1.4;margin:0 0 7px}
-.lesson-summary{font-size:13px;color:#526a7d;line-height:1.8;margin:0;max-width:1100px}
-.lesson-visual{margin:17px 0;padding:17px;border:1px solid #e2eaf0;border-radius:10px;background:#fbfcfd;min-width:0}
-.lesson-visual-caption{font-size:11px;color:#667b8c;margin:10px 0 0}
-.lesson-flow-visual{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr) 28px minmax(0,1fr) 28px minmax(0,1fr);gap:8px;align-items:center}
-.lesson-flow-node{min-width:0;min-height:106px;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:13px;border:1px solid #dbe6ee;border-radius:9px;background:#fff}
-.lesson-flow-node small{font-size:10px;letter-spacing:.06em;color:#6a8294;font-weight:800}
-.lesson-flow-node strong{font-size:19px;color:#1d5c8c;line-height:1.25}
-.lesson-flow-node span{font-size:11px;color:#536c7e}
-.lesson-flow-arrow{text-align:center;font-size:20px;color:#8ba5b8;font-weight:800}
-.lesson-channel-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
-.lesson-channel-cell{min-width:0;padding:12px 10px;border:1px solid #dbe6ee;border-radius:8px;background:#fff}
-.lesson-channel-cell b{display:block;font-size:11px;color:var(--blue);margin-bottom:6px}
-.lesson-channel-cell strong{display:block;font-size:13px;color:#294b63;line-height:1.4}
-.lesson-channel-cell small{display:block;font-size:10px;color:#708596;overflow-wrap:anywhere;margin-top:4px}
-.lesson-action-strip{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:12px;padding:11px 13px;border-radius:8px;background:#edf4fa;color:#34566e;font-size:12px}
+/* E06 V2.0.5 · compact Notebook cards and E05-style Local/Kaggle layout */
+#mode-study .study-page{max-width:760px;margin:0 auto;min-width:0}
+#mode-study .study-intro{padding:14px 16px;margin:0 0 12px}
+#mode-study .study-intro .section-head{align-items:flex-start;gap:10px;margin-bottom:6px}
+#mode-study .study-intro h2{font-size:18px;line-height:1.4;margin:2px 0 5px}
+#mode-study .study-intro .sub{font-size:12px;line-height:1.65;max-width:650px}
+#mode-study .study-actions{display:flex;align-items:center;justify-content:flex-start;gap:7px;flex-wrap:wrap}
+#mode-study .study-actions .btn{font-size:11px;padding:7px 10px}
+#mode-study .notice{padding:8px 10px;margin:8px 0;font-size:11px;line-height:1.6}
+#notebook-status{font-size:10px;color:#687d8e;margin:6px 2px 0}
+#notebook-lessons{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-width:100%;min-width:0}
+.lesson-card{min-width:0;max-width:100%;margin:0;padding:16px 18px;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;scroll-margin-top:14px}
+.lesson-card-header{margin:0 0 9px}
+.lesson-card-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:5px}
+.lesson-kicker{font-size:10px;font-weight:850;letter-spacing:.04em;color:var(--blue);margin:0}
+.lesson-cell-count{font-size:10px;color:#718494;background:#f2f6f8;border:1px solid #e2eaf0;border-radius:20px;padding:3px 8px}
+.lesson-card-header h2{font-size:17px;line-height:1.4;margin:0 0 5px}
+.lesson-summary{font-size:11px;color:#607789;line-height:1.6;margin:0}
+.lesson-visual{margin:10px 0;padding:11px;border:1px solid #e2eaf0;border-radius:8px;background:#fbfcfd;min-width:0}
+.lesson-visual-caption{font-size:10px;line-height:1.5;color:#667b8c;margin:7px 0 0}
+.lesson-flow-visual{display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr) 18px minmax(0,1fr) 18px minmax(0,1fr);gap:5px;align-items:center}
+.lesson-flow-node{min-width:0;min-height:76px;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:8px;border:1px solid #dbe6ee;border-radius:7px;background:#fff}
+.lesson-flow-node small{font-size:8px;letter-spacing:.04em;color:#6a8294;font-weight:800}
+.lesson-flow-node strong{font-size:15px;color:#1d5c8c;line-height:1.25}
+.lesson-flow-node span{font-size:9px;line-height:1.4;color:#536c7e}
+.lesson-flow-arrow{text-align:center;font-size:16px;color:#8ba5b8;font-weight:800}
+.lesson-channel-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.lesson-channel-cell{min-width:0;padding:8px 6px;border:1px solid #dbe6ee;border-radius:7px;background:#fff}
+.lesson-channel-cell b{display:block;font-size:9px;color:var(--blue);margin-bottom:4px}
+.lesson-channel-cell strong{display:block;font-size:10px;color:#294b63;line-height:1.35}
+.lesson-channel-cell small{display:block;font-size:9px;color:#708596;overflow-wrap:anywhere;margin-top:3px}
+.lesson-action-strip{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;padding:8px 9px;border-radius:7px;background:#edf4fa;color:#34566e;font-size:10px}
 .lesson-action-strip strong{color:#155f96}
-.lesson-chart-figure{margin:0;max-width:920px}
-.lesson-chart-figure img{display:block;width:100%;height:auto;max-width:100%;border:1px solid #e0e8ee;border-radius:7px;background:#fff}
-.lesson-chart-figure figcaption{font-size:11px;color:#617789;margin-top:7px}
-.lesson-evaluation-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
-.lesson-evaluation-metric{padding:13px;border:1px solid #e1e9ef;border-radius:8px;background:#fff;min-width:0}
-.lesson-evaluation-metric strong{display:block;font-size:22px;color:#155f96;font-variant-numeric:tabular-nums}
-.lesson-evaluation-metric span{display:block;font-size:11px;color:#617789;line-height:1.5}
-.lesson-poster-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.lesson-poster-grid figure{min-width:0;background:#fff;border:1px solid #e1e9ef;border-radius:8px;padding:8px}
-.lesson-poster-grid img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:5px}
-.lesson-poster-grid figcaption{font-size:11px;line-height:1.5;color:#5d7485;margin-top:7px}
-.lesson-asset-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.lesson-asset-item{min-width:0;padding:14px;border:1px solid #dfe8ee;border-radius:8px;background:#fff}
-.lesson-asset-item strong{display:block;font-size:18px;color:#1767ac;margin-bottom:5px}
-.lesson-asset-item span{display:block;font-size:12px;font-weight:800;color:#294b63}
-.lesson-asset-item small{display:block;font-size:10px;color:#718494;line-height:1.5;margin-top:4px}
-.lesson-teaching-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:15px 0}
-.lesson-teaching-panel{min-width:0;padding:14px 16px;border:1px solid #e1e9ef;border-radius:8px;background:#fff}
-.lesson-teaching-panel h3{font-size:13px;margin:0 0 6px;color:#294b63}
-.lesson-teaching-panel p{font-size:12px;line-height:1.75;color:#526a7d;margin:0}
-.lesson-task{background:#fffaf1;border-color:#f0dfbf}
-.lesson-task h3{color:#865c1c}
-.lesson-links{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 14px}
-.lesson-links .btn{font-size:12px}
-.lesson-notebook-details{border:1px solid #dfe7ed;border-radius:9px;background:#f8fafc;margin:14px 0 0;overflow:hidden}
-.lesson-notebook-details>summary{list-style:none;cursor:pointer;padding:13px 16px;color:#285a7b;font-size:12px;font-weight:800}
-.lesson-notebook-details>summary::-webkit-details-marker{display:none}
-.lesson-notebook-details>summary:after{content:"＋";float:right;color:#1767ac;font-size:16px;line-height:1}
-.lesson-notebook-details[open]>summary:after{content:"－"}
-.lesson-notebook-cells{padding:8px 15px 15px;border-top:1px solid #e4ebf0;background:#fff;min-width:0}
-.lesson-notebook-cells .nb-cell{margin:0 0 12px;min-width:0;max-width:100%;background:transparent;border:0;border-radius:0;overflow:visible}
-.lesson-notebook-cells .nb-markdown-cell .nb-md{padding:5px 0;font-size:13px;line-height:1.85}
-.lesson-notebook-cells .nb-code-cell{border:1px solid #dfe7ed;border-radius:8px;background:#fafbfd;overflow:hidden}
-.lesson-notebook-cells .code-cell{margin:0;border:0;background:transparent}
-.lesson-notebook-cells .code-cell summary{padding:11px 14px}
-.lesson-notebook-cells .output{padding:12px 15px;max-width:100%;overflow:auto}
-.run-page{min-width:0}
-.run-page-head{margin-bottom:14px}
-.run-page-head h2{margin:0 0 5px}
-.run-page-head .sub{max-width:900px;line-height:1.8}
-.run-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:stretch;margin-top:14px;min-width:0}
-.run-mode{display:flex;flex-direction:column;min-width:0;max-width:100%;padding:22px;border:1px solid #dce6ed;border-radius:13px;background:#fff;overflow:hidden}
-.run-mode-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:13px}
-.run-mode-kicker{font-size:10px;font-weight:900;letter-spacing:.08em;color:var(--blue);margin:0 0 5px}
-.run-mode-header h3{font-size:20px;line-height:1.35;color:#203f56;margin:0 0 7px}
-.run-mode-summary{font-size:12px;line-height:1.7;color:#607789;margin:0}
-.run-mode-badge{flex-shrink:0;padding:5px 9px;border-radius:20px;background:#edf4fa;color:#2d648e;font-size:10px;font-weight:800}
-.run-env-list{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 15px}
-.run-env-list span{padding:5px 8px;border:1px solid #e0e8ee;border-radius:5px;background:#f7fafc;color:#526a7d;font-size:10px}
-.run-steps{display:grid;gap:10px;min-width:0}
-.run-step{display:grid;grid-template-columns:29px minmax(0,1fr);gap:9px;align-items:start;padding:11px;border:1px solid #e7edf2;border-radius:8px;background:#fbfcfd;min-width:0}
-.run-step-number{display:grid;place-items:center;width:27px;height:27px;border-radius:6px;background:#eaf3fa;color:var(--blue);font-size:11px;font-weight:900}
-.run-step-content{min-width:0}
-.run-step-title{font-size:12px;font-weight:850;color:#294b63;margin:2px 0 6px}
-.run-step-content>p:not(.run-step-title){font-size:11px;line-height:1.65;color:#617789;margin:6px 0 0;overflow-wrap:anywhere}
-.run-step pre.command{display:block;width:100%;max-width:100%;min-width:0;margin:6px 0 3px;padding:10px 11px;border-radius:6px;background:#f0f4f7;color:#29465d;border:1px solid #e0e8ee;font-size:11px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;overflow:auto}
-.run-mode-warning{margin:12px 0 0;font-size:11px}
-.run-mode-footer{margin-top:auto;padding-top:16px}
-.run-mode-download{display:inline-flex;margin:0 0 7px}
-.run-mode-footer-note{font-size:10px;line-height:1.6;color:#6c8090;margin:0}
-.run-profile-panel{margin:17px 0 0;padding:18px 20px;border:1px solid #dfe7ed;border-radius:11px;background:#fff}
-.run-profile-panel h3{font-size:15px;margin:0 0 10px}
-.run-profile-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.run-profile-item{padding:11px 13px;border:1px solid #e2eaf0;border-radius:8px;background:#f8fafc;min-width:0}
-.run-profile-item strong{display:block;font-size:13px;color:#1767ac}
-.run-profile-item span{display:block;font-size:11px;line-height:1.55;color:#5e7485;margin-top:4px}
-.run-notes{margin:14px 0 0}
-@media(max-width:900px){.lesson-flow-visual{grid-template-columns:repeat(2,minmax(0,1fr))}.lesson-flow-arrow{display:none}.lesson-channel-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.lesson-poster-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lesson-asset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lesson-teaching-grid{grid-template-columns:1fr}.run-modes{grid-template-columns:1fr}.run-profile-grid{grid-template-columns:1fr}}
-@media(max-width:620px){.lesson-card{padding:15px}.lesson-card-header h2{font-size:18px}.lesson-flow-visual{grid-template-columns:1fr}.lesson-channel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lesson-evaluation-metrics{grid-template-columns:1fr}.lesson-poster-grid{grid-template-columns:1fr}.lesson-asset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.run-mode{padding:16px}.run-mode-header{display:block}.run-mode-badge{display:inline-block;margin-top:8px}.run-mode-download{display:flex;width:100%;justify-content:center}}
+.lesson-chart-figure{margin:0;max-width:520px}
+.lesson-chart-figure img{display:block;width:100%;height:auto;max-height:300px;object-fit:contain;max-width:100%;border:1px solid #e0e8ee;border-radius:6px;background:#fff}
+.lesson-chart-figure figcaption{font-size:10px;line-height:1.5;color:#617789;margin-top:5px}
+.lesson-evaluation-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:9px}
+.lesson-evaluation-metric{padding:8px;border:1px solid #e1e9ef;border-radius:7px;background:#fff;min-width:0}
+.lesson-evaluation-metric strong{display:block;font-size:17px;color:#155f96;font-variant-numeric:tabular-nums}
+.lesson-evaluation-metric span{display:block;font-size:9px;line-height:1.45;color:#617789}
+.lesson-poster-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-width:540px}
+.lesson-poster-grid figure{min-width:0;background:#fff;border:1px solid #e1e9ef;border-radius:7px;padding:6px}
+.lesson-poster-grid img{display:block;width:100%;max-height:118px;aspect-ratio:16/9;object-fit:cover;border-radius:4px}
+.lesson-poster-grid figcaption{font-size:9px;line-height:1.4;color:#5d7485;margin-top:5px}
+.lesson-asset-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.lesson-asset-item{min-width:0;padding:9px;border:1px solid #dfe8ee;border-radius:7px;background:#fff}
+.lesson-asset-item strong{display:block;font-size:15px;color:#1767ac;margin-bottom:3px}
+.lesson-asset-item span{display:block;font-size:10px;font-weight:800;color:#294b63}
+.lesson-asset-item small{display:block;font-size:9px;color:#718494;line-height:1.45;margin-top:3px}
+.lesson-content{min-width:0;max-width:100%}
+.lesson-content .nb-cell{min-width:0;max-width:100%;margin:0 0 8px;background:transparent;border:0;border-radius:0;overflow:visible}
+.lesson-content .nb-markdown-cell .nb-md{padding:3px 0;font-size:11px;line-height:1.7}
+.lesson-content .nb-markdown-cell .nb-md h1{font-size:18px;line-height:1.4;margin:9px 0 5px}
+.lesson-content .nb-markdown-cell .nb-md h2{font-size:15px;line-height:1.45;margin:10px 0 5px}
+.lesson-content .nb-markdown-cell .nb-md h3{font-size:13px;margin:8px 0 4px}
+.lesson-content .nb-markdown-cell .nb-md p{margin:5px 0 7px}
+.lesson-content .nb-markdown-cell .nb-md ul,.lesson-content .nb-markdown-cell .nb-md ol{margin:5px 0;padding-left:20px}
+.lesson-content .nb-markdown-cell .nb-md li{margin:2px 0}
+.lesson-content .nb-markdown-cell .nb-md table{font-size:10px;margin:7px 0}
+.lesson-content .nb-markdown-cell .nb-md th,.lesson-content .nb-markdown-cell .nb-md td{padding:5px 6px}
+.lesson-content .nb-code-cell{border:1px solid #dfe7ed;border-radius:7px;background:#fafbfd;margin:7px 0;overflow:hidden}
+.lesson-content .code-cell{margin:0;border:0;background:transparent}
+.lesson-content .code-cell summary{cursor:pointer;padding:8px 10px;font-size:10px;color:#315d7b;font-weight:750}
+.lesson-content .code-cell pre{margin:0;padding:10px 12px;max-height:360px;overflow:auto;background:#f1f5f8;border-top:1px solid #e2eaf0;font-size:10px;line-height:1.55;tab-size:4;white-space:pre;max-width:100%}
+.lesson-content .output{padding:8px 10px;border-top:1px solid #e8edf1;background:#fff;min-width:0;max-width:100%;overflow:auto}
+.lesson-content .output img{max-width:100%;max-height:300px;height:auto;object-fit:contain;display:block;margin:4px auto;border:1px solid #e6ebef;border-radius:5px}
+.lesson-content .output pre{max-height:180px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:10px;line-height:1.5}
+.output-details{margin:7px 0;border:1px solid #dfe7ed;border-radius:7px;background:#f8fafc;overflow:hidden}
+.output-details>summary{cursor:pointer;padding:7px 10px;color:#48677e;font-size:10px;font-weight:700;line-height:1.5}
+.output-details .output{border-top:1px solid #e8edf1}
+.lesson-footer{display:flex;align-items:flex-start;justify-content:space-between;gap:7px;flex-wrap:wrap;margin-top:9px;padding-top:8px;border-top:1px solid #edf1f4}
+.lesson-task{font-size:10px;line-height:1.55;color:#65798a;margin:0;flex:1 1 260px}
+.lesson-task strong{color:#865c1c}
+.lesson-links{display:flex;gap:5px;flex-wrap:wrap;margin:0}
+.lesson-links .btn{font-size:10px;padding:5px 8px}
+#mode-run .run-page{max-width:1120px;margin:0 auto;min-width:0}
+#mode-run .run-card{padding:18px 20px;border:1px solid #dfe7ed;border-radius:10px;background:#fff;min-width:0}
+#mode-run .run-page-head{margin-bottom:9px}
+#mode-run .run-page-head h2{font-size:20px;margin:0 0 4px}
+#mode-run .run-page-head .sub{max-width:820px;font-size:12px;line-height:1.65}
+#mode-run .run-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;align-items:start;margin-top:12px;min-width:0}
+#mode-run .run-mode{min-width:0;max-width:100%;padding:0;border:0;background:transparent;overflow-wrap:anywhere}
+#mode-run .run-mode h3{font-size:17px;line-height:1.4;color:#203f56;margin:0 0 8px}
+#mode-run .run-mode p{font-size:12px;line-height:1.7;color:#5d7284;margin:6px 0 9px}
+#mode-run .run-mode .btn{font-size:11px;padding:7px 10px;margin:2px 0 8px}
+#mode-run .run-mode pre.command{display:block;width:100%;max-width:100%;min-width:0;margin:7px 0 5px;padding:10px 11px;border-radius:7px;background:#f1f5f8;color:#20394c;border:1px solid #e2eaf0;font-size:10px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;overflow:auto}
+#mode-run .run-mode .run-hint{font-size:10px;line-height:1.55;color:#6b8090;margin:7px 0 0}
+#mode-run .run-bottom-note{margin:12px 0 0;padding:9px 12px;border-left:3px solid #83a8c9;background:#edf4fa;color:#4f6577;border-radius:0 6px 6px 0;font-size:11px;line-height:1.65}
+@media(max-width:900px){#mode-study .study-page{max-width:100%}.lesson-card{padding:14px}.lesson-flow-visual{grid-template-columns:repeat(2,minmax(0,1fr))}.lesson-flow-arrow{display:none}.lesson-channel-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.lesson-chart-figure{max-width:100%}#mode-run .run-modes{grid-template-columns:1fr;gap:12px}}
+@media(max-width:620px){#mode-study .study-intro{padding:12px}.lesson-card{padding:12px}.lesson-card-header h2{font-size:16px}.lesson-cell-count{font-size:9px}.lesson-channel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lesson-evaluation-metrics{grid-template-columns:1fr}.lesson-poster-grid{grid-template-columns:1fr}.lesson-asset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lesson-footer{display:block}.lesson-links{margin-top:6px}#mode-run .run-card{padding:14px}#mode-run .run-modes{gap:14px}}
+
+/* E06 V2.0.6 · E05-style six-unit Notebook navigator and concise local/Kaggle guide */
+#mode-study .study-page{max-width:1260px;margin:0 auto;min-width:0}
+#mode-study .study-intro{padding:18px 20px;margin:0 0 14px}
+#mode-study .study-intro .section-head{align-items:center;gap:14px;margin-bottom:7px}
+#mode-study .study-intro h2{font-size:20px;line-height:1.4;margin:2px 0 5px}
+#mode-study .study-intro .sub{font-size:13px;line-height:1.7;max-width:900px}
+#mode-study .study-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+#mode-study .study-actions .btn{font-size:11px;padding:8px 11px}
+#mode-study .notice{padding:10px 13px;margin:9px 0;font-size:11px;line-height:1.7}
+#notebook-status{font-size:11px;color:#687d8e;margin:7px 2px 0}
+.notebook-lesson-layout{display:grid;grid-template-columns:minmax(230px,270px) minmax(0,1fr);gap:16px;align-items:stretch;margin:15px 0;min-width:0}
+#notebookLessonNav{display:flex;flex-direction:column;gap:8px;min-width:0}
+#notebookLessonNav .lesson-nav-item{display:grid;grid-template-columns:38px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;width:100%;min-height:70px;padding:11px 13px;text-align:left;border:1px solid #dfe7ed;border-radius:9px;background:#fff;color:#23445a;cursor:pointer}
+#notebookLessonNav .lesson-nav-item>span{grid-row:1 / span 2;display:grid;place-items:center;width:34px;height:34px;border-radius:8px;background:#eaf3fa;color:#1767ac;font-size:12px;font-weight:850}
+#notebookLessonNav .lesson-nav-item strong{font-size:13px;line-height:1.4}
+#notebookLessonNav .lesson-nav-item small{font-size:11px;line-height:1.4;color:#60798a}
+#notebookLessonNav .lesson-nav-item:hover{border-color:#9bbbd2}
+#notebookLessonNav .lesson-nav-item.active{border-color:#1767ac;background:#f1f7fb;box-shadow:inset 3px 0 0 #1767ac}
+#notebookLessonPreview{display:block;min-width:0;min-height:420px;padding:22px;border:1px solid #dfe7ed;border-radius:12px;background:#fff;align-self:stretch}
+#notebookLessonPreview>.lesson-card{max-width:100%;margin:0;padding:0;border:0;border-radius:0;background:transparent;overflow:visible}
+#notebookLessonPreview .lesson-card-header{margin:0 0 12px}
+#notebookLessonPreview .lesson-card-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:7px}
+#notebookLessonPreview .lesson-card-header h2{font-size:21px;line-height:1.4;margin:0 0 7px}
+#notebookLessonPreview .lesson-summary{font-size:13px;line-height:1.75;color:#526a7d;margin:0}
+#notebookLessonPreview .lesson-visual{margin:14px 0;padding:14px;border:1px solid #e2eaf0;border-radius:9px;background:#fbfcfd}
+#notebookLessonPreview .lesson-chart-figure{max-width:760px}
+#notebookLessonPreview .lesson-chart-figure img{max-height:360px}
+#notebookLessonPreview .lesson-poster-grid{grid-template-columns:repeat(4,minmax(0,1fr));max-width:100%}
+#notebookLessonPreview .lesson-poster-grid img{max-height:150px}
+#notebookLessonPreview .lesson-asset-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+#notebookLessonPreview .lesson-teaching-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:13px 0}
+#notebookLessonPreview .lesson-teaching-panel{min-width:0;padding:12px 14px;border:1px solid #e1e9ef;border-radius:8px;background:#fff}
+#notebookLessonPreview .lesson-teaching-panel h3{font-size:12px;color:#294b63;margin:0 0 6px}
+#notebookLessonPreview .lesson-teaching-panel p{font-size:12px;line-height:1.7;color:#526a7d;margin:0}
+#notebookLessonPreview .lesson-teaching-focus{background:#f8fafc}
+#notebookLessonPreview .lesson-task{background:#fffaf1;border-color:#f0dfbf}
+#notebookLessonPreview .lesson-task h3{color:#865c1c}
+#notebookLessonPreview .lesson-links{display:flex;gap:7px;flex-wrap:wrap;margin:11px 0}
+#notebookLessonPreview .lesson-links .btn{font-size:11px;padding:6px 9px}
+#notebookLessonPreview .lesson-notebook-details{margin:13px 0 0;border:1px solid #dfe7ed;border-radius:9px;background:#f8fafc;overflow:hidden}
+#notebookLessonPreview .lesson-notebook-details>summary{list-style:none;cursor:pointer;padding:12px 15px;color:#285a7b;font-size:12px;font-weight:800}
+#notebookLessonPreview .lesson-notebook-details>summary::-webkit-details-marker{display:none}
+#notebookLessonPreview .lesson-notebook-details>summary:after{content:"＋";float:right;color:#1767ac;font-size:16px;line-height:1}
+#notebookLessonPreview .lesson-notebook-details[open]>summary:after{content:"－"}
+#notebookLessonPreview .lesson-content{padding:8px 14px 14px;border-top:1px solid #e4ebf0;background:#fff;min-width:0}
+#notebookLessonPreview .lesson-content .nb-cell{margin:0 0 10px}
+#notebookLessonPreview .lesson-content .nb-markdown-cell .nb-md{font-size:12px;line-height:1.8}
+#notebookLessonPreview .lesson-content .nb-code-cell{margin:7px 0}
+#notebookLessonPreview .lesson-content .code-cell summary{padding:10px 12px;font-size:11px}
+#notebookLessonPreview .lesson-content .code-cell pre{max-height:520px;font-size:10px}
+#notebookLessonPreview .lesson-content .output{padding:10px 12px}
+#notebookLessonPreview .lesson-content .output img{max-height:380px}
+#notebookLessonPreview .lesson-content .output-details>summary{padding:8px 11px;font-size:11px}
+#mode-run .run-page{max-width:1260px;margin:0 auto;min-width:0}
+#mode-run .run-card{padding:20px 22px;border:1px solid #dfe7ed;border-radius:10px;background:#fff;min-width:0}
+#mode-run .run-page-head{margin-bottom:10px}
+#mode-run .run-page-head h2{font-size:20px;margin:0 0 5px}
+#mode-run .run-page-head .sub{max-width:950px;font-size:12px;line-height:1.7}
+#mode-run .run-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px;align-items:start;margin-top:13px;min-width:0}
+#mode-run .run-mode{min-width:0;max-width:100%;padding:0;border:0;background:transparent;overflow-wrap:anywhere}
+#mode-run .run-mode h3{font-size:18px;line-height:1.4;color:#203f56;margin:0 0 8px}
+#mode-run .run-mode p{font-size:12px;line-height:1.7;color:#5d7284;margin:6px 0 9px}
+#mode-run .run-mode .btn{font-size:11px;padding:8px 11px;margin:3px 0 8px}
+#mode-run .run-mode .run-mode-secondary{display:inline-block;margin:0 0 8px 10px;font-size:11px;color:#356789;text-decoration:none}
+#mode-run .run-mode .run-mode-secondary:hover,#mode-run .run-mode .run-mode-resource-link:hover{text-decoration:underline}
+#mode-run .run-mode .run-mode-resource-link{color:#356789;text-decoration:none;font-weight:700}
+#mode-run .run-mode pre.command{display:block;width:100%;max-width:100%;min-width:0;margin:8px 0 5px;padding:11px 13px;border-radius:7px;background:#f1f5f8;color:#20394c;border:1px solid #e2eaf0;font-size:11px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;overflow:auto}
+#mode-run .run-mode .run-hint{font-size:11px;line-height:1.65;color:#6b8090;margin:7px 0 0}
+#mode-run .run-bottom-note{margin:17px 0 0;padding:10px 13px;border-left:3px solid #83a8c9;background:#edf4fa;color:#4f6577;border-radius:0 6px 6px 0;font-size:11px;line-height:1.7}
+@media(max-width:900px){
+  .notebook-lesson-layout{grid-template-columns:1fr}
+  #notebookLessonNav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #notebookLessonPreview{min-height:0;padding:18px}
+  #notebookLessonPreview .lesson-asset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #mode-run .run-modes{grid-template-columns:1fr;gap:18px}
+}
+@media(max-width:620px){
+  #mode-study .study-intro{padding:13px}
+  #mode-study .study-actions{justify-content:flex-start;width:100%}
+  #mode-study .study-actions .btn{flex:1}
+  #notebookLessonNav{grid-template-columns:1fr}
+  #notebookLessonPreview{padding:14px}
+  #notebookLessonPreview .lesson-card-header h2{font-size:18px}
+  #notebookLessonPreview .lesson-teaching-grid{grid-template-columns:1fr}
+  #notebookLessonPreview .lesson-poster-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #notebookLessonPreview .lesson-asset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #mode-run .run-card{padding:14px}
+  #mode-run .run-modes{gap:17px}
+  #mode-run .run-mode .run-mode-secondary{margin-left:0;display:block}
+}
+
+
+/* E06 V2.0.7 · compact E05-style Notebook navigator and local/Kaggle layout */
+#mode-study .study-page{width:100%;max-width:none;min-width:0}
+#mode-study .study-intro{margin-bottom:14px}
+#mode-study .study-intro .section-head{align-items:flex-start}
+#mode-study .study-intro .sub{max-width:900px}
+#mode-study .study-actions{flex-shrink:0}
+#notebookLessonLayout{display:grid;grid-template-columns:minmax(225px,265px) minmax(0,1fr);gap:16px;align-items:stretch;width:100%;max-width:100%;min-width:0}
+#notebookLessonNav{display:flex;flex-direction:column;gap:8px;min-width:0;align-self:start;position:sticky;top:76px}
+#notebookLessonNav .lesson-nav-item{display:grid;grid-template-columns:34px minmax(0,1fr);grid-template-rows:auto auto auto;column-gap:9px;align-items:center;width:100%;min-width:0;min-height:68px;padding:10px 11px;text-align:left;border:1px solid var(--line);border-radius:9px;background:#fff;color:#23445a;cursor:pointer}
+#notebookLessonNav .lesson-nav-item>.lesson-nav-number{grid-row:1 / span 3;display:grid;place-items:center;width:32px;height:32px;border-radius:7px;background:#eaf3fa;color:var(--blue);font-size:12px;font-weight:850}
+#notebookLessonNav .lesson-nav-item strong{font-size:12px;line-height:1.45;color:#294b63;overflow-wrap:anywhere}
+#notebookLessonNav .lesson-nav-item small{font-size:10px;line-height:1.45;color:#718494;margin-top:2px}
+#notebookLessonNav .lesson-nav-item>.lesson-nav-count{grid-row:auto;display:block;width:auto;height:auto;margin-top:3px;border-radius:0;background:transparent;color:#7b8d9a;font-size:10px;place-items:initial}
+#notebookLessonNav .lesson-nav-item:hover{border-color:#9bbbd2}
+#notebookLessonNav .lesson-nav-item.active{border-color:var(--blue);background:#f1f7fb;box-shadow:inset 3px 0 0 var(--blue)}
+#notebookLessonPreview{display:block;min-width:0;min-height:420px;width:100%;max-width:100%;padding:22px;border:1px solid #dfe7ed;border-radius:12px;background:#fff;align-self:stretch}
+#notebookLessonPreview>.lesson-card{width:100%;max-width:100%;min-width:0;margin:0;padding:0;border:0;border-radius:0;background:transparent;overflow:visible}
+#notebookLessonPreview .lesson-card-header{margin-bottom:12px}
+#notebookLessonPreview .lesson-card-header h2{font-size:20px}
+#notebookLessonPreview .lesson-summary{max-width:100%}
+#notebookLessonPreview .lesson-visual{margin:14px 0;padding:14px}
+#notebookLessonPreview .lesson-teaching-grid{margin:12px 0;gap:10px}
+#notebookLessonPreview .lesson-teaching-panel{padding:12px 14px}
+#notebookLessonPreview .lesson-links{margin:10px 0}
+#notebookLessonPreview .lesson-notebook-details{margin-top:12px}
+#notebookLessonPreview .lesson-content{min-width:0;max-width:100%}
+#notebookLessonPreview .lesson-notebook-cells{min-width:0;max-width:100%}
+#notebookLessonPreview .output-details{margin:9px 0;border:1px solid #e2eaf0;border-radius:7px;background:#fbfcfd;overflow:hidden}
+#notebookLessonPreview .output-details>summary{padding:9px 12px;color:#315d7b;font-size:11px;font-weight:750;cursor:pointer}
+#notebookLessonPreview .output-details .output{max-height:360px;overflow:auto}
+#mode-run .run-card{background:#fff;border:1px solid var(--line);padding:24px 22px;margin:0;border-radius:12px}
+#mode-run .run-card>.sub{max-width:900px;line-height:1.75;margin-bottom:16px}
+#mode-run .run-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px;align-items:start;margin-top:12px;min-width:0}
+#mode-run .run-mode{display:block;min-width:0;max-width:100%;padding:0;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible}
+#mode-run .run-mode h3{font-size:18px;line-height:1.4;margin:0 0 8px;color:#23445a}
+#mode-run .run-mode-summary{font-size:13px;line-height:1.75;color:#526a7d;margin:0 0 12px}
+#mode-run .run-mode-download{display:inline-flex;margin:4px 0 9px;font-size:12px}
+#mode-run pre.command{display:block;width:100%;max-width:100%;min-width:0;margin:8px 0 7px;padding:12px 13px;border:0;border-radius:7px;background:#f1f5f8;color:#20394c;font-size:11px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+#mode-run .run-hint{font-size:11px;line-height:1.7;color:#64798a;margin:7px 0 0}
+#mode-run .run-mode-secondary{font-size:11px;line-height:1.65;color:#64798a;margin:8px 0 2px}
+#mode-run .run-mode-resource-link{display:inline-block;font-size:12px;color:var(--blue);margin:4px 0 5px;text-decoration:underline;text-underline-offset:3px}
+#mode-run .run-bottom-note{margin-top:20px;padding:11px 13px;border-left:3px solid #83a8c9;background:#edf4fa;color:#526a7d;font-size:11px;line-height:1.8}
+#mode-run .run-bottom-note strong{color:#234e70}
+@media(max-width:900px){
+  #notebookLessonLayout{grid-template-columns:1fr}
+  #notebookLessonNav{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #notebookLessonNav .lesson-nav-item{min-height:64px}
+  #mode-run .run-modes{grid-template-columns:1fr;gap:22px}
+}
+@media(max-width:620px){
+  #notebookLessonNav{grid-template-columns:1fr}
+  #notebookLessonPreview{min-height:0;padding:14px}
+  #mode-run .run-card{padding:16px}
+  #mode-run .run-mode-download{display:flex;width:100%;justify-content:center}
+  #mode-run .run-mode-resource-link{display:block}
+  #mode-run .run-bottom-note{font-size:10px}
+}
 
 </style>
 </head>
@@ -303,18 +387,27 @@ footer{margin-top:32px;text-align:center;font-size:11px;color:#8493a0}
         <div>
           <p class="eyebrow">01 · ONLINE NOTEBOOK</p>
           <h2>在线学习：从环境、状态到策略评价</h2>
-          <p class="sub">把 V2.0 标准 Notebook 组织成六个循序渐进的教学单元。先看每单元的核心知识、真实结果和探索任务，再按需展开完整 Notebook 内容。</p>
+          <p class="sub">六个教学单元按学习顺序组织。左侧选择单元，右侧查看对应的教学图示、教学重点和课堂探索；完整 Notebook 内容按需展开。</p>
         </div>
         <div class="study-actions">
-          <button class="btn" id="toggle-codes" type="button">展开全部 Notebook 内容与代码</button>
+          <button class="btn" id="toggle-codes" type="button" aria-expanded="false">展开本单元 Notebook 内容与代码</button>
           <a class="btn primary" href="downloads/E06_MetaDrive_Notebook_V2.0.ipynb" download>下载标准 Notebook</a>
         </div>
       </div>
-      <div class="notice">每个教学单元均保留原始 Notebook 单元格、Markdown 讲解、Python 代码和已保存输出。完整内容默认收起，避免整页变成连续代码清单；需要复现时可逐单元展开。</div>
+      <div class="notice">默认只展示当前单元的教学内容，避免六个单元连续堆叠成长页面。展开后可查看原始 Markdown 讲解、Python 源码及已保存的运行输出；代码和长日志仍可分别折叠。</div>
       <p id="notebook-status" class="sub" aria-live="polite">正在读取 V2.0 教学版 Notebook…</p>
     </article>
     <div id="notebook-error"></div>
-    <div id="notebook-lessons" class="lesson-list" aria-live="polite"><div class="card"><p class="sub">正在读取六个教学单元…</p></div></div>
+    <div id="notebook-lessons" class="lesson-list" aria-live="polite">
+      <div class="notebook-lesson-layout" id="notebookLessonLayout">
+        <nav class="notebook-lesson-nav" id="notebookLessonNav" role="tablist" aria-label="Notebook 六个教学单元">
+          <div class="card"><p class="sub">正在读取六个教学单元…</p></div>
+        </nav>
+        <section id="notebookLessonPreview" class="notebook-lesson-preview" role="tabpanel" aria-live="polite">
+          <div class="card"><p class="sub">正在加载当前教学单元…</p></div>
+        </section>
+      </div>
+    </div>
   </div>
 </section>
 <section class="mode" id="mode-interactive">
@@ -345,74 +438,35 @@ footer{margin-top:32px;text-align:center;font-size:11px;color:#8493a0}
 </section>
 
 <section class="mode" id="mode-run">
-  <div class="run-page">
-    <div class="run-page-head">
-      <p class="eyebrow">03 · LOCAL / KAGGLE</p>
-      <h2>本地 / Kaggle 运行</h2>
-      <p class="sub">同一份 V2.0 标准 Notebook，分别提供本地 WSL2 / VS Code 和 Kaggle 的操作步骤。两种方式使用同一个文件，不需要准备两套实验代码。</p>
-    </div>
+  <article class="run-card">
+    <p class="eyebrow">03 · LOCAL / KAGGLE</p>
+    <h2>本地 / Kaggle 运行</h2>
+    <p class="sub">同一份 V2.0 标准 Notebook，提供本地 Jupyter / VS Code 与 Kaggle 两种运行方式。按现有环境选择入口，不需要维护两套实验代码。</p>
     <div class="run-modes">
-      <article class="run-mode run-mode-local">
-        <div class="run-mode-header">
-          <div>
-            <p class="run-mode-kicker">方式 A · LOCAL</p>
-            <h3>本地 WSL2 / VS Code</h3>
-            <p class="run-mode-summary">适合已有 MetaDrive 环境的学生。先激活 Python 环境，再从 Jupyter Lab 打开 Notebook。</p>
-          </div>
-          <span class="run-mode-badge">推荐运行方式</span>
-        </div>
-        <div class="run-env-list">
-          <span>Python 3.11.18</span><span>MetaDrive 0.4.3</span><span>Gymnasium 0.29.1</span><span>SB3 2.9.2</span><span>PyTorch 2.9.1 + CUDA 12.6</span>
-        </div>
-        <div class="run-steps">
-          <div class="run-step"><span class="run-step-number">01</span><div class="run-step-content"><p class="run-step-title">激活已经验收的运行环境</p><pre class="command">source ~/.venvs/metadrive/bin/activate</pre><p>如果环境已激活，不需要重复执行。不要随意升级 PyTorch、Gymnasium 或 MetaDrive。</p></div></div>
-          <div class="run-step"><span class="run-step-number">02</span><div class="run-step-content"><p class="run-step-title">进入 E06 实验目录</p><pre class="command">cd ~/projects/metadrive/notebooks/E06_Distance_Demo/</pre><p>将下载的 Notebook 放入该目录；运行结果写入独立的 outputs_e06_v20 时间戳目录。</p></div></div>
-          <div class="run-step"><span class="run-step-number">03</span><div class="run-step-content"><p class="run-step-title">启动 Jupyter Lab</p><pre class="command">jupyter lab</pre><p>在浏览器中打开 E06 V2.0 Notebook，并选择 Python 3.11 / metadrive Kernel。</p></div></div>
-          <div class="run-step"><span class="run-step-number">04</span><div class="run-step-content"><p class="run-step-title">先检查环境，再运行实验</p><p>先运行环境检查和 MetaDrive 单步测试，再根据需要选择 quick 或 standard 训练规模。</p></div></div>
-        </div>
-        <div class="run-mode-footer">
-          <a class="btn primary run-mode-download" href="downloads/E06_MetaDrive_Notebook_V2.0.ipynb" download>下载标准 Notebook（本地）</a>
-          <p class="run-mode-footer-note">建议设备：NVIDIA RTX 3080 10GB 或性能相近的 CUDA GPU。只学习网页回放时，无需本地训练。</p>
-        </div>
-      </article>
-
-      <article class="run-mode run-mode-kaggle">
-        <div class="run-mode-header">
-          <div>
-            <p class="run-mode-kicker">方式 B · CLOUD</p>
-            <h3>Kaggle Notebook</h3>
-            <p class="run-mode-summary">适合没有本地 GPU 环境的学生。先上传同一份 Notebook，再检查依赖和 MetaDrive 无头运行能力。</p>
-          </div>
-          <span class="run-mode-badge">云端运行</span>
-        </div>
-        <div class="run-env-list">
-          <span>Kaggle Notebook</span><span>Internet：开启</span><span>GPU：建议开启</span><span>同一份 V2.0 Notebook</span>
-        </div>
-        <div class="run-steps">
-          <div class="run-step"><span class="run-step-number">01</span><div class="run-step-content"><p class="run-step-title">下载并上传 Notebook</p><p>点击本栏下方下载按钮，在 Kaggle 新建 Notebook，选择 Upload Notebook 导入 .ipynb 文件。</p></div></div>
-          <div class="run-step"><span class="run-step-number">02</span><div class="run-step-content"><p class="run-step-title">设置运行环境</p><p>在 Notebook Settings 中开启 Internet；如果计划使用 GPU 训练，再选择可用的 GPU Accelerator。</p></div></div>
-          <div class="run-step"><span class="run-step-number">03</span><div class="run-step-content"><p class="run-step-title">安装并核对依赖</p><pre class="command">!pip install metadrive-simulator==0.4.3 gymnasium==0.29.1 stable-baselines3==2.9.2</pre><p>若依赖版本已经匹配，不必重复安装；安装后按 Kaggle 提示重启 Session。</p></div></div>
-          <div class="run-step"><span class="run-step-number">04</span><div class="run-step-content"><p class="run-step-title">先运行小规模验证</p><p>先运行环境检查和 MetaDrive reset / step，再将 RUN_PROFILE 设为 quick，确认训练流程正常后再考虑 standard。</p></div></div>
-          <div class="run-step"><span class="run-step-number">05</span><div class="run-step-content"><p class="run-step-title">按需处理仿真视频采集</p><p>如果 Kaggle 无头环境无法创建图形窗口，在参数区设置 GENERATE_REPLAY = False，跳过本地视频录制；网页 02 已提供真实回放素材。</p></div></div>
-        </div>
-        <div class="notice warning run-mode-warning">Kaggle 的完整训练与 3D 视频采集尚未完成端到端验收。请先做环境冒烟测试，不要把 Notebook 上传成功理解为全部实验已经验证通过。</div>
-        <div class="run-mode-footer">
-          <a class="btn primary run-mode-download" href="downloads/E06_MetaDrive_Notebook_V2.0.ipynb" download>下载标准 Notebook（Kaggle）</a>
-          <p class="run-mode-footer-note">本地和 Kaggle 使用同一文件；不需要另外下载教师手册或内部资料。</p>
-        </div>
-      </article>
+      <section class="run-mode run-mode-local">
+        <h3>方式 A · 本地 Jupyter / VS Code</h3>
+        <p class="run-mode-summary">下载完整实验包并解压到本地 E06 工作目录，使用已经配置好的 metadrive 环境。适合有本地 CUDA GPU、需要完整复现实验的学生。</p>
+        <a class="btn primary run-mode-download" href="downloads/E06_MetaDrive_Teaching_Assets.zip" download>下载完整 Notebook + 素材</a>
+        <pre class="command">source ~/.venvs/metadrive/bin/activate
+cd ~/projects/metadrive/notebooks/E06_Distance_Demo/
+jupyter lab</pre>
+        <p class="run-hint">环境基线：Python 3.11.18、MetaDrive 0.4.3、Gymnasium 0.29.1、Stable-Baselines3 2.9.2、PyTorch 2.9.1 + CUDA 12.6。先检查依赖，不要随意升级。</p>
+      </section>
+      <section class="run-mode run-mode-kaggle">
+        <h3>方式 B · Kaggle</h3>
+        <p class="run-mode-summary">下载标准 Notebook，在 Kaggle 新建 Notebook 后选择 Upload Notebook 导入。开启 Internet；计划训练时再选择可用 GPU。</p>
+        <a class="btn primary run-mode-download" href="downloads/E06_MetaDrive_Notebook_V2.0.ipynb" download>下载标准 Notebook</a>
+        <p class="run-mode-secondary">需要完整视频、逐帧遥测和评价数据时，再下载配套教学素材包。</p>
+        <a class="run-mode-resource-link" href="downloads/E06_MetaDrive_Teaching_Assets.zip" download>下载配套素材与数据包</a>
+        <p class="run-hint">首次运行先检查依赖并完成 MetaDrive reset / step。Kaggle 无头环境无法创建图形窗口时，关闭 3D 采集后再训练。</p>
+      </section>
     </div>
-
-    <section class="run-profile-panel">
-      <h3>训练规模选择</h3>
-      <div class="run-profile-grid">
-        <div class="run-profile-item"><strong>quick · 200 次 update</strong><span>第一次运行先检查环境、依赖和训练流程。</span></div>
-        <div class="run-profile-item"><strong>standard · 800 次 update</strong><span>标准教学配置，共 204,800 个环境步，运行时间较长。</span></div>
-        <div class="run-profile-item"><strong>deep · 2,000 次 update</strong><span>扩展实验配置；不建议作为首次运行选项。</span></div>
-      </div>
-    </section>
-    <div class="notice run-notes">网页 02 已经提供四组真实 MetaDrive 仿真回放、逐帧遥测和状态观测。若课堂目标只是观察驾驶过程、动作和风险，不需要重新训练 PPO；下载 Notebook 是为了复现实验流程。</div>
-  </div>
+    <div class="run-bottom-note">
+      <strong>训练规模：</strong> quick（200 updates）用于首次验证；standard（800 updates）用于标准教学；deep（2,000 updates）用于扩展实验。
+      <br>无头环境可设置 <code>GENERATE_REPLAY = False</code>；<code>CAPTURE_3D</code> 与 <code>CAPTURE_TOPDOWN</code> 仅在图形环境可用时开启。
+      网页 02 已提供四组真实仿真回放；只观察驾驶过程、动作和风险时，无需重新训练 PPO。
+    </div>
+  </article>
 </section>
 <footer>MVAI Learning Center · E06 V2.0 自动驾驶决策与控制 · 学生学习页面</footer>
 </main>
