@@ -129,7 +129,7 @@ jobs:
               text = path.read_text(encoding="utf-8")
               if 'id="mvai-dev-banner"' in text:
                   continue
-              updated, n = re.subn(r"(<body\\b[^>]*>)", r"\\1" + banner, text, count=1, flags=re.I)
+              updated, n = re.subn(r"(<body\b[^>]*>)", r"\1" + banner, text, count=1, flags=re.I)
               if n:
                   path.write_text(updated, encoding="utf-8")
                   count += 1
