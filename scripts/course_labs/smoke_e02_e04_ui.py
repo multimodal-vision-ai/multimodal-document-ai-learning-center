@@ -61,7 +61,7 @@ def main() -> None:
             page.locator("#interactTab").click()
             assert page.locator("#mode-interactive").is_visible()
             assert page.locator("[data-mvai-preview-item]").count() == 5
-            page.locator('[data-mvai-preview-id="hough"]').click()
+            page.locator('[data-preview-id="hough"]').click()
             assert "Hough 候选线" in page.locator("[data-preview-title]").inner_text()
             assert "exp=hough" in page.locator("[data-preview-link]").get_attribute("href")
             page.wait_for_function("() => { const i=document.querySelector('[data-preview-image]'); return i && i.complete && i.naturalWidth>100; }", timeout=15000)
@@ -75,7 +75,7 @@ def main() -> None:
             page.locator('.learning-tabs a[data-mode="interactive"]').click()
             assert page.locator("#mode-interactive").is_visible()
             assert page.locator("[data-mvai-preview-item]").count() == 5
-            page.locator('[data-mvai-preview-id="video"]').click()
+            page.locator('[data-preview-id="video"]').click()
             assert "tab=video" in page.locator("[data-preview-link]").get_attribute("href")
             page.wait_for_function("() => { const i=document.querySelector('[data-preview-image]'); return i && i.complete && i.naturalWidth>100; }", timeout=15000)
 
@@ -105,7 +105,7 @@ def main() -> None:
             e04page.locator('[data-mode="interactive"]').click()
             assert e04page.locator("#mode-interactive").is_visible()
             assert e04page.locator("[data-mvai-preview-item]").count() == 5
-            e04page.locator('[data-mvai-preview-id="nms"]').click()
+            e04page.locator('[data-preview-id="nms"]').click()
             assert "tab=3" in e04page.locator("[data-preview-link]").get_attribute("href")
             e04page.wait_for_function("() => { const i=document.querySelector('[data-preview-image]'); return i && i.complete && i.naturalWidth>100; }", timeout=15000)
 
