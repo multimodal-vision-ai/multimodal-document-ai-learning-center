@@ -161,6 +161,16 @@ def main() -> None:
             page.on("pageerror", lambda error: errors.append(str(error)))
 
             page.goto(base + APP, wait_until="networkidle")
+            assert page.locator(".hero h1").inner_text() == "E06 · 自动驾驶决策与控制"
+            assert page.locator(".hero p").inner_text() == "基于 MetaDrive 与 PPO 强化学习算法，学习车辆自主驾驶决策，探索转向、加速、制动与安全控制。"
+            assert page.locator(".hero-cta").get_attribute("href") == "?mode=interactive"
+            assert page.locator("#e06HeroCover").is_visible()
+            page.wait_for_function(
+                "() => { const image = document.querySelector('#e06HeroCover'); return image && image.complete && image.naturalWidth > 0; }",
+                timeout=15000,
+            )
+            hero_columns = page.locator(".hero-inner").evaluate("(el) => getComputedStyle(el).gridTemplateColumns.split(' ').length")
+            assert hero_columns == 2, f"desktop E06 hero should use text + cover columns, got {hero_columns}"
             try:
                 page.wait_for_function("() => document.querySelector('#notebook-status')?.textContent.includes('6 个教学单元')", timeout=60000)
             except Exception:
@@ -416,6 +426,9 @@ def main() -> None:
 
             page.set_viewport_size({"width": 390, "height": 844})
             page.goto(base + APP, wait_until="domcontentloaded")
+            assert page.locator("#e06HeroCover").is_visible()
+            mobile_hero_columns = page.locator(".hero-inner").evaluate("(el) => getComputedStyle(el).gridTemplateColumns.split(' ').length")
+            assert mobile_hero_columns == 1, f"mobile E06 hero should stack text and cover, got {mobile_hero_columns}"
             page.locator('.mode-tab[data-mode="run"]').click()
             page.wait_for_timeout(250)
             mobile_columns = page.locator("#mode-run .run-modes").evaluate("(el) => getComputedStyle(el).gridTemplateColumns.split(' ').length")
