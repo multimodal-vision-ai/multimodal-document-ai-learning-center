@@ -87,7 +87,13 @@
     if (!o) return '';
     if (o.output_type === 'stream') {
       var stream = stripAnsi(o.text);
-      return stream.trim() ? '<div class="output"><pre>' + esc(stream) + '</pre></div>' : '';
+      if (!stream.trim()) return '';
+      var streamLines = stream.trim().split(/\\r?\\n/);
+      if (streamLines.length > 12 || stream.length > 1600) {
+        var tail = streamLines.slice(-2).join(' · ').slice(0, 150);
+        return '<details class="output-details"><summary>运行日志 · ' + streamLines.length.toLocaleString('en-US') + ' 行 · ' + esc(tail) + '（展开）</summary><div class="output"><pre>' + esc(stream) + '</pre></div></details>';
+      }
+      return '<div class="output"><pre>' + esc(stream) + '</pre></div>';
     }
     if (o.output_type === 'error') {
       var trace = Array.isArray(o.traceback) ? o.traceback.map(stripAnsi).join('\n') : (o.ename || 'Error') + ': ' + (o.evalue || '');
@@ -203,39 +209,30 @@
       }).join('');
       return '<article class="lesson-card" id="lesson-' + esc(lesson.id) + '">'
         + '<header class="lesson-card-header"><div class="lesson-card-meta"><p class="lesson-kicker">学习单元 ' + String(lessonIndex + 1).padStart(2, '0') + '</p>'
-        + '<span class="lesson-cell-count">' + unitCells.length + ' 个 Notebook 单元格 · ' + unitMarkdown + ' 段讲解 · ' + unitCode + ' 个 Python 单元格</span></div>'
+        + '<span class="lesson-cell-count">' + unitCells.length + ' 个单元格 · ' + unitCode + ' 个 Python 单元格</span></div>'
         + '<h2>' + esc(lesson.title) + '</h2><p class="lesson-summary">' + esc(lesson.summary) + '</p></header>'
         + lessonVisualHtml(lesson.id)
-        + '<div class="lesson-teaching-grid"><section class="lesson-teaching-panel lesson-concept"><h3>本单元要点</h3><p>' + esc(lesson.summary) + '</p></section>'
-        + '<section class="lesson-teaching-panel lesson-task"><h3>课堂探索</h3><p>' + esc(lesson.task) + '</p></section></div>'
-        + '<div class="lesson-links">' + links + '</div>'
-        + '<details class="lesson-notebook-details"><summary>展开完整 Notebook 内容 · ' + unitCells.length + ' 个单元格（含讲解、代码和保存输出）</summary>'
-        + '<div class="lesson-notebook-cells">' + body.join('') + '</div></details></article>';
+        + '<div class="lesson-content">' + body.join('') + '</div>'
+        + '<footer class="lesson-footer"><p class="lesson-task"><strong>课堂探索：</strong>' + esc(lesson.task) + '</p>'
+        + '<div class="lesson-links">' + links + '</div></footer></article>';
     }).join('');
     root.innerHTML = lessonsHtml;
     status.textContent = cells.length + ' 个单元格 · ' + LESSON_GROUPS.length + ' 个教学单元 · ' + mdCount + ' 个 Markdown · ' + codeCells.length + ' 个 Python · ' + executed + ' 个代码单元格含保存输出';
     var toggle = $('#toggle-codes');
     if (toggle && !toggle.dataset.bound) {
       toggle.dataset.bound = 'true';
-      var sections = function () { return $$('details.lesson-notebook-details', root); };
-      var details = function () { return $$('details.code-cell', root); };
+      var details = function () { return $('details.code-cell', root); };
       var label = function () {
-        var allSections = sections().length && sections().every(function (d) { return d.open; });
-        var allCodes = details().length && details().every(function (d) { return d.open; });
-        var all = allSections && allCodes;
-        toggle.textContent = all ? '折叠全部 Notebook 内容与代码' : '展开全部 Notebook 内容与代码';
+        var all = details().length && details().every(function (d) { return d.open; });
+        toggle.textContent = all ? '折叠全部 Python 代码' : '展开全部 Python 代码';
         toggle.setAttribute('aria-expanded', String(!!all));
       };
       toggle.addEventListener('click', function () {
-        var allSections = sections().length && sections().every(function (d) { return d.open; });
-        var allCodes = details().length && details().every(function (d) { return d.open; });
-        var all = allSections && allCodes;
-        sections().forEach(function (d) { d.open = !all; });
+        var all = details().length && details().every(function (d) { return d.open; });
         details().forEach(function (d) { d.open = !all; });
         label();
       });
       details().forEach(function (d) { d.addEventListener('toggle', label); });
-      sections().forEach(function (d) { d.addEventListener('toggle', label); });
       label();
     }
   }
