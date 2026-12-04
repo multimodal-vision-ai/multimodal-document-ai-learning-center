@@ -16,11 +16,11 @@
   <div class="notice">以下图像直接来自 PPO 实际接收的 84×84×5 状态张量，不是 RGB 摄像头画面。五个通道按原始 HWC 顺序逐帧读取。</div>
   <div class="range-line"><label for="state-step">仿真 Step</label><input id="state-step" type="range" min="0" max="0" step="1" value="0"><span class="value-chip" id="state-frame-label">Frame 0</span></div>
   <div class="state-grid" id="state-channel-grid">
-    <div class="state-tile"><strong>0 · Road network</strong><canvas width="84" height="84"></canvas></div>
-    <div class="state-tile"><strong>1 · Ego past position</strong><canvas width="84" height="84"></canvas></div>
-    <div class="state-tile"><strong>2 · Traffic t</strong><canvas width="84" height="84"></canvas></div>
-    <div class="state-tile"><strong>3 · Traffic t−1</strong><canvas width="84" height="84"></canvas></div>
-    <div class="state-tile"><strong>4 · Traffic t−2</strong><canvas width="84" height="84"></canvas></div>
+    <button type="button" class="state-tile" aria-pressed="true"><strong>0 · Road network</strong><canvas width="84" height="84" aria-hidden="true"></canvas></button>
+    <button type="button" class="state-tile" aria-pressed="false"><strong>1 · Ego past position</strong><canvas width="84" height="84" aria-hidden="true"></canvas></button>
+    <button type="button" class="state-tile" aria-pressed="false"><strong>2 · Traffic t</strong><canvas width="84" height="84" aria-hidden="true"></canvas></button>
+    <button type="button" class="state-tile" aria-pressed="false"><strong>3 · Traffic t−1</strong><canvas width="84" height="84" aria-hidden="true"></canvas></button>
+    <button type="button" class="state-tile" aria-pressed="false"><strong>4 · Traffic t−2</strong><canvas width="84" height="84" aria-hidden="true"></canvas></button>
   </div>
 </div>
 <div class="card">
