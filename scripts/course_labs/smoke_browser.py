@@ -180,9 +180,9 @@ try:
     frame=page.frame_locator("#lab-frame")
    else:
     assert page.locator("#lab-frame").count()==0,"E02 should use the compact lesson-preview entry, not a full-page iframe"
-    page.locator('[data-mvai-preview-id="roi"]').click()
+    page.locator('[data-preview-id="roi"]').click()
     assert "exp=roi" in page.locator("[data-preview-link]").get_attribute("href"),"E02 ROI preview did not update its entry link"
-    page.locator('[data-mvai-preview-id="canny"]').click()
+    page.locator('[data-preview-id="canny"]').click()
     assert "exp=canny" in page.locator("[data-preview-link]").get_attribute("href"),"E02 Canny preview did not update its entry link"
     frame=browser.new_page(viewport={"width":1280,"height":900})
     frame.on("pageerror",lambda e:errors.append(str(e)))
@@ -238,7 +238,7 @@ try:
   assert page.locator("#notebook-status").inner_text().startswith("E03 标准 Notebook"),"E03 Notebook metadata missing"
   page.locator('.learning-tabs a[data-mode="interactive"]').click()
   assert page.locator("#mode-interactive").is_visible(),"E03 browser interaction mode missing"
-  page.locator('[data-mvai-preview-id="perspective"]').click()
+  page.locator('[data-preview-id="perspective"]').click()
   assert "tab=perspective" in page.locator("[data-preview-link]").get_attribute("href"),"E03 browser preview did not link to the selected experiment"
   frame=browser.new_page(viewport={"width":1440,"height":1000})
   frame.on("pageerror",lambda e:errors.append(str(e)))
