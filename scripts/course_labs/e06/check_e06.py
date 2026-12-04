@@ -5,6 +5,7 @@ from __future__ import annotations
 import ast
 import gzip
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -47,6 +48,11 @@ for token in ('id="mode-study"', 'id="mode-interactive"', 'id="mode-run"',
 require("E06_MetaDrive_Notebook_V2.0.ipynb" in app_js, "Notebook URL is not V2.0")
 require("LESSON_GROUPS" in app_js and "renderNotebookLessons" in app_js,
         "E05-style grouped Notebook lessons are missing")
+lesson_ranges = [(int(a), int(b)) for a, b in re.findall(
+    r"\{id:'[^']+',title:'[^']+',start:(\d+),end:(\d+),summary:", app_js
+)]
+require(lesson_ranges == [(0, 6), (7, 14), (15, 24), (25, 34), (35, 47), (48, 54)],
+        f"Notebook lesson groups must cover all 55 cells in order: {lesson_ranges}")
 require('id="notebook-toc"' not in html and 'class="notebook-layout"' not in html,
         "legacy long Notebook TOC markup should not be present")
 require("lesson-card" in app_js and "lesson-results" in app_js,
