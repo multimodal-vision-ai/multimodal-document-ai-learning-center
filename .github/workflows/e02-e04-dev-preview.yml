@@ -115,9 +115,10 @@ jobs:
       - name: Mark generated pages as DEV-only
         run: |
           python - <<'PY'
+          import os
           import re
           from pathlib import Path
-          root = Path("${{ runner.temp }}") / "e02-e04-site"
+          root = Path(os.environ["SITE_DIR"])
           banner = (
               '<div id="mvai-dev-banner" style="position:sticky;top:0;z-index:99999;'
               'padding:7px 14px;background:#fff2cc;border-bottom:1px solid #e5c46b;'
