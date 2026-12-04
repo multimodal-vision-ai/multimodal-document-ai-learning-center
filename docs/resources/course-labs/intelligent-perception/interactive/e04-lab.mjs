@@ -1,5 +1,10 @@
 import {ROAD,iou,suppress,restore,createDetector} from './e04-core.mjs';
 const $=id=>document.getElementById(id);
+const moduleURL=new URL(import.meta.url);
+const assetRoot=moduleURL.pathname.includes('/e04-app/interactive/')
+ ? new URL('../',moduleURL)
+ : new URL('../e04-app/',moduleURL);
+const assetURL=path=>new URL(path,assetRoot).href;
 const names='person,bicycle,car,motorcycle,airplane,bus,train,truck,boat,traffic light,fire hydrant,stop sign,parking meter,bench,bird,cat,dog,horse,sheep,cow,elephant,bear,zebra,giraffe,backpack,umbrella,handbag,tie,suitcase,frisbee,skis,snowboard,sports ball,kite,baseball bat,baseball glove,skateboard,surfboard,tennis racket,bottle,wine glass,cup,fork,knife,spoon,bowl,banana,apple,sandwich,orange,broccoli,carrot,hot dog,pizza,donut,cake,chair,couch,potted plant,bed,dining table,toilet,tv,laptop,mouse,remote,keyboard,cell phone,microwave,oven,toaster,sink,refrigerator,book,clock,vase,scissors,teddy bear,hair drier,toothbrush'.split(',');
 const topics={1:['基础目标检测','先数画面中的车辆和行人，再比较机器的类别、位置与数量。','A1'],2:['置信度探索','像录取分数线：提高阈值时，哪些真实目标消失？降低时又出现了哪些干扰？','C1'],3:['IoU 与 NMS','像删除重复照片：重叠多的框可能指向同一个物体，也可能是两辆相邻汽车。','B1'],4:['分辨率与模型规模','像望远镜和识别经验：固定一个条件，比较另一条件的实际效果。','A3'],5:['连续视频检测','观察视频中运动目标的检测框与类别随画面连续变化，再利用时间轴定位漏检。','B3']};
 let tab=1,source=null,cache=null,comparison=null,detector=null,detectorKey='',runtime=null,busy=false,cancel=false,imageURL=null,videoURL=null,version=0,videoVersion=0,operation=0,continuousActive=false,paused=false;
@@ -29,7 +34,7 @@ function geometry(){const o=+$('offset').value;$('boxB').setAttribute('x',25+o);
 const embeddedFrames=JSON.parse($('e04-embedded-frames')?.textContent||'{}');
 function fromBase64(s,type){const bytes=Uint8Array.from(atob(s),c=>c.charCodeAt(0));return new Blob([bytes],{type});}
 async function fetchMedia(relative,type){
- const url=new URL(relative,location.href),urls=[url.href];
+ const url=new URL(relative,assetRoot),urls=[url.href];
  if(['raw.githack.com','rawcdn.githack.com'].includes(url.hostname)){
   const raw=new URL(url.href);raw.hostname='raw.githubusercontent.com';urls.push(raw.href);
  }
@@ -48,7 +53,7 @@ function readableCanvas(c){try{c.getContext('2d').getImageData(0,0,1,1);}catch(e
 async function loadImage(){
  const n=++version;clear();source=null;if(imageURL){URL.revokeObjectURL(imageURL);imageURL=null;}
  const file=$('imageFile').files[0],key=$('frame').value;status('正在读取教学图片…');
- try{const blob=file||(embeddedFrames[key]?fromBase64(embeddedFrames[key],'image/jpeg'):await fetchMedia('../e04-app/e04-media/frames/'+key+'.jpg','image/jpeg'));
+ try{const blob=file||(embeddedFrames[key]?fromBase64(embeddedFrames[key],'image/jpeg'):await fetchMedia('e04-media/frames/'+key+'.jpg','image/jpeg'));
  if(n!==version)return;const url=URL.createObjectURL(blob);imageURL=url;const im=new Image();im.src=url;await im.decode();
  if(n!==version){URL.revokeObjectURL(url);return;}const canvas=copy(im);readableCanvas(canvas);source=canvas;paint('left',source);$('leftCaption').textContent='原始输入';status('图片像素读取通过；等待真实模型推理。');
  }catch(e){if(n===version)status('图片加载失败：'+String(e.message||e),true);}
@@ -58,20 +63,20 @@ async function loadVideo(){
  const v=$('video'),token=++videoVersion;cancel=true;resetTimeline();clear();$('leftFig').dataset.videoMode='source';$('leftCaption').textContent='原始视频 · 可播放或定位';v.pause();v.removeAttribute('src');v.load();if(videoURL)URL.revokeObjectURL(videoURL);videoURL=null;
  const file=$('videoFile').files[0],scene=$('videoChoice').value;
  status('正在读取完整视频，以便准确定位每一帧…');v.dataset.scene='';
- try{let blob=file;if(!blob)blob=await fetchMedia('../e04-app/e04-media/videos/'+scene+'.mp4','video/mp4');
+ try{let blob=file;if(!blob)blob=await fetchMedia('e04-media/videos/'+scene+'.mp4','video/mp4');
  if(token!==videoVersion)return;if(!blob.size)throw Error('视频内容为空');
  videoURL=URL.createObjectURL(blob);v.src=videoURL;v.dataset.scene=file?'local':scene;v.load();
  }catch(e){if(token===videoVersion)status(String(e.message||e),true);}
 }
-async function getRuntime(){if(!runtime){runtime=await import('../e04-app/e04-runtime/ort.webgpu.min.mjs');runtime.env.wasm.wasmPaths=new URL('../e04-app/e04-runtime/',location.href).href;}return runtime;}
+async function getRuntime(){if(!runtime){runtime=await import(assetURL('e04-runtime/ort.webgpu.min.mjs'));runtime.env.wasm.wasmPaths=assetURL('e04-runtime/');}return runtime;}
 async function getDetector(model,size,file){const mode=$('backend').value,k=[model,size,mode,file?file.name+':'+file.size+':'+file.lastModified:'hosted'].join('|');if(detector&&detectorKey===k)return detector;if(detector){await detector.release();detector=null;detectorKey='';}
- const ort=await getRuntime(),url=file?new Uint8Array(await file.arrayBuffer()):'../e04-app/e04-models/'+model+'-'+size+'-raw.onnx';
+ const ort=await getRuntime(),url=file?new Uint8Array(await file.arrayBuffer()):assetURL('e04-models/'+model+'-'+size+'-raw.onnx');
  const providers=mode==='auto'?(navigator.gpu?['webgpu','wasm']:['wasm']):[mode];let last;
  for(const p of providers){try{status('正在加载 '+model+' '+size+' / '+p+'…');detector=await createDetector(ort,url,p);detectorKey=k;return detector;}catch(e){last=e;}}
  throw Error('模型加载失败：'+String(last?.message||last));
 }
 async function forward(im,model,size,file){let det=await getDetector(model,size,file);let out;const key=detectorKey;
- try{out=await det.run(im,size);}catch(e){if($('backend').value!=='auto'||det.backend!=='webgpu')throw e;await det.release();detector=null;detectorKey='';const ort=await getRuntime();detector=await createDetector(ort,file?new Uint8Array(await file.arrayBuffer()):'../e04-app/e04-models/'+model+'-'+size+'-raw.onnx','wasm');det=detector;detectorKey=key;out=await det.run(im,size);}
+ try{out=await det.run(im,size);}catch(e){if($('backend').value!=='auto'||det.backend!=='webgpu')throw e;await det.release();detector=null;detectorKey='';const ort=await getRuntime();detector=await createDetector(ort,file?new Uint8Array(await file.arrayBuffer()):assetURL('e04-models/'+model+'-'+size+'-raw.onnx'),'wasm');det=detector;detectorKey=key;out=await det.run(im,size);}
  return {...out,image:im,label:(file?'自定义 '+file.name:model)+' / '+size+' / '+det.backend};
 }
 function lock(on){busy=on;for(const el of document.querySelectorAll('button,select,input'))if(!['conf','iou','nms','road','stop','offset','pauseContinuous'].includes(el.id))el.disabled=on;$('stop').disabled=!on;$('pauseContinuous').disabled=!on||!continuousActive;}
