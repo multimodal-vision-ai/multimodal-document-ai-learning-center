@@ -312,11 +312,11 @@ footer{margin-top:32px;text-align:center;font-size:11px;color:#8493a0}
 #notebookLessonNav .lesson-nav-number{grid-row:1 / span 3;display:grid;place-items:center;width:32px;height:32px;border-radius:7px;background:#eaf3fa;color:var(--blue);font-size:12px;font-weight:850}
 #notebookLessonNav .lesson-nav-item strong{font-size:12px;line-height:1.45;color:#294b63;overflow-wrap:anywhere}
 #notebookLessonNav .lesson-nav-item small{font-size:10px;line-height:1.45;color:#718494;margin-top:2px}
-#notebookLessonNav .lesson-nav-count{font-size:10px;color:#7b8d9a;margin-top:3px}
+#notebookLessonNav .lesson-nav-item>.lesson-nav-count{grid-row:auto;display:block;width:auto;height:auto;margin-top:3px;border-radius:0;background:transparent;color:#7b8d9a;font-size:10px;place-items:initial}
 #notebookLessonNav .lesson-nav-item:hover{border-color:#9bbbd2}
 #notebookLessonNav .lesson-nav-item.active{border-color:var(--blue);background:#f1f7fb;box-shadow:inset 3px 0 0 var(--blue)}
-#notebookLessonPreview{min-width:0;width:100%;max-width:100%}
-#notebookLessonPreview .lesson-card{width:100%;max-width:none;min-width:0;margin:0;padding:22px;border-radius:12px;overflow:hidden}
+#notebookLessonPreview{display:block;min-width:0;min-height:420px;width:100%;max-width:100%;padding:22px;border:1px solid #dfe7ed;border-radius:12px;background:#fff;align-self:stretch}
+#notebookLessonPreview>.lesson-card{width:100%;max-width:100%;min-width:0;margin:0;padding:0;border:0;border-radius:0;background:transparent;overflow:visible}
 #notebookLessonPreview .lesson-card-header{margin-bottom:12px}
 #notebookLessonPreview .lesson-card-header h2{font-size:20px}
 #notebookLessonPreview .lesson-summary{max-width:100%}
@@ -351,7 +351,7 @@ footer{margin-top:32px;text-align:center;font-size:11px;color:#8493a0}
 }
 @media(max-width:620px){
   #notebookLessonNav{grid-template-columns:1fr}
-  #notebookLessonPreview .lesson-card{padding:15px}
+  #notebookLessonPreview{min-height:0;padding:14px}
   #mode-run .run-card{padding:16px}
   #mode-run .run-mode-download{display:flex;width:100%;justify-content:center}
   #mode-run .run-mode-resource-link{display:block}
