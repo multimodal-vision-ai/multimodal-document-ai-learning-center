@@ -113,19 +113,62 @@
     {id:'delivery',title:'06 · 结果整理与教学资源交付',start:48,end:54,summary:'汇总训练参数、独立测试指标和回放素材，检查网页教学资源与本地完整结果包，并明确模型权重的保存边界。',task:'复核实验摘要、测试 CSV、视频与状态文件；PPO checkpoint 只保留在本地运行目录，不上传学生公开网页。',links:[{label:'查看真实案例与风险分析',href:'labs/replay.html'},{label:'查看训练与评价汇总',href:'labs/training.html'}]}
   ];
 
-  function lessonExtraHtml(id) {
+
+  function lessonVisualHtml(id) {
+    if (id === 'setup') {
+      return '<div class="lesson-visual lesson-flow-visual" aria-label="自动驾驶决策与控制教学流程">'
+        + '<div class="lesson-flow-node"><small>01 · OBSERVATION</small><strong>84×84×5</strong><span>MetaDrive 五通道状态观测</span></div>'
+        + '<div class="lesson-flow-arrow" aria-hidden="true">→</div>'
+        + '<div class="lesson-flow-node"><small>02 · POLICY</small><strong>PPO</strong><span>CNN + Actor-Critic 策略网络</span></div>'
+        + '<div class="lesson-flow-arrow" aria-hidden="true">→</div>'
+        + '<div class="lesson-flow-node"><small>03 · ACTION</small><strong>2 维连续动作</strong><span>Steering · Throttle/Brake</span></div>'
+        + '<div class="lesson-flow-arrow" aria-hidden="true">→</div>'
+        + '<div class="lesson-flow-node"><small>04 · ENVIRONMENT</small><strong>MetaDrive</strong><span>驾驶行为、奖励与风险反馈</span></div>'
+        + '</div><p class="lesson-visual-caption">本课程的核心闭环：状态观测 → 策略决策 → 连续控制 → 仿真环境反馈。</p>';
+    }
+    if (id === 'state-action') {
+      return '<div class="lesson-visual">'
+        + '<div class="lesson-channel-grid">'
+        + '<div class="lesson-channel-cell"><b>CHANNEL 0</b><strong>道路网络</strong><small>road_network</small></div>'
+        + '<div class="lesson-channel-cell"><b>CHANNEL 1</b><strong>自车历史位置</strong><small>past_pos</small></div>'
+        + '<div class="lesson-channel-cell"><b>CHANNEL 2</b><strong>当前交通流</strong><small>traffic_t</small></div>'
+        + '<div class="lesson-channel-cell"><b>CHANNEL 3</b><strong>前一帧交通流</strong><small>traffic_t-1</small></div>'
+        + '<div class="lesson-channel-cell"><b>CHANNEL 4</b><strong>前两帧交通流</strong><small>traffic_t-2</small></div>'
+        + '</div><div class="lesson-action-strip"><span>策略输出</span><strong>Steering</strong><span>转向</span><span>＋</span><strong>Throttle / Brake</strong><span>加速 / 制动</span></div>'
+        + '<p class="lesson-visual-caption">五通道结构示意，不是 RGB 摄像头截图；实际逐帧观测可在浏览器实验 02 中查看。</p></div>';
+    }
+    if (id === 'training') {
+      return '<div class="lesson-visual lesson-training-visual"><figure class="lesson-chart-figure lesson-training-chart">'
+        + '<img src="evaluation/E06_training_return_v20.png" alt="E06 V2.0 PPO 真实训练回报曲线" loading="lazy" decoding="async">'
+        + '<figcaption>V2.0 已完成训练的真实回报记录。回报上升不等于驾驶安全性已经改善。</figcaption>'
+        + '</figure></div>';
+    }
     if (id === 'evaluation') {
-      return '<div class="lesson-extra"><div class="lesson-metrics">'
-        + '<div class="lesson-metric"><strong>0 / 5</strong><span>Holdout 成功到达 · 5 次均碰撞</span></div>'
-        + '<div class="lesson-metric"><strong>40%</strong><span>20 个扩展测试场景的成功率</span></div>'
-        + '<div class="lesson-metric"><strong>4 组</strong><span>真实仿真教学案例</span></div>'
-        + '<div class="lesson-metric"><strong>10 FPS</strong><span>视频与遥测逐帧同步</span></div></div>'
-        + '<div class="notice warning"><strong>请注意两组测试的区别：</strong>五组 holdout 测试与 20 组扩展测试是不同测试集。Seed 3105 和 3114 是扩展测试中的补充教学案例，不属于原始五组 holdout。成功到达也不等于全程没有风险；所有碰撞与风险案例均保留用于教学分析。</div>'
-        + '<div class="lesson-results"><figure><img src="evaluation/E06_training_return_v20.png" alt="E06 V2.0 PPO 训练回报曲线" loading="lazy"><figcaption>V2.0 实际训练回报曲线 · 来源于已完成的训练记录</figcaption></figure>'
-        + '<figure><img src="evaluation/E06_training_outcomes_v20.png" alt="E06 V2.0 训练 episode 结果" loading="lazy"><figcaption>V2.0 训练 episode 结果 · 与独立 holdout 测试分开解读</figcaption></figure></div></div>';
+      return '<div class="lesson-visual lesson-evaluation-visual">'
+        + '<div class="lesson-evaluation-metrics">'
+        + '<div class="lesson-evaluation-metric"><strong>0 / 5</strong><span>独立 holdout：5 个场景均发生碰撞</span></div>'
+        + '<div class="lesson-evaluation-metric"><strong>40%</strong><span>20 个扩展测试场景的成功率</span></div>'
+        + '<div class="lesson-evaluation-metric"><strong>60%</strong><span>20 个扩展测试场景的碰撞率</span></div>'
+        + '</div><figure class="lesson-chart-figure lesson-evaluation-chart">'
+        + '<img src="evaluation/E06_training_outcomes_v20.png" alt="E06 V2.0 训练 episode 结果统计图" loading="lazy" decoding="async">'
+        + '<figcaption>训练 episode 结果图，只描述训练过程；不能代替独立 holdout 或扩展测试结果。</figcaption>'
+        + '</figure><p class="lesson-visual-caption">五组 holdout 与 20 组扩展测试是不同测试集，必须分开解释。</p></div>';
     }
     if (id === 'replay') {
-      return '<div class="lesson-extra"><figure class="lesson-poster"><img src="assets/metadrive-replay/posters/seed-3000-poster.jpg" alt="MetaDrive Seed 3000 真实 3D 仿真回放画面" loading="lazy"><figcaption>真实 MetaDrive 3D 跟车回放 · 10 FPS · 本地预录素材，不是浏览器实时仿真</figcaption></figure></div>';
+      return '<div class="lesson-visual lesson-replay-visual"><div class="lesson-poster-grid">'
+        + '<figure><img src="assets/metadrive-replay/posters/seed-3000-poster.jpg" alt="Seed 3000 MetaDrive 碰撞案例" loading="lazy" decoding="async"><figcaption>Seed 3000 · 风险升级与碰撞</figcaption></figure>'
+        + '<figure><img src="assets/metadrive-replay/posters/seed-3001-poster.jpg" alt="Seed 3001 MetaDrive 碰撞案例" loading="lazy" decoding="async"><figcaption>Seed 3001 · 另一组碰撞案例</figcaption></figure>'
+        + '<figure><img src="assets/metadrive-replay/posters/seed-3105-poster.jpg" alt="Seed 3105 MetaDrive 成功到达案例" loading="lazy" decoding="async"><figcaption>Seed 3105 · 成功到达、低风险</figcaption></figure>'
+        + '<figure><img src="assets/metadrive-replay/posters/seed-3114-poster.jpg" alt="Seed 3114 MetaDrive 有风险的成功到达案例" loading="lazy" decoding="async"><figcaption>Seed 3114 · 成功到达，但过程存在风险</figcaption></figure>'
+        + '</div><p class="lesson-visual-caption">四张封面均来自真实 MetaDrive 3D 跟车视频。完整视频与逐帧数据在浏览器实验 01 中同步播放。</p></div>';
+    }
+    if (id === 'delivery') {
+      return '<div class="lesson-visual lesson-delivery-visual"><div class="lesson-asset-grid">'
+        + '<div class="lesson-asset-item"><strong>MP4</strong><span>真实仿真视频</span><small>四组 episode 的 3D 跟车回放</small></div>'
+        + '<div class="lesson-asset-item"><strong>JSON.GZ</strong><span>逐帧遥测</span><small>动作、速度、间距、TTC 与风险事件</small></div>'
+        + '<div class="lesson-asset-item"><strong>84×84×5</strong><span>状态观测张量</span><small>与真实 episode 对齐的 PPO 输入</small></div>'
+        + '<div class="lesson-asset-item"><strong>CSV / PNG</strong><span>训练与评价记录</span><small>训练曲线、holdout 和扩展测试摘要</small></div>'
+        + '</div><p class="lesson-visual-caption">学生公开资源只包含教学所需视频、遥测、状态观测和评价资料，不包含 PPO checkpoint。</p></div>';
     }
     return '';
   }
@@ -139,9 +182,11 @@
     var executed = codeCells.filter(function (c) { return (c.outputs || []).length; }).length;
     var codeIndex = 0;
     var lessonsHtml = LESSON_GROUPS.map(function (lesson, lessonIndex) {
-      var body = [];
-      for (var index = lesson.start; index <= lesson.end && index < cells.length; index++) {
-        var cell = cells[index], source = text(cell.source);
+      var body = [], unitCells = cells.slice(lesson.start, lesson.end + 1);
+      var unitMarkdown = unitCells.filter(function (c) { return c.cell_type === 'markdown'; }).length;
+      var unitCode = unitCells.filter(function (c) { return c.cell_type === 'code'; }).length;
+      unitCells.forEach(function (cell, offset) {
+        var index = lesson.start + offset, source = text(cell.source);
         if (cell.cell_type === 'markdown') {
           if (index === 0) source = source.replace(/^# E06[^\n]*\n+/, '');
           var rendered = markdown(source, index);
@@ -149,37 +194,48 @@
         } else if (cell.cell_type === 'code') {
           codeIndex++;
           var outputs = (cell.outputs || []).map(renderOutput).filter(Boolean).join('');
-          var execution = cell.execution_count == null ? '未执行' : '执行序号 ' + cell.execution_count;
+          var execution = cell.execution_count == null ? ((cell.outputs || []).length ? '含保存输出' : '未执行') : '执行序号 ' + cell.execution_count;
           body.push('<div class="nb-cell nb-code-cell" data-cell="' + index + '"><details class="code-cell"><summary>Python · Cell ' + String(codeIndex).padStart(2, '0') + ' · ' + execution + ' · 展开查看源码</summary><pre><code>' + esc(source) + '</code></pre></details>' + outputs + '</div>');
         }
-      }
+      });
       var links = (lesson.links || []).map(function (link) {
-        return '<a class="btn secondary" href="' + esc(link.href) + '">' + esc(link.label) + '</a>';
+        return '<a class="btn" href="' + esc(link.href) + '">' + esc(link.label) + '</a>';
       }).join('');
       return '<article class="lesson-card" id="lesson-' + esc(lesson.id) + '">'
-        + '<header class="lesson-card-header"><p class="lesson-kicker">学习单元 ' + String(lessonIndex + 1).padStart(2, '0') + ' · Notebook 单元格 ' + (lesson.start + 1) + '–' + (lesson.end + 1) + '</p>'
+        + '<header class="lesson-card-header"><div class="lesson-card-meta"><p class="lesson-kicker">学习单元 ' + String(lessonIndex + 1).padStart(2, '0') + '</p>'
+        + '<span class="lesson-cell-count">' + unitCells.length + ' 个 Notebook 单元格 · ' + unitMarkdown + ' 段讲解 · ' + unitCode + ' 个 Python 单元格</span></div>'
         + '<h2>' + esc(lesson.title) + '</h2><p class="lesson-summary">' + esc(lesson.summary) + '</p></header>'
-        + lessonExtraHtml(lesson.id) + '<div class="lesson-content">' + body.join('') + '</div>'
-        + '<div class="lesson-footer"><p class="notice warning lesson-task"><strong>本单元探索：</strong>' + esc(lesson.task) + '</p>'
-        + '<div class="lesson-links">' + links + '</div></div></article>';
+        + lessonVisualHtml(lesson.id)
+        + '<div class="lesson-teaching-grid"><section class="lesson-teaching-panel lesson-concept"><h3>本单元要点</h3><p>' + esc(lesson.summary) + '</p></section>'
+        + '<section class="lesson-teaching-panel lesson-task"><h3>课堂探索</h3><p>' + esc(lesson.task) + '</p></section></div>'
+        + '<div class="lesson-links">' + links + '</div>'
+        + '<details class="lesson-notebook-details"><summary>展开完整 Notebook 内容 · ' + unitCells.length + ' 个单元格（含讲解、代码和保存输出）</summary>'
+        + '<div class="lesson-notebook-cells">' + body.join('') + '</div></details></article>';
     }).join('');
     root.innerHTML = lessonsHtml;
-    status.textContent = cells.length + ' 个单元格 · ' + LESSON_GROUPS.length + ' 个教学单元 · ' + mdCount + ' 个 Markdown · ' + codeCells.length + ' 个 Python · ' + executed + ' 个代码单元格含输出';
+    status.textContent = cells.length + ' 个单元格 · ' + LESSON_GROUPS.length + ' 个教学单元 · ' + mdCount + ' 个 Markdown · ' + codeCells.length + ' 个 Python · ' + executed + ' 个代码单元格含保存输出';
     var toggle = $('#toggle-codes');
     if (toggle && !toggle.dataset.bound) {
       toggle.dataset.bound = 'true';
+      var sections = function () { return $$('details.lesson-notebook-details', root); };
       var details = function () { return $$('details.code-cell', root); };
       var label = function () {
-        var all = details().length && details().every(function (d) { return d.open; });
-        toggle.textContent = all ? '折叠全部 Python 代码' : '展开全部 Python 代码';
+        var allSections = sections().length && sections().every(function (d) { return d.open; });
+        var allCodes = details().length && details().every(function (d) { return d.open; });
+        var all = allSections && allCodes;
+        toggle.textContent = all ? '折叠全部 Notebook 内容与代码' : '展开全部 Notebook 内容与代码';
         toggle.setAttribute('aria-expanded', String(!!all));
       };
       toggle.addEventListener('click', function () {
-        var all = details().length && details().every(function (d) { return d.open; });
+        var allSections = sections().length && sections().every(function (d) { return d.open; });
+        var allCodes = details().length && details().every(function (d) { return d.open; });
+        var all = allSections && allCodes;
+        sections().forEach(function (d) { d.open = !all; });
         details().forEach(function (d) { d.open = !all; });
         label();
       });
       details().forEach(function (d) { d.addEventListener('toggle', label); });
+      sections().forEach(function (d) { d.addEventListener('toggle', label); });
       label();
     }
   }
