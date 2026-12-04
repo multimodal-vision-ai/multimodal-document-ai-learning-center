@@ -179,14 +179,18 @@ jobs:
           app="$base/resources/course-labs/intelligent-perception/e06-app"
           for attempt in 1 2 3 4 5 6; do
             echo "Checking E06 V2.0 public preview (attempt $attempt/6)"
-            if curl --fail --location --silent --show-error "$app/index.html" -o "$RUNNER_TEMP/e06-index.html" \
-              && curl --fail --location --silent --show-error "$app/e06.js" -o "$RUNNER_TEMP/e06.js" \
+            if curl --fail --location --silent --show-error -D "$RUNNER_TEMP/e06-index.headers" "$app/index.html" -o "$RUNNER_TEMP/e06-index.html" \
+              && curl --fail --location --silent --show-error -D "$RUNNER_TEMP/e06-js.headers" "$app/e06.js" -o "$RUNNER_TEMP/e06.js" \
               && curl --fail --location --silent --show-error "$app/downloads/E06_MetaDrive_Notebook_V2.0.ipynb" -o "$RUNNER_TEMP/e06-notebook.ipynb" \
               && curl --fail --location --silent --show-error "$app/assets/metadrive-replay/manifest.json" -o "$RUNNER_TEMP/e06-manifest.json" \
               && curl --fail --location --silent --show-error "$app/evaluation/teaching_summary.json" -o "$RUNNER_TEMP/e06-summary.json" \
               && curl --fail --location --silent --show-error "$app/downloads/E06_MetaDrive_Teaching_Assets.zip" -o "$RUNNER_TEMP/e06-teaching-package.zip" \
-              && grep -q "E06 V2.0" "$RUNNER_TEMP/e06-index.html" \
-              && grep -q "E06_MetaDrive_Notebook_V2.0.ipynb" "$RUNNER_TEMP/e06.js" \
+              && grep -Eiq '^content-type:[[:space:]]*text/html([;[:space:]]|$)' "$RUNNER_TEMP/e06-index.headers" \
+              && grep -q "DEV 预览版" "$RUNNER_TEMP/e06-index.html" \
+              && grep -q 'id="notebookLessonNav"' "$RUNNER_TEMP/e06-index.html" \
+              && grep -q 'class="run-card"' "$RUNNER_TEMP/e06-index.html" \
+              && grep -q "LESSON_GROUPS" "$RUNNER_TEMP/e06.js" \
+              && grep -q "function renderNotebookLessons" "$RUNNER_TEMP/e06.js" \
               && test "$(wc -c < "$RUNNER_TEMP/e06-notebook.ipynb")" -gt 500000 \
               && test "$(wc -c < "$RUNNER_TEMP/e06-teaching-package.zip")" -gt 500000; then
               python - <<'PY'
@@ -195,7 +199,6 @@ jobs:
           import subprocess
           import zipfile
 
-          base = "https://raw.githack.com/multimodal-vision-ai/multimodal-document-ai-learning-center/dev-preview-e06/resources/course-labs/intelligent-perception/e06-app"
           temp = os.environ["RUNNER_TEMP"]
           manifest = json.load(open(os.path.join(temp, "e06-manifest.json"), encoding="utf-8"))
           summary = json.load(open(os.path.join(temp, "e06-summary.json"), encoding="utf-8"))
@@ -220,6 +223,7 @@ jobs:
               if any(name.lower().endswith(".zip") or "checkpoint" in name.lower() for name in package_names):
                   raise SystemExit("Public teaching ZIP contains a nested ZIP or PPO checkpoint.")
 
+          base = "https://raw.githack.com/multimodal-vision-ai/multimodal-document-ai-learning-center/dev-preview-e06/resources/course-labs/intelligent-perception/e06-app"
           paths = [
               "labs/replay.html", "labs/state.html", "labs/action.html", "labs/risk.html", "labs/training.html",
               "assets/metadrive-replay/episodes/seed-3000-chase.mp4",
@@ -237,13 +241,31 @@ jobs:
               )
           print("Public E06 pages, Notebook, videos, telemetry, state tensors, and evaluation charts are accessible.")
           PY
-              echo "E06 V2.0 DEV preview is publicly accessible."
+              preview_sha="$(git ls-remote origin refs/heads/dev-preview-e06 | awk '{print $1}')"
+              cdn_base="https://rawcdn.githack.com/multimodal-vision-ai/multimodal-document-ai-learning-center/"$preview_sha"/resources/course-labs/intelligent-perception/e06-app"
+              if curl --fail --location --silent --show-error -D "$RUNNER_TEMP/e06-cdn.headers" "$cdn_base/index.html" -o "$RUNNER_TEMP/e06-cdn-index.html" \
+                && grep -Eiq '^content-type:[[:space:]]*text/html([;[:space:]]|$)' "$RUNNER_TEMP/e06-cdn.headers" \
+                && grep -q 'id="notebookLessonNav"' "$RUNNER_TEMP/e06-cdn-index.html" \
+                && grep -q "DEV 预览版" "$RUNNER_TEMP/e06-cdn-index.html"; then
+                echo "Pinned CDN preview is browser-renderable: $cdn_base/index.html"
+              else
+                echo "::warning::Pinned rawcdn.githack.com endpoint did not pass the browser-content check; use the raw.githack.com development URL."
+              fi
+              echo "E06 V2.0 DEV preview is publicly accessible and returns the actual application HTML."
               echo "Preview: $app/index.html"
               exit 0
             fi
             sleep 15
           done
-          echo "::error::E06 V2.0 public preview verification failed."
+          echo "::error::E06 V2.0 public preview did not return the expected HTML application content."
+          if [ -f "$RUNNER_TEMP/e06-index.headers" ]; then
+            echo "--- response headers ---"
+            grep -iE '^(HTTP/|content-type:|location:)' "$RUNNER_TEMP/e06-index.headers" || true
+          fi
+          if [ -f "$RUNNER_TEMP/e06-index.html" ]; then
+            echo "--- first response lines ---"
+            head -c 1000 "$RUNNER_TEMP/e06-index.html" || true
+          fi
           exit 1
 
 # V2.0.6 regression gate: compact lesson navigation, collapsed full source, and downloadable teaching ZIP.
