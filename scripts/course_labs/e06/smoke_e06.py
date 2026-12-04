@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import http.server
+import json
 import os
 import socketserver
 import threading
@@ -94,6 +95,41 @@ def set_range(page, selector: str, value: int) -> None:
     )
 
 
+def delay_seed_3001_fetches(page) -> None:
+    page.evaluate(
+        """() => {
+          const originalFetch = window.fetch.bind(window);
+          window.fetch = (input, init) => {
+            const url = typeof input === 'string' ? input : input.url;
+            if (url.includes('seed-3001')) {
+              return new Promise((resolve, reject) => {
+                window.setTimeout(() => originalFetch(input, init).then(resolve, reject), 1200);
+              });
+            }
+            return originalFetch(input, init);
+          };
+        }"""
+    )
+
+
+def assert_latest_case_wins(page, select_selector: str, status_selector: str) -> None:
+    delay_seed_3001_fetches(page)
+    page.locator(select_selector).select_option("3001")
+    page.wait_for_function(
+        f"() => document.querySelector('{status_selector}')?.textContent.includes('Seed 3001')",
+        timeout=5000,
+    )
+    page.locator(select_selector).select_option("3000")
+    page.wait_for_function(
+        f"() => document.querySelector('{status_selector}')?.textContent.includes('已加载 Seed 3000')",
+        timeout=15000,
+    )
+    page.wait_for_timeout(1500)
+    status = page.locator(status_selector).inner_text()
+    assert "已加载 Seed 3000" in status, f"stale Seed 3001 response overwrote the latest selection: {status}"
+    assert page.locator(select_selector).input_value() == "3000"
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("app_dir", nargs="?", type=Path)
@@ -132,6 +168,43 @@ def main() -> None:
                 print("E06 Notebook error:", page.locator("#notebook-error").inner_text())
                 print("E06 browser errors:", errors)
                 raise
+
+            # Inject hostile nested HTML into a copied Notebook response and verify the
+            # production renderer strips event handlers and unsafe descendants.
+            sanitizer_page = browser.new_page(viewport={"width": 1440, "height": 1000})
+
+            def inject_hostile_notebook_output(route):
+                response = route.fetch()
+                notebook = json.loads(response.text())
+                code_cell = next(cell for cell in notebook["cells"] if cell["cell_type"] == "code")
+                code_cell.setdefault("outputs", []).append({
+                    "output_type": "display_data",
+                    "data": {
+                        "text/html": [
+                            '<section><img src="invalid" onerror="window.__e06XssExecuted = true">'
+                            '<p onclick="window.__e06XssExecuted = true">nested safe text</p>'
+                            '<script>window.__e06XssExecuted = true</script></section>'
+                        ]
+                    },
+                    "metadata": {},
+                })
+                route.fulfill(response=response, body=json.dumps(notebook, ensure_ascii=False))
+
+            sanitizer_page.route("**/E06_MetaDrive_Notebook_V2.0.ipynb", inject_hostile_notebook_output)
+            sanitizer_page.goto(base + APP, wait_until="networkidle")
+            sanitizer_page.wait_for_function(
+                "() => document.querySelector('#notebook-status')?.textContent.includes('6 个教学单元')",
+                timeout=60000,
+            )
+            sanitizer_output = sanitizer_page.locator(".notebook-html-output").last
+            sanitized_html = sanitizer_output.inner_html()
+            assert "nested safe text" in sanitized_html
+            assert "onerror" not in sanitized_html.lower()
+            assert "onclick" not in sanitized_html.lower()
+            assert "<img" not in sanitized_html.lower()
+            assert "<script" not in sanitized_html.lower()
+            assert sanitizer_page.evaluate("() => window.__e06XssExecuted === undefined")
+            sanitizer_page.close()
 
             nav = page.locator("#notebookLessonNav .lesson-nav-item")
             assert nav.count() == 6, "Notebook must present six compact navigation items"
@@ -279,21 +352,34 @@ def main() -> None:
             event_frame = int(first_event.get_attribute("data-frame"))
             first_event.click()
             page.wait_for_function(f"() => Number(document.querySelector('#replay-step').value) === {event_frame}", timeout=15000)
+            assert_latest_case_wins(page, "#episode-select", "#replay-load-status")
+            assert "seed-3000" in page.locator("#replay-video").get_attribute("poster")
             page.locator("#episode-select").select_option("3105")
             page.wait_for_function("() => document.querySelector('#replay-load-status')?.textContent.includes('Seed 3105')", timeout=15000)
 
             state = base + "/resources/course-labs/intelligent-perception/e06-app/labs/state.html"
             page.goto(state, wait_until="domcontentloaded")
-            page.wait_for_function("() => document.querySelector('#state-load-status')?.textContent.includes('已加载')", timeout=60000)
+            page.wait_for_function("() => document.querySelector('#state-load-status')?.textContent.includes('已加载 Seed 3000')", timeout=60000)
+            assert page.locator("#state-episode").input_value() == "3000"
             assert page.locator("#state-channel-grid canvas").count() == 5
+            assert page.locator(".state-tile").count() == 5
+            assert page.locator(".state-tile").first.evaluate("(el) => el.tagName === 'BUTTON' && el.type === 'button'")
+            assert_latest_case_wins(page, "#state-episode", "#state-load-status")
             set_range(page, "#state-step", 10)
             assert "Frame 10" in page.locator("#state-frame-label").inner_text()
-            page.locator(".state-tile").nth(2).click()
+            page.locator(".state-tile").nth(2).focus()
+            page.locator(".state-tile").nth(2).press("Enter")
             assert "当前交通流" in page.locator("#state-channel-title").inner_text()
+            assert page.locator(".state-tile").nth(2).get_attribute("aria-pressed") == "true"
+            page.locator(".state-tile").nth(3).focus()
+            page.locator(".state-tile").nth(3).press("Space")
+            assert "前一帧交通流" in page.locator("#state-channel-title").inner_text()
+            assert page.locator(".state-tile").nth(3).get_attribute("aria-pressed") == "true"
 
             action = base + "/resources/course-labs/intelligent-perception/e06-app/labs/action.html"
             page.goto(action, wait_until="domcontentloaded")
-            page.wait_for_function("() => document.querySelector('#action-load-status')?.textContent.includes('已加载')", timeout=60000)
+            page.wait_for_function("() => document.querySelector('#action-load-status')?.textContent.includes('已加载 Seed 3000')", timeout=60000)
+            assert_latest_case_wins(page, "#action-episode", "#action-load-status")
             assert page.locator("#steering-chart path").count() == 1
             assert page.locator("#throttle-chart path").count() == 1
             assert page.locator("#speed-chart path").count() == 1
@@ -303,7 +389,8 @@ def main() -> None:
 
             risk = base + "/resources/course-labs/intelligent-perception/e06-app/labs/risk.html"
             page.goto(risk, wait_until="domcontentloaded")
-            page.wait_for_function("() => document.querySelector('#risk-load-status')?.textContent.includes('已加载')", timeout=60000)
+            page.wait_for_function("() => document.querySelector('#risk-load-status')?.textContent.includes('已加载 Seed 3000')", timeout=60000)
+            assert_latest_case_wins(page, "#risk-episode", "#risk-load-status")
             assert page.locator("#gap-chart path").count() == 1
             assert page.locator("#ttc-chart path").count() == 1
             assert page.locator("#thw-chart path").count() == 1
