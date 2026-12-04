@@ -1,7 +1,10 @@
-# Minimal, wheel-only dependencies for the E06 preview build and browser smoke tests.
-# The student runtime environment is documented separately in the E06 Notebook.
+# CI-only dependencies for building and testing the Learning Center preview.
+# Keep this separate from student runtime requirements.
 numpy==1.26.4
 opencv-python-headless==4.10.0.84
 imageio-ffmpeg==0.6.0
 nbformat==5.10.4
+nbclient==0.10.2
+ipykernel==6.29.5
+matplotlib==3.10.1
 playwright==1.56.0
