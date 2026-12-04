@@ -25,7 +25,6 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     env:
-      SITE_DIR: ${{ runner.temp }}/e02-e04-site
       PREVIEW_BRANCH: dev-preview-e02-e04
     steps:
       - name: Checkout isolated E02–E04 development branch
@@ -72,7 +71,7 @@ jobs:
           PY
 
       - name: Build the complete Learning Center site
-        run: mkdocs build --strict --no-directory-urls --site-dir "$SITE_DIR"
+        run: mkdocs build --strict --no-directory-urls --site-dir "$RUNNER_TEMP/e02-e04-site"
 
       - name: Set up Node for the E04 WebGPU runtime package
         uses: actions/setup-node@v4
@@ -85,6 +84,7 @@ jobs:
           YOLO_AUTOINSTALL: "False"
           OMP_NUM_THREADS: "2"
           E04_SOURCE_REF: ${{ github.sha }}
+          SITE_DIR: ${{ runner.temp }}/e02-e04-site
         run: |
           set -euo pipefail
           python -m venv "$RUNNER_TEMP/e04-env"
@@ -105,12 +105,12 @@ jobs:
 
       - name: Verify existing E02/E03 browser interactions
         run: |
-          ln -s "$SITE_DIR" "$RUNNER_TEMP/dev-site"
+          ln -s "$RUNNER_TEMP/e02-e04-site" "$RUNNER_TEMP/dev-site"
           python scripts/course_labs/smoke_browser.py
 
       - name: Verify E02–E04 compact layout, navigation and responsive behavior
         timeout-minutes: 20
-        run: python scripts/course_labs/smoke_e02_e04_ui.py "$SITE_DIR"
+        run: python scripts/course_labs/smoke_e02_e04_ui.py "$RUNNER_TEMP/e02-e04-site"
 
       - name: Mark generated pages as DEV-only
         run: |
@@ -118,7 +118,7 @@ jobs:
           import os
           import re
           from pathlib import Path
-          root = Path(os.environ["SITE_DIR"])
+          root = Path(os.environ["RUNNER_TEMP"]) / "e02-e04-site"
           banner = (
               '<div id="mvai-dev-banner" style="position:sticky;top:0;z-index:99999;'
               'padding:7px 14px;background:#fff2cc;border-bottom:1px solid #e5c46b;'
