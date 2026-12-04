@@ -47,7 +47,7 @@ hide:
 | 第 2 章 | 视觉传感器、数字图像和图像处理 | [E01](e01-notebook.html) | [查看 PDF](https://github.com/multimodal-vision-ai/courses/raw/main/intelligent-perception/slides/%E7%AC%AC2%E7%AB%A0%20-%20%E8%A7%86%E8%A7%89%E4%BC%A0%E6%84%9F%E5%99%A8.pdf) |
 | 第 3 章 | 车道线感知与经典视觉算法 | [E02](e02-notebook.html) · [E03](e03-notebook.html) | [查看 PDF](https://github.com/multimodal-vision-ai/courses/raw/main/intelligent-perception/slides/%E7%AC%AC3%E7%AB%A0%20-%20%E8%87%AA%E5%8A%A8%E9%A9%BE%E9%A9%B6%E8%BD%A6%E9%81%93%E7%BA%BF%E6%A3%80%E6%B5%8B.pdf) |
 | 第 4 章 | 道路目标检测 | [E04](e04-notebook.html) · [E05](e05-notebook.html) | [查看 PDF](https://github.com/multimodal-vision-ai/courses/raw/main/intelligent-perception/slides/%E7%AC%AC4%E7%AB%A0%20-%20%E8%87%AA%E5%8A%A8%E9%A9%BE%E9%A9%B6%E7%9B%AE%E6%A0%87%E6%A3%80%E6%B5%8B.pdf) |
-| 第 5 章 | 智能驾驶决策与控制 | — | [查看 PDF](https://github.com/multimodal-vision-ai/courses/raw/main/intelligent-perception/slides/%E7%AC%AC5%E7%AB%A0%20-%20%E8%87%AA%E5%8A%A8%E9%A9%BE%E9%A9%B6%E5%86%B3%E7%AD%96%E6%8E%A7%E5%88%B6.pdf) |
+| 第 5 章 | 智能驾驶决策与控制 | [E06](e06-notebook.html) | [查看 PDF](https://github.com/multimodal-vision-ai/courses/raw/main/intelligent-perception/slides/%E7%AC%AC5%E7%AB%A0%20-%20%E8%87%AA%E5%8A%A8%E9%A9%BE%E9%A9%B6%E5%86%B3%E7%AD%96%E6%8E%A7%E5%88%B6.pdf) |
 
 </div>
 
@@ -99,6 +99,15 @@ hide:
     <p>从 Patch / Token、Attention 到 DETR Object Query，观察遮挡检测及 YOLO / DETR 模型对比。</p>
     <p class="mv-course-keywords">Attention · Object Query · 模型对比</p>
     <a class="mv-course-card-link" href="e05-notebook.html">进入 E05 完整实验 →</a>
+  </div>
+</article>
+<article class="mv-course-card" id="e06">
+  <div class="mv-course-card-media"><img src="covers/e06-metadrive.webp" alt="MetaDrive 自动驾驶仿真场景，展示车辆、道路、交通环境与驾驶控制参数" loading="lazy"></div>
+  <div class="mv-course-card-body">
+    <h3>E06 · 自动驾驶决策与控制</h3>
+    <p>基于 MetaDrive 与 PPO 强化学习算法，学习车辆自主驾驶决策，探索转向、加速、制动与安全控制。</p>
+    <p class="mv-course-keywords">MetaDrive · PPO · 连续动作 · 安全驾驶</p>
+    <a class="mv-course-card-link" href="e06-notebook.html">进入 E06 完整实验 →</a>
   </div>
 </article>
 </div>

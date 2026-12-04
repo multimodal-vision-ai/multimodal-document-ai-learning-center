@@ -1,0 +1,282 @@
+name: E06 V2.0 isolated DEV preview
+
+on:
+  push:
+    branches:
+      - dev-e06-notebook-v1.2
+    paths:
+      - ".github/workflows/e06-dev-preview.yml"
+      - "docs/resources/course-labs/intelligent-perception/**"
+      - "mkdocs.yml"
+      - "requirements-docs.txt"
+      - "requirements-e06-ci.txt"
+      - "scripts/course_labs/**"
+
+concurrency:
+  group: e06-v2-dev-preview
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build-test-publish:
+    name: Build, verify, and publish E06 V2.0 DEV
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    env:
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+      PIP_DEFAULT_TIMEOUT: "30"
+      PIP_RETRIES: "3"
+    steps:
+      - name: Checkout the dedicated E06 development branch
+        uses: actions/checkout@v4
+        with:
+          ref: dev-e06-notebook-v1.2
+          persist-credentials: true
+
+      - name: Reconstruct and verify the teaching asset package
+        run: python scripts/course_labs/e06/reconstruct_teaching_assets.py
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            requirements-docs.txt
+            requirements-e06-ci.txt
+
+      - name: Install lightweight documentation and browser-test dependencies
+        timeout-minutes: 18
+        run: |
+          set -euxo pipefail
+          python -m pip install --prefer-binary -r requirements-docs.txt -r requirements-e06-ci.txt
+          python - <<'PY'
+          import cv2
+          import imageio_ffmpeg
+          import mkdocs
+          import nbformat
+          import numpy
+          import playwright
+          print("MkDocs:", mkdocs.__version__)
+          print("NumPy:", numpy.__version__)
+          print("OpenCV:", cv2.__version__)
+          print("nbformat:", nbformat.__version__)
+          print("FFmpeg:", imageio_ffmpeg.get_ffmpeg_exe())
+          print("Playwright:", playwright.__file__)
+          PY
+          if command -v google-chrome >/dev/null 2>&1; then
+            google-chrome --version
+          elif command -v google-chrome-stable >/dev/null 2>&1; then
+            google-chrome-stable --version
+          else
+            echo "System Chrome is unavailable; install the Playwright Chrome channel without apt dependency installation."
+            python -m playwright install chrome
+          fi
+
+      - name: Stage course resources and verify E06 V2.0 assets
+        run: |
+          python scripts/course_labs/stage_resources.py
+          python scripts/course_labs/check_student.py
+          python scripts/course_labs/e03/stage_e03_dev.py
+          python scripts/course_labs/e03/check_e03.py
+          python scripts/course_labs/e05/stage_e05_preview.py
+          python scripts/course_labs/e06/stage_e06_teaching_assets.py
+          python scripts/course_labs/e06/check_e06.py
+
+      - name: Set the isolated DEV preview site URL in the runner copy
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+
+          path = Path("mkdocs.yml")
+          text = path.read_text(encoding="utf-8")
+          target = (
+              "site_url: https://raw.githack.com/"
+              "multimodal-vision-ai/multimodal-document-ai-learning-center"
+              "/dev-preview-e06/"
+          )
+          updated, count = re.subn(r"(?m)^site_url: .*$", target, text)
+          if count != 1:
+              raise SystemExit("Could not locate exactly one MkDocs site_url.")
+          path.write_text(updated, encoding="utf-8")
+          PY
+
+      - name: Build the complete Learning Center site
+        run: |
+          mkdocs build --strict --no-directory-urls --site-dir "$RUNNER_TEMP/e06-site"
+
+      - name: Mark generated pages as DEV-only
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+
+          root = Path(os.environ["RUNNER_TEMP"]) / "e06-site"
+          banner = (
+              '<div role="note" style="position:relative;z-index:10;'
+              'padding:.4rem 1rem;text-align:center;background:#fef3c7;'
+              'color:#713f12;font:600 14px/1.5 system-ui,sans-serif">'
+              'DEV 预览版 · E06 V2.0 独立研发分支 · 非正式发布站点'
+              '</div>'
+          )
+          count = 0
+          for path in root.rglob("*.html"):
+              body = path.read_text(encoding="utf-8")
+              start = body.find("<body")
+              if start < 0:
+                  continue
+              end = body.find(">", start)
+              if end < 0:
+                  continue
+              path.write_text(body[:end + 1] + banner + body[end + 1:], encoding="utf-8")
+              count += 1
+          if count == 0 or not (root / "index.html").is_file():
+              raise SystemExit("MkDocs preview HTML output is missing.")
+          print(f"Marked {count} HTML pages as DEV-only.")
+          PY
+
+      - name: Run Chromium tests for Notebook, five labs, data sync, and mobile
+        timeout-minutes: 20
+        run: python scripts/course_labs/e06/smoke_e06.py "$RUNNER_TEMP/e06-site/resources/course-labs/intelligent-perception/e06-app"
+
+      - name: Publish only to the isolated dev-preview-e06 branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s "$RUNNER_TEMP/e06-site/index.html"
+          git reset --hard HEAD
+          git clean -fdx
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if git ls-remote --exit-code --heads origin dev-preview-e06 >/dev/null 2>&1; then
+            git fetch --no-tags origin dev-preview-e06
+            git switch -C dev-preview-e06 FETCH_HEAD
+          else
+            git switch --orphan dev-preview-e06
+          fi
+
+          git rm -rf --ignore-unmatch . >/dev/null || true
+          git clean -fdx >/dev/null
+          cp -a "$RUNNER_TEMP/e06-site/." .
+          touch .nojekyll
+          git add -A
+          if git diff --cached --quiet; then
+            echo "E06 DEV preview is already up to date."
+          else
+            git commit -m "docs(preview): publish E06 V2.0 DEV site [skip ci]"
+            git push origin HEAD:refs/heads/dev-preview-e06
+          fi
+
+      - name: Verify the public DEV preview and real teaching assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://raw.githack.com/multimodal-vision-ai/multimodal-document-ai-learning-center/dev-preview-e06"
+          app="$base/resources/course-labs/intelligent-perception/e06-app"
+          home="$base/resources/course-labs/intelligent-perception/index.html"
+          cover="$base/resources/course-labs/intelligent-perception/covers/e06-metadrive.webp"
+          for attempt in 1 2 3 4 5 6; do
+            echo "Checking E06 V2.0 public preview (attempt $attempt/6)"
+            if curl --fail --location --silent --show-error -D "$RUNNER_TEMP/e06-index.headers" "$app/index.html" -o "$RUNNER_TEMP/e06-index.html" \
+              && curl --fail --location --silent --show-error -D "$RUNNER_TEMP/e06-js.headers" "$app/e06.js" -o "$RUNNER_TEMP/e06.js" \
+              && curl --fail --location --silent --show-error "$app/downloads/E06_MetaDrive_Notebook_V2.0.ipynb" -o "$RUNNER_TEMP/e06-notebook.ipynb" \
+              && curl --fail --location --silent --show-error "$app/assets/metadrive-replay/manifest.json" -o "$RUNNER_TEMP/e06-manifest.json" \
+              && curl --fail --location --silent --show-error "$app/evaluation/teaching_summary.json" -o "$RUNNER_TEMP/e06-summary.json" \
+              && curl --fail --location --silent --show-error "$app/downloads/E06_MetaDrive_Teaching_Assets.zip" -o "$RUNNER_TEMP/e06-teaching-package.zip" \
+              && curl --fail --location --silent --show-error "$home" -o "$RUNNER_TEMP/e06-course-home.html" \
+              && curl --fail --location --silent --show-error "$cover" -o "$RUNNER_TEMP/e06-course-cover.webp" \
+              && grep -q 'covers/e06-metadrive.webp' "$RUNNER_TEMP/e06-course-home.html" \
+              && grep -q '基于 MetaDrive 与 PPO 强化学习算法，学习车辆自主驾驶决策，探索转向、加速、制动与安全控制。' "$RUNNER_TEMP/e06-course-home.html" \
+              && test "$(wc -c < "$RUNNER_TEMP/e06-course-cover.webp")" -gt 10000 \
+              && grep -Eiq '^content-type:[[:space:]]*text/html([;[:space:]]|$)' "$RUNNER_TEMP/e06-index.headers" \
+              && grep -q "DEV 预览版" "$RUNNER_TEMP/e06-index.html" \
+              && grep -q 'id="notebookLessonNav"' "$RUNNER_TEMP/e06-index.html" \
+              && grep -q 'class="run-card"' "$RUNNER_TEMP/e06-index.html" \
+              && grep -q "LESSON_GROUPS" "$RUNNER_TEMP/e06.js" \
+              && grep -q "function renderNotebookLessons" "$RUNNER_TEMP/e06.js" \
+              && test "$(wc -c < "$RUNNER_TEMP/e06-notebook.ipynb")" -gt 500000 \
+              && test "$(wc -c < "$RUNNER_TEMP/e06-teaching-package.zip")" -gt 500000; then
+              python - <<'PY'
+          import json
+          import os
+          import subprocess
+          import zipfile
+
+          temp = os.environ["RUNNER_TEMP"]
+          manifest = json.load(open(os.path.join(temp, "e06-manifest.json"), encoding="utf-8"))
+          summary = json.load(open(os.path.join(temp, "e06-summary.json"), encoding="utf-8"))
+          seeds = {int(ep["seed"]) for ep in manifest["episodes"]}
+          if seeds != {3000, 3001, 3105, 3114}:
+              raise SystemExit(f"Unexpected public teaching seeds: {seeds}")
+          if "checkpoint_sha256" in json.dumps(manifest) or '"checkpoint"' in json.dumps(manifest):
+              raise SystemExit("Public manifest exposes checkpoint metadata.")
+
+          package_path = os.path.join(temp, "e06-teaching-package.zip")
+          with zipfile.ZipFile(package_path) as archive:
+              package_names = set(archive.namelist())
+              required_package = {
+                  "asset_manifest.json",
+                  "downloads/E06_MetaDrive_Notebook_V2.0.ipynb",
+                  "assets/metadrive-replay/manifest.json",
+                  "evaluation/teaching_summary.json",
+              }
+              missing_package = sorted(required_package - package_names)
+              if missing_package:
+                  raise SystemExit(f"Public teaching ZIP is missing: {missing_package}")
+              if any(name.lower().endswith(".zip") or "checkpoint" in name.lower() for name in package_names):
+                  raise SystemExit("Public teaching ZIP contains a nested ZIP or PPO checkpoint.")
+
+          base = "https://raw.githack.com/multimodal-vision-ai/multimodal-document-ai-learning-center/dev-preview-e06/resources/course-labs/intelligent-perception/e06-app"
+          paths = [
+              "labs/replay.html", "labs/state.html", "labs/action.html", "labs/risk.html", "labs/training.html",
+              "assets/metadrive-replay/episodes/seed-3000-chase.mp4",
+              "assets/metadrive-replay/episodes/seed-3105-chase.mp4",
+              "assets/metadrive-replay/telemetry/seed-3000.json.gz",
+              "assets/metadrive-replay/state/seed-3000.bin.gz",
+              "evaluation/E06_training_return_v20.png",
+              "evaluation/E06_training_outcomes_v20.png",
+          ]
+          for path in paths:
+              subprocess.run(
+                  ["curl", "--fail", "--location", "--silent", "--show-error",
+                   base + "/" + path, "-o", os.devnull],
+                  check=True,
+              )
+          print("Public E06 pages, Notebook, videos, telemetry, state tensors, and evaluation charts are accessible.")
+          PY
+              preview_sha="$(git ls-remote origin refs/heads/dev-preview-e06 | awk '{print $1}')"
+              cdn_base="https://rawcdn.githack.com/multimodal-vision-ai/multimodal-document-ai-learning-center/"$preview_sha"/resources/course-labs/intelligent-perception/e06-app"
+              site_cdn_base="https://rawcdn.githack.com/multimodal-vision-ai/multimodal-document-ai-learning-center/"$preview_sha"/resources/course-labs/intelligent-perception"
+              if curl --fail --location --silent --show-error -D "$RUNNER_TEMP/e06-cdn.headers" "$cdn_base/index.html" -o "$RUNNER_TEMP/e06-cdn-index.html" \
+                && curl --fail --location --silent --show-error "$site_cdn_base/index.html" -o "$RUNNER_TEMP/e06-cdn-course-home.html" \
+                && curl --fail --location --silent --show-error "$site_cdn_base/covers/e06-metadrive.webp" -o "$RUNNER_TEMP/e06-cdn-course-cover.webp" \
+                && grep -q 'covers/e06-metadrive.webp' "$RUNNER_TEMP/e06-cdn-course-home.html" \
+                && grep -Eiq '^content-type:[[:space:]]*text/html([;[:space:]]|$)' "$RUNNER_TEMP/e06-cdn.headers" \
+                && grep -q 'id="notebookLessonNav"' "$RUNNER_TEMP/e06-cdn-index.html" \
+                && grep -q "DEV 预览版" "$RUNNER_TEMP/e06-cdn-index.html"; then
+                echo "Pinned CDN preview is browser-renderable: $cdn_base/index.html"
+              else
+                echo "::warning::Pinned rawcdn.githack.com endpoint did not pass the browser-content check; use the raw.githack.com development URL."
+              fi
+              echo "E06 V2.0 DEV preview is publicly accessible and returns the actual application HTML."
+              echo "Preview: $app/index.html"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::E06 V2.0 public preview did not return the expected HTML application content."
+          if [ -f "$RUNNER_TEMP/e06-index.headers" ]; then
+            echo "--- response headers ---"
+            grep -iE '^(HTTP/|content-type:|location:)' "$RUNNER_TEMP/e06-index.headers" || true
+          fi
+          if [ -f "$RUNNER_TEMP/e06-index.html" ]; then
+            echo "--- first response lines ---"
+            head -c 1000 "$RUNNER_TEMP/e06-index.html" || true
+          fi
+          exit 1
+
+# V2.0.6 regression gate: compact lesson navigation, collapsed full source, and downloadable teaching ZIP.
