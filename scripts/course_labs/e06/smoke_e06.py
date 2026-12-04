@@ -125,11 +125,31 @@ def main() -> None:
             page.on("pageerror", lambda error: errors.append(str(error)))
 
             page.goto(base + APP, wait_until="networkidle")
-            page.wait_for_function("() => document.querySelector('#notebook-status')?.textContent.includes('55 个单元格')", timeout=60000)
+            page.wait_for_function("() => document.querySelector('#notebook-status')?.textContent.includes('6 个教学单元')", timeout=60000)
+            assert page.locator(".lesson-card").count() == 6
             assert page.locator(".nb-markdown-cell").count() == 29
             assert page.locator(".nb-code-cell").count() == 26
             assert page.locator(".nb-code-cell details:not([open])").count() == 26
+            assert page.locator("#notebook-toc").count() == 0, "E05-style lesson cards should not retain the long sticky TOC column"
+            assert page.locator("#lesson-evaluation .lesson-results img").count() == 2
+            assert page.locator("#lesson-replay .lesson-poster img").count() == 1
             assert page.locator('a[download][href*="E06_MetaDrive_Notebook_V2.0.ipynb"]').count() == 2, "Online and local/Kaggle entry points must download the same V2.0 Notebook"
+            page.locator("#toggle-codes").click()
+            assert page.locator(".nb-code-cell details[open]").count() == 26
+            page.locator("#toggle-codes").click()
+            assert page.locator(".nb-code-cell details:not([open])").count() == 26
+
+            page.locator('.mode-tab[data-mode="run"]').click()
+            assert page.locator("#mode-run .run-modes .run-mode").count() == 2
+            layout = page.locator("#mode-run .run-modes").evaluate("(el) => getComputedStyle(el).gridTemplateColumns.split(' ').length")
+            assert layout == 2, f"E05-style local/Kaggle layout should be two columns on desktop, got {layout}"
+            bounds = page.locator("#mode-run .run-modes").evaluate("""el => {
+                const a = el.querySelectorAll('.run-mode');
+                const x = a[0].getBoundingClientRect(), y = a[1].getBoundingClientRect(), p = el.getBoundingClientRect();
+                return {left:x.left,right:y.right,parentRight:p.right,ordered:y.left>x.left};
+            }""")
+            assert bounds["ordered"] and bounds["right"] <= bounds["parentRight"] + 2, f"local/Kaggle columns overlap or overflow: {bounds}"
+            assert page.locator("#mode-run pre.command").count() == 4
 
             page.locator('.mode-tab[data-mode="interactive"]').click()
             assert page.locator(".experiment-nav-item").count() == 5
@@ -207,6 +227,13 @@ def main() -> None:
             page.wait_for_function("() => document.querySelector('#training-outcomes-image')?.complete && document.querySelector('#training-outcomes-image')?.naturalWidth > 0", timeout=15000)
 
             page.set_viewport_size({"width": 390, "height": 844})
+            page.goto(base + APP, wait_until="domcontentloaded")
+            page.locator('.mode-tab[data-mode="run"]').click()
+            page.wait_for_timeout(250)
+            mobile_columns = page.locator("#mode-run .run-modes").evaluate("(el) => getComputedStyle(el).gridTemplateColumns.split(' ').length")
+            assert mobile_columns == 1, f"local/Kaggle columns should stack on narrow screens, got {mobile_columns}"
+            mobile_overflow = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
+            assert mobile_overflow <= 2, f"mobile horizontal overflow in local/Kaggle section: {mobile_overflow}px"
             for path in (
                 APP,
                 "/resources/course-labs/intelligent-perception/e06-app/labs/replay.html",
@@ -225,7 +252,7 @@ def main() -> None:
     finally:
         server.shutdown()
         server.server_close()
-    print("E06 Chromium smoke tests passed: Notebook, 5 independent labs, synchronized replay, state tensors, charts, mobile layout.")
+    print("E06 Chromium smoke tests passed: six E05-style Notebook lesson cards, collapsible code, local/Kaggle two-column layout, 5 independent labs, synchronized replay, state tensors, charts, mobile layout.")
 
 
 if __name__ == "__main__":

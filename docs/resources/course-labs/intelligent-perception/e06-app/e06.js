@@ -104,42 +104,86 @@
     if (d['text/plain']) return '<div class="output"><pre>' + esc(text(d['text/plain'])) + '</pre></div>';
     return '';
   }
-  function renderNotebook(nb) {
-    var root = $('#notebook-cells'), toc = $('#notebook-toc'), status = $('#notebook-status');
-    if (!root || !toc || !status) return;
+  var LESSON_GROUPS = [
+    {id:'setup',title:'01 · 实验目标与运行准备',start:0,end:6,summary:'先明确本实验的学习目标、技术边界和运行环境，再统一设置训练规模与实验参数。',task:'先核对 Python、PyTorch、CUDA 与 MetaDrive 版本，再决定 RUN_PROFILE；不要在未核对版本时自动升级依赖。',links:[{label:'查看 PPO 训练与评价实验',href:'labs/training.html'}]},
+    {id:'state-action',title:'02 · MetaDrive 环境、状态与动作',start:7,end:14,summary:'从程序化道路环境出发，理解 PPO 实际接收的五通道状态观测，以及 steering、throttle/brake 两维连续动作。',task:'逐个观察五个状态通道，并区分 PPO 的连续控制输出与普通图像分类结果。',links:[{label:'查看 84×84×5 状态空间',href:'labs/state.html'},{label:'查看连续动作与车辆控制',href:'labs/action.html'}]},
+    {id:'training',title:'03 · PPO 训练与模型选择',start:15,end:24,summary:'理解多指标评估、训练场景难度递进、训练回调、PPO update，以及训练结束后的独立验证和模型选择。',task:'比较训练回报与多指标验证；思考为什么不能只根据 return 选择自动驾驶策略。',links:[{label:'查看 PPO 奖励与训练过程',href:'labs/training.html'}]},
+    {id:'evaluation',title:'04 · 训练结果与独立测试',start:25,end:34,summary:'分别查看训练曲线、五组独立 holdout、不同交通密度测试和 20 个扩展测试场景，避免把不同测试集合并解释。',task:'分别记录 holdout、交通密度和扩展测试结果；思考为什么小样本成功率不能直接代表真实道路安全能力。',links:[{label:'打开训练与测试结果',href:'labs/training.html'}]},
+    {id:'replay',title:'05 · 真实仿真回放与逐帧数据',start:35,end:47,summary:'使用真实 MetaDrive episode 生成 3D 跟车视频、逐帧遥测和 84×84×5 状态观测，分析动作、速度与风险如何随时间变化。',task:'切换不同 episode，观察视频、逐帧遥测和状态张量是否对应同一仿真 Step。',links:[{label:'真实仿真回放',href:'labs/replay.html'},{label:'五通道状态观测',href:'labs/state.html'},{label:'动作与车辆控制',href:'labs/action.html'},{label:'TTC 与风险监测',href:'labs/risk.html'}]},
+    {id:'delivery',title:'06 · 结果整理与教学资源交付',start:48,end:54,summary:'汇总训练参数、独立测试指标和回放素材，检查网页教学资源与本地完整结果包，并明确模型权重的保存边界。',task:'复核实验摘要、测试 CSV、视频与状态文件；PPO checkpoint 只保留在本地运行目录，不上传学生公开网页。',links:[{label:'查看真实案例与风险分析',href:'labs/replay.html'},{label:'查看训练与评价汇总',href:'labs/training.html'}]}
+  ];
+
+  function lessonExtraHtml(id) {
+    if (id === 'evaluation') {
+      return '<div class="lesson-extra"><div class="lesson-metrics">'
+        + '<div class="lesson-metric"><strong>0 / 5</strong><span>Holdout 成功到达 · 5 次均碰撞</span></div>'
+        + '<div class="lesson-metric"><strong>40%</strong><span>20 个扩展测试场景的成功率</span></div>'
+        + '<div class="lesson-metric"><strong>4 组</strong><span>真实仿真教学案例</span></div>'
+        + '<div class="lesson-metric"><strong>10 FPS</strong><span>视频与遥测逐帧同步</span></div></div>'
+        + '<div class="notice warning"><strong>请注意两组测试的区别：</strong>五组 holdout 测试与 20 组扩展测试是不同测试集。Seed 3105 和 3114 是扩展测试中的补充教学案例，不属于原始五组 holdout。成功到达也不等于全程没有风险；所有碰撞与风险案例均保留用于教学分析。</div>'
+        + '<div class="lesson-results"><figure><img src="evaluation/E06_training_return_v20.png" alt="E06 V2.0 PPO 训练回报曲线" loading="lazy"><figcaption>V2.0 实际训练回报曲线 · 来源于已完成的训练记录</figcaption></figure>'
+        + '<figure><img src="evaluation/E06_training_outcomes_v20.png" alt="E06 V2.0 训练 episode 结果" loading="lazy"><figcaption>V2.0 训练 episode 结果 · 与独立 holdout 测试分开解读</figcaption></figure></div></div>';
+    }
+    if (id === 'replay') {
+      return '<div class="lesson-extra"><figure class="lesson-poster"><img src="assets/metadrive-replay/posters/seed-3000-poster.jpg" alt="MetaDrive Seed 3000 真实 3D 仿真回放画面" loading="lazy"><figcaption>真实 MetaDrive 3D 跟车回放 · 10 FPS · 本地预录素材，不是浏览器实时仿真</figcaption></figure></div>';
+    }
+    return '';
+  }
+
+  function renderNotebookLessons(nb) {
+    var root = $('#notebook-lessons'), status = $('#notebook-status');
+    if (!root || !status) return;
     var cells = Array.isArray(nb.cells) ? nb.cells : [];
     var mdCount = cells.filter(function (c) { return c.cell_type === 'markdown'; }).length;
     var codeCells = cells.filter(function (c) { return c.cell_type === 'code'; });
     var executed = codeCells.filter(function (c) { return (c.outputs || []).length; }).length;
-    var images = codeCells.reduce(function (sum, c) { return sum + (c.outputs || []).filter(function (o) { var d = o.data || {}; return !!(d['image/png'] || d['image/jpeg'] || d['image/gif']); }).length; }, 0);
-    var html = [], heads = [], ci = 0;
-    cells.forEach(function (c, index) {
-      var src = text(c.source);
-      if (c.cell_type === 'markdown') {
-        var result = markdown(src, index);
-        result.headings.forEach(function (h) { if (h.level <= 3) heads.push(h); });
-        html.push('<article class="nb-cell nb-markdown-cell" data-cell="' + index + '"><div class="nb-md">' + result.html + '</div></article>');
-      } else if (c.cell_type === 'code') {
-        ci++;
-        var outs = (c.outputs || []).map(renderOutput).filter(Boolean).join('');
-        var run = c.execution_count == null ? '未执行' : '执行序号 ' + c.execution_count;
-        html.push('<article class="nb-cell nb-code-cell" data-cell="' + index + '"><details class="code-cell"><summary>Python · Cell ' + String(ci).padStart(2, '0') + ' · ' + run + ' · 展开查看源码</summary><pre><code>' + esc(src) + '</code></pre></details>' + (outs || '<div class="output"><p class="sub">此单元格用于定义函数或配置，没有独立展示输出。</p></div>') + '</article>');
+    var codeIndex = 0;
+    var lessonsHtml = LESSON_GROUPS.map(function (lesson, lessonIndex) {
+      var body = [];
+      for (var index = lesson.start; index <= lesson.end && index < cells.length; index++) {
+        var cell = cells[index], source = text(cell.source);
+        if (cell.cell_type === 'markdown') {
+          if (index === 0) source = source.replace(/^# E06[^\n]*\n+/, '');
+          var rendered = markdown(source, index);
+          body.push('<div class="nb-cell nb-markdown-cell" data-cell="' + index + '"><div class="nb-md">' + rendered.html + '</div></div>');
+        } else if (cell.cell_type === 'code') {
+          codeIndex++;
+          var outputs = (cell.outputs || []).map(renderOutput).filter(Boolean).join('');
+          var execution = cell.execution_count == null ? '未执行' : '执行序号 ' + cell.execution_count;
+          body.push('<div class="nb-cell nb-code-cell" data-cell="' + index + '"><details class="code-cell"><summary>Python · Cell ' + String(codeIndex).padStart(2, '0') + ' · ' + execution + ' · 展开查看源码</summary><pre><code>' + esc(source) + '</code></pre></details>' + outputs + '</div>');
+        }
       }
-    });
-    root.innerHTML = html.join('\n');
-    toc.innerHTML = '<h3>NOTEBOOK 章节</h3>' + (heads.length ? heads.map(function (h) { return '<a class="toc-level-' + h.level + '" href="#' + h.id + '">' + esc(h.label) + '</a>'; }).join('') : '<p class="sub">当前 Notebook 没有可用的章节标题。</p>');
-    status.textContent = cells.length + ' 个单元格 · ' + mdCount + ' 个 Markdown · ' + codeCells.length + ' 个 Python · ' + executed + ' 个代码单元格含输出 · ' + images + ' 组图像';
+      var links = (lesson.links || []).map(function (link) {
+        return '<a class="btn secondary" href="' + esc(link.href) + '">' + esc(link.label) + '</a>';
+      }).join('');
+      return '<article class="lesson-card" id="lesson-' + esc(lesson.id) + '">'
+        + '<header class="lesson-card-header"><p class="lesson-kicker">学习单元 ' + String(lessonIndex + 1).padStart(2, '0') + ' · Notebook 单元格 ' + (lesson.start + 1) + '–' + (lesson.end + 1) + '</p>'
+        + '<h2>' + esc(lesson.title) + '</h2><p class="lesson-summary">' + esc(lesson.summary) + '</p></header>'
+        + lessonExtraHtml(lesson.id) + '<div class="lesson-content">' + body.join('') + '</div>'
+        + '<div class="lesson-footer"><p class="notice warning lesson-task"><strong>本单元探索：</strong>' + esc(lesson.task) + '</p>'
+        + '<div class="lesson-links">' + links + '</div></div></article>';
+    }).join('');
+    root.innerHTML = lessonsHtml;
+    status.textContent = cells.length + ' 个单元格 · ' + LESSON_GROUPS.length + ' 个教学单元 · ' + mdCount + ' 个 Markdown · ' + codeCells.length + ' 个 Python · ' + executed + ' 个代码单元格含输出';
     var toggle = $('#toggle-codes');
-    if (toggle) {
+    if (toggle && !toggle.dataset.bound) {
+      toggle.dataset.bound = 'true';
       var details = function () { return $$('details.code-cell', root); };
-      var label = function () { var all = details().length && details().every(function (d) { return d.open; }); toggle.textContent = all ? '折叠全部 Python 代码' : '展开全部 Python 代码'; toggle.setAttribute('aria-expanded', String(!!all)); };
+      var label = function () {
+        var all = details().length && details().every(function (d) { return d.open; });
+        toggle.textContent = all ? '折叠全部 Python 代码' : '展开全部 Python 代码';
+        toggle.setAttribute('aria-expanded', String(!!all));
+      };
       toggle.addEventListener('click', function () {
         var all = details().length && details().every(function (d) { return d.open; });
-        details().forEach(function (d) { d.open = !all; }); label();
+        details().forEach(function (d) { d.open = !all; });
+        label();
       });
-      details().forEach(function (d) { d.addEventListener('toggle', label); }); label();
+      details().forEach(function (d) { d.addEventListener('toggle', label); });
+      label();
     }
   }
+
   function loadNotebook() {
     var status = $('#notebook-status'), error = $('#notebook-error');
     if (status) status.textContent = '正在读取 V2.0 教学版 Notebook…';
@@ -148,7 +192,7 @@
       return r.json();
     }).then(function (nb) {
       if (nb.nbformat !== 4 || !Array.isArray(nb.cells)) throw new Error('Notebook 格式校验失败');
-      renderNotebook(nb); if (error) error.innerHTML = '';
+      renderNotebookLessons(nb); if (error) error.innerHTML = '';
     }).catch(function (e) {
       if (status) status.textContent = 'Notebook 加载失败';
       if (error) error.innerHTML = '<div class="status-error">' + esc(e.message || e) + '。可直接下载标准 Notebook 后在本地或 Kaggle 环境运行。</div>';

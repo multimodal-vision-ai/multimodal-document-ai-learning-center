@@ -37,13 +37,22 @@ html = (APP / "index.html").read_text(encoding="utf-8")
 app_js = (APP / "e06.js").read_text(encoding="utf-8")
 labs_js = (LABS / "e06-labs.js").read_text(encoding="utf-8")
 for token in ('id="mode-study"', 'id="mode-interactive"', 'id="mode-run"',
-              'id="notebook-cells"', 'id="notebook-toc"',
+              'id="notebook-lessons"', 'id="notebook-error"',
+              'class="run-modes"', 'class="run-mode"',
               'class="experiment-layout"', 'id="experimentPreview"',
               'data-experiment="replay"', 'data-experiment="state"',
               'data-experiment="action"', 'data-experiment="risk"',
               'data-experiment="training"'):
     require(token in html, f"index.html missing {token}")
 require("E06_MetaDrive_Notebook_V2.0.ipynb" in app_js, "Notebook URL is not V2.0")
+require("LESSON_GROUPS" in app_js and "renderNotebookLessons" in app_js,
+        "E05-style grouped Notebook lessons are missing")
+require("notebook-toc" not in html and "notebook-layout" not in html,
+        "legacy long Notebook TOC layout should not be present")
+require("lesson-card" in app_js and "lesson-results" in app_js,
+        "lesson cards and real V2.0 result charts are missing")
+require("run-modes" in html and "run-mode" in html and "two-col" not in html,
+        "local / Kaggle instructions must use the E05-style two-column run layout")
 require("initLabDirectory" in app_js and "selectLabPreview" in app_js,
         "left navigation / right preview interaction is missing")
 for lab_page in ("labs/replay.html", "labs/state.html", "labs/action.html",
