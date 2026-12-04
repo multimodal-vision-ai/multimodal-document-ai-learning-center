@@ -136,7 +136,7 @@ def main() -> None:
             assert page.locator("#lesson-state-action .lesson-channel-cell").count() == 5
             assert page.locator("#lesson-evaluation .lesson-evaluation-metric").count() == 3
             assert page.locator("#lesson-delivery .lesson-asset-item").count() == 4
-            assert page.locator("#lesson-setup .lesson-notebook-details summary").inner_text().includes("7 个单元格")
+            assert "7 个单元格" in page.locator("#lesson-setup .lesson-notebook-details summary").inner_text()
             page.locator("#lesson-setup .lesson-notebook-details summary").click()
             assert page.locator("#lesson-setup .nb-cell").count() == 7
             page.locator("#lesson-setup .lesson-notebook-details summary").click()
