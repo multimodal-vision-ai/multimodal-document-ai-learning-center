@@ -245,3 +245,5 @@ jobs:
           done
           echo "::error::E06 V2.0 public preview verification failed."
           exit 1
+
+# V2.0.6 regression gate: compact lesson navigation, collapsed full source, and downloadable teaching ZIP.
