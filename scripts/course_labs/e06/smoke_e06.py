@@ -125,7 +125,13 @@ def main() -> None:
             page.on("pageerror", lambda error: errors.append(str(error)))
 
             page.goto(base + APP, wait_until="networkidle")
-            page.wait_for_function("() => document.querySelector('#notebook-status')?.textContent.includes('6 个教学单元')", timeout=60000)
+            try:
+                page.wait_for_function("() => document.querySelector('#notebook-status')?.textContent.includes('6 个教学单元')", timeout=60000)
+            except Exception:
+                print("E06 Notebook status:", page.locator("#notebook-status").inner_text())
+                print("E06 Notebook error:", page.locator("#notebook-error").inner_text())
+                print("E06 browser errors:", errors)
+                raise
             assert page.locator(".lesson-card").count() == 6
             assert page.locator(".nb-markdown-cell").count() == 29
             assert page.locator(".nb-code-cell").count() == 26
