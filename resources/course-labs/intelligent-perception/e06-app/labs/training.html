@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>PPO 奖励与训练过程 | E06 V2.0</title>
+<link rel="stylesheet" href="e06-labs.css"></head>
+<body data-lab="training"><div role="note" style="position:relative;z-index:50;padding:.4rem 1rem;text-align:center;background:#fef3c7;color:#713f12;font:600 13px/1.5 system-ui,sans-serif">DEV 预览版 · E02–E04 界面优化独立研发分支 · 非正式发布站点</div>
+<header class="topbar"><a href="../index.html?mode=interactive">← 返回 E06 实验首页</a><span>MVAI Learning Center · E06 V2.0</span></header>
+<div class="page-wrap">
+<div class="page-head"><div><div class="eyebrow">E06 · BROWSER LAB · MODULE 05</div><h1>PPO 奖励与训练过程</h1><p class="sub">理解 PPO 训练规模、验证历史、独立测试和交通密度变化下的表现。</p></div><a class="btn" href="../index.html?mode=interactive">全部实验</a></div>
+<div class="lab-layout"><nav class="lab-nav"><h3>实验导航</h3><a href="replay.html" class="">01 · 真实仿真回放</a><a href="state.html" class="">02 · 84×84×5 状态空间</a><a href="action.html" class="">03 · 连续动作与控制</a><a href="risk.html" class="">04 · TTC 与风险监测</a><a href="training.html" class="active">05 · PPO 训练与评价</a></nav><main class="lab-main">
+<div class="card">
+  <div class="eyebrow">V2.0 TRAINING SUMMARY</div>
+  <h2>训练配置与实际结果</h2>
+  <p class="sub">下列数据来自已完成的 V2.0 训练、验证和独立测试，不会在网页中重新训练模型。</p>
+  <div class="kpi-grid" id="training-kpis" style="margin-top:14px"></div>
+</div>
+<div class="two-col">
+  <div class="card"><h2>训练回报曲线</h2><img class="training-image" id="training-return-image" src="../evaluation/E06_training_return_v20.png" alt="V2.0 PPO training return curve"></div>
+  <div class="card"><h2>训练 episode 结果</h2><img class="training-image" id="training-outcomes-image" src="../evaluation/E06_training_outcomes_v20.png" alt="V2.0 training outcomes"></div>
+</div>
+<div class="card">
+  <h2>独立 Holdout 测试 · 5 个场景</h2>
+  <div id="holdout-summary" class="kpi-grid"></div>
+  <div class="table-scroll" style="margin-top:12px"><table id="holdout-table"><thead><tr><th>Seed</th><th>结果</th><th>路线完成度</th><th>风险暴露</th><th>最小净间距</th><th>最小 TTC</th></tr></thead><tbody></tbody></table></div>
+  <p class="sub" style="margin-top:9px">该组 5 个固定 holdout 场景均发生车辆碰撞。样本量较小，结果只描述这组测试，不代表所有 MetaDrive 场景。</p>
+</div>
+<div class="card">
+  <h2>不同交通密度下的测试</h2>
+  <div class="table-scroll"><table id="density-table"><thead><tr><th>交通密度</th><th>测试场景</th><th>成功率</th><th>碰撞率</th><th>平均路线完成度</th><th>平均风险暴露</th></tr></thead><tbody></tbody></table></div>
+</div>
+<div class="card">
+  <h2>扩展测试 · 20 个额外场景</h2>
+  <div id="extended-summary" class="kpi-grid"></div>
+  <p class="sub" style="margin-top:9px">20 个扩展测试场景的成功率为 40%，碰撞率为 60%。Seed 3105 和 3114 是从这组扩展测试中选出的教学案例，不属于五组 holdout。</p>
+</div>
+<div class="card">
+  <h2>验证检查点历史</h2>
+  <div class="notice warning">“曾刷新当时最优记录”是遍历验证历史时的过程标记，不等于最终选定模型。该列可能出现多次 True，不能据此单独判断最终模型。</div>
+  <div class="table-scroll"><table id="validation-table"><thead><tr><th>PPO update</th><th>成功率</th><th>碰撞率</th><th>平均路线完成度</th><th>平均风险暴露</th><th>曾刷新当时最优</th></tr></thead><tbody></tbody></table></div>
+  <p class="sub" style="margin-top:9px">模型选择与训练历史分开解释；本页面不展示模型权重或 checkpoint 文件。</p>
+</div>
+<footer>真实仿真素材 · V2.0 PPO 策略 · 不在浏览器中运行 MetaDrive</footer></main></div>
+</div>
+<script src="e06-labs.js"></script>
+</body></html>

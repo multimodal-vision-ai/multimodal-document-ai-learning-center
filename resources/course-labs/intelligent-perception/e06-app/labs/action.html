@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>连续动作与车辆控制 | E06 V2.0</title>
+<link rel="stylesheet" href="e06-labs.css"></head>
+<body data-lab="action"><div role="note" style="position:relative;z-index:50;padding:.4rem 1rem;text-align:center;background:#fef3c7;color:#713f12;font:600 13px/1.5 system-ui,sans-serif">DEV 预览版 · E02–E04 界面优化独立研发分支 · 非正式发布站点</div>
+<header class="topbar"><a href="../index.html?mode=interactive">← 返回 E06 实验首页</a><span>MVAI Learning Center · E06 V2.0</span></header>
+<div class="page-wrap">
+<div class="page-head"><div><div class="eyebrow">E06 · BROWSER LAB · MODULE 03</div><h1>连续动作与车辆控制</h1><p class="sub">使用同一真实 episode 的遥测，观察 PPO 的两维连续动作如何随时间变化。</p></div><a class="btn" href="../index.html?mode=interactive">全部实验</a></div>
+<div class="lab-layout"><nav class="lab-nav"><h3>实验导航</h3><a href="replay.html" class="">01 · 真实仿真回放</a><a href="state.html" class="">02 · 84×84×5 状态空间</a><a href="action.html" class="active">03 · 连续动作与控制</a><a href="risk.html" class="">04 · TTC 与风险监测</a><a href="training.html" class="">05 · PPO 训练与评价</a></nav><main class="lab-main">
+<div class="card">
+  <div class="control-row">
+    <label for="action-episode">选择案例</label><select id="action-episode"></select>
+    <span id="action-load-status" class="sub">正在加载真实遥测…</span>
+  </div>
+  <div class="notice">以下曲线是 MetaDrive episode 中 PPO 实际输出的动作与对应车速，不是滑块模拟，也不是浏览器重新推理的结果。</div>
+  <div class="range-line"><label for="action-step">仿真 Step</label><input id="action-step" type="range" min="0" max="0" step="1" value="0"><span class="value-chip" id="action-frame-label">Step 1</span></div>
+  <div class="metric-grid">
+    <div class="metric"><strong id="action-steering">—</strong><span>Steering</span></div>
+    <div class="metric"><strong id="action-throttle">—</strong><span>Throttle / Brake</span></div>
+    <div class="metric"><strong id="action-speed">—</strong><span>Speed · m/s</span></div>
+    <div class="metric"><strong id="action-outcome">—</strong><span>Episode 结果</span></div>
+  </div>
+</div>
+<div class="card">
+  <h2>真实连续动作与车速曲线</h2>
+  <div class="chart-grid">
+    <div class="chart-panel"><h3>Steering · 转向</h3><svg id="steering-chart" viewBox="0 0 800 190" role="img" aria-label="Steering action over steps"></svg></div>
+    <div class="chart-panel"><h3>Throttle / Brake · 纵向控制</h3><svg id="throttle-chart" viewBox="0 0 800 190" role="img" aria-label="Throttle brake action over steps"></svg></div>
+    <div class="chart-panel"><h3>Speed · 车速</h3><svg id="speed-chart" viewBox="0 0 800 190" role="img" aria-label="Vehicle speed over steps"></svg></div>
+  </div>
+  <div class="chart-legend"><span><i class="legend-dot" style="background:#1767ac"></i>真实遥测曲线</span><span><i class="legend-dot" style="background:#d97706"></i>当前 Step</span></div>
+  <p class="sub" style="margin-top:10px">Steering：负值左转、正值右转。Throttle/Brake：正值加速、负值制动。两者均为归一化连续动作，范围 [-1, 1]。</p>
+</div>
+<div class="card">
+  <a class="btn" id="action-open-replay" href="replay.html">在真实视频中查看当前 Step</a>
+</div>
+<footer>真实仿真素材 · V2.0 PPO 策略 · 不在浏览器中运行 MetaDrive</footer></main></div>
+</div>
+<script src="e06-labs.js"></script>
+</body></html>
