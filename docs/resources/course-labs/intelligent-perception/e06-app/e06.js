@@ -202,7 +202,7 @@
         return '<a class="btn" href="' + esc(link.href) + '">' + esc(link.label) + '</a>';
       }).join('');
       return '<article class="lesson-card" id="lesson-' + esc(lesson.id) + '">'
-        + '<header class="lesson-card-header"><div class="lesson-card-meta"><p class="lesson-kicker">学习单元 ' + String(lessonIndex + 1).padStart(2, '0') + ' · ' + esc(lesson.title.replace(/^\d+\s*·\s*/, '')) + '</p>'
+        + '<header class="lesson-card-header"><div class="lesson-card-meta"><p class="lesson-kicker">学习单元 ' + String(lessonIndex + 1).padStart(2, '0') + '</p>'
         + '<span class="lesson-cell-count">' + unitCells.length + ' 个 Notebook 单元格 · ' + unitMarkdown + ' 段讲解 · ' + unitCode + ' 个 Python 单元格</span></div>'
         + '<h2>' + esc(lesson.title) + '</h2><p class="lesson-summary">' + esc(lesson.summary) + '</p></header>'
         + lessonVisualHtml(lesson.id)
@@ -217,18 +217,25 @@
     var toggle = $('#toggle-codes');
     if (toggle && !toggle.dataset.bound) {
       toggle.dataset.bound = 'true';
-      var details = function () { return $$('details.code-cell', root); };
+      var sections = function () { return $('details.lesson-notebook-details', root); };
+      var details = function () { return $('details.code-cell', root); };
       var label = function () {
-        var all = details().length && details().every(function (d) { return d.open; });
-        toggle.textContent = all ? '折叠全部 Python 代码' : '展开全部 Python 代码';
+        var allSections = sections().length && sections().every(function (d) { return d.open; });
+        var allCodes = details().length && details().every(function (d) { return d.open; });
+        var all = allSections && allCodes;
+        toggle.textContent = all ? '折叠全部 Notebook 内容与代码' : '展开全部 Notebook 内容与代码';
         toggle.setAttribute('aria-expanded', String(!!all));
       };
       toggle.addEventListener('click', function () {
-        var all = details().length && details().every(function (d) { return d.open; });
+        var allSections = sections().length && sections().every(function (d) { return d.open; });
+        var allCodes = details().length && details().every(function (d) { return d.open; });
+        var all = allSections && allCodes;
+        sections().forEach(function (d) { d.open = !all; });
         details().forEach(function (d) { d.open = !all; });
         label();
       });
       details().forEach(function (d) { d.addEventListener('toggle', label); });
+      sections().forEach(function (d) { d.addEventListener('toggle', label); });
       label();
     }
   }
