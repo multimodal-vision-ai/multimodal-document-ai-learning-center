@@ -79,8 +79,11 @@ jobs:
       - name: Stage approved E05 V1.3 Visual Transformer teaching app
         run: python scripts/course_labs/e05/stage_e05_preview.py
 
-      - name: Validate E06 V1.2 Notebook and student page
-        run: python scripts/course_labs/e06/check_e06.py
+      - name: Reconstruct and stage approved E06 V2.0 teaching assets
+        run: |
+          python scripts/course_labs/e06/reconstruct_teaching_assets.py
+          python scripts/course_labs/e06/stage_e06_teaching_assets.py
+          python scripts/course_labs/e06/check_e06.py
 
       - name: Build site (strict)
         run: mkdocs build --strict
@@ -188,8 +191,13 @@ jobs:
       - name: Verify E05 browser interactions and full-video assets in Chromium
         run: python scripts/course_labs/e05/smoke_e05.py "$PWD/site/resources/course-labs/intelligent-perception/e05-app"
 
-      - name: Verify E06 Notebook, browser interactions, and mobile layout in Chromium
-        run: python scripts/course_labs/e06/smoke_e06.py "$PWD/site/resources/course-labs/intelligent-perception/e06-app"
+      - name: Verify E06 V2.0 Notebook, browser interactions, and mobile layout in Chromium
+        timeout-minutes: 20
+        run: |
+          if ! command -v google-chrome >/dev/null 2>&1 && ! command -v google-chrome-stable >/dev/null 2>&1 && ! command -v chromium >/dev/null 2>&1; then
+            python -m playwright install chrome
+          fi
+          python scripts/course_labs/e06/smoke_e06.py "$PWD/site/resources/course-labs/intelligent-perception/e06-app"
 
       - name: Verify current publication content and four-dimensional gate
         run: python scripts/radar/verify_publication.py --site-dir site --data-dir research-radar/data
