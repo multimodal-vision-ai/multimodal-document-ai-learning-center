@@ -133,7 +133,7 @@ main{max-width:1380px;margin:0 auto;padding:26px clamp(18px,3vw,46px) 65px}
       <div>
         <p class="eyebrow">01 · ONLINE NOTEBOOK</p>
         <h2>在线学习：从 Canny 边缘到 Hough 候选线</h2>
-        <p>五个教学单元按学习顺序组织。左侧选择单元，右侧查看 Notebook 的讲解与真实运行结果；完整 Python 代码按需展开。</p>
+        <p>左侧只列出六项探索内容（五个核心实验与一个连续视频拓展）。环境与素材、总结与进一步探索分别展示，不混入实验导航。</p>
       </div>
       <div class="mvai-study-actions">
         <button type="button" id="toggle-codes" aria-expanded="false">展开本单元 Notebook 内容与代码</button>
@@ -152,14 +152,24 @@ main{max-width:1380px;margin:0 auto;padding:26px clamp(18px,3vw,46px) 65px}
       </span>
     </div>
   </article>
+  <section class="mvai-notebook-preparation" id="notebook-preparation" hidden>
+    <details class="mvai-context-details">
+      <summary><span>实验准备 · 环境与素材</span><small>展开查看</small></summary>
+      <div class="mvai-context-content" id="notebook-preparation-content"></div>
+    </details>
+  </section>
   <div class="mvai-notebook-layout">
-    <nav class="mvai-notebook-nav" id="toc" role="tablist" aria-label="Notebook 五个教学单元">
-      <div class="mvai-nav-heading">NOTEBOOK · 学习单元</div>
+    <nav class="mvai-notebook-nav" id="toc" role="tablist" aria-label="E02 六项探索实验">
+      <div class="mvai-nav-heading">EXPLORATION · 探索实验</div>
     </nav>
     <section class="mvai-notebook-preview" id="cells" aria-live="polite">
       <p class="mvai-status">正在读取标准 Notebook…</p>
     </section>
   </div>
+  <section class="mvai-notebook-summary" id="notebook-summary" hidden>
+    <h2>总结与进一步探索</h2>
+    <div class="mvai-context-content" id="notebook-summary-content"></div>
+  </section>
 </div>
 </section>
 <section class="mode-section" id="mode-interactive">
@@ -267,6 +277,10 @@ function markdown(s){
 
 let codeCount=0,imageCount=0,chapterCount=0,current=null,chapterName="导读";
 const target=document.getElementById("cells"),toc=document.getElementById("toc");
+const preparationRoot=document.getElementById("notebook-preparation");
+const preparationContent=document.getElementById("notebook-preparation-content");
+const summaryRoot=document.getElementById("notebook-summary");
+const summaryContent=document.getElementById("notebook-summary-content");
 
 const infoBtn=document.getElementById("meta-toggle");
 const infoPop=document.getElementById("meta-pop");
@@ -291,13 +305,31 @@ function selectChapter(id){
 }
 function createChapter(source,label){
   chapterName=label;
+  // The Notebook title is already presented by the page hero; do not turn it into a lesson.
+  if(/^E02\s*[·•]/.test(label)){current=null;return;}
+  // Preparation and wrap-up are useful context, not exploration lessons.
+  if(/^00\s*[·.]\s*环境与素材/.test(label)){
+    preparationRoot.hidden=false;
+    const body=source.replace(/^#{1,2}\s+[^\n]+\n?/,"");
+    if(body.trim()){const md=document.createElement("div");md.className="md";md.innerHTML=markdown(body);preparationContent.append(md);}
+    current=preparationContent;
+    return;
+  }
+  if(/^总结与进一步探索/.test(label)){
+    summaryRoot.hidden=false;
+    const body=source.replace(/^#{1,2}\s+[^\n]+\n?/,"");
+    if(body.trim()){const md=document.createElement("div");md.className="md";md.innerHTML=markdown(body);summaryContent.append(md);}
+    current=summaryContent;
+    return;
+  }
+  // All remaining numbered sections are actual E02 exploration experiments.
   const index=++chapterCount,active=index===1;
   const a=document.createElement("article");a.className="chapter"+(active?" active":"");a.id="chapter-"+index;a.setAttribute("aria-hidden",String(!active));
-  const count=document.createElement("div");count.className="mvai-lesson-count";count.textContent="学习单元 "+String(index).padStart(2,"0");
+  const count=document.createElement("div");count.className="mvai-lesson-count";count.textContent="探索实验 "+String(index).padStart(2,"0");
   const md=document.createElement("div");md.className="md";md.innerHTML=markdown(source);a.append(count,md);target.append(a);
   const button=document.createElement("button");button.type="button";button.className="mvai-nav-item"+(active?" active":"");button.dataset.chapterId=a.id;button.setAttribute("role","tab");button.setAttribute("aria-selected",String(active));button.setAttribute("aria-controls","cells");
-  button.innerHTML='<span class="number">'+String(index).padStart(2,"0")+'</span><strong></strong><small>Notebook 讲解 · 运行结果</small>';
-  button.querySelector("strong").textContent=label;button.addEventListener("click",()=>selectChapter(a.id));toc.append(button);current=a;
+  button.innerHTML='<span class="number">'+String(index).padStart(2,"0")+'</span><strong></strong><small>探索讲解 · 运行结果</small>';
+  button.querySelector("strong").textContent=label.replace(/^0[1-6]\s*[·.]\s*/,"");button.addEventListener("click",()=>selectChapter(a.id));toc.append(button);current=a;
 }
 function renderCell(cell){
   const source=Array.isArray(cell.source)?cell.source.join(""):(cell.source||"");
@@ -376,10 +408,13 @@ fetch("downloads/"+name+"?online_reader=v2-20261122",{cache:"no-store"})
   if(!Array.isArray(nb.cells))throw Error("Notebook 文件格式不正确");
   const num=nb.cells.reduce((total,c)=>total+(c.outputs||[]).reduce((n,o)=>n+(o.data&&(o.data["image/png"]||o.data["image/jpeg"])?1:0),0),0);
   if(num<4)throw Error("当前数据缺少实际运行图像，请刷新到新版本");
+  target.replaceChildren();
+  preparationContent.replaceChildren();summaryContent.replaceChildren();
+  preparationRoot.hidden=true;summaryRoot.hidden=true;
   nb.cells.forEach(renderCell);
   appendVideoOutput();
   selectChapter("chapter-1");
-  document.getElementById("status").textContent="真实执行后的 Notebook 教学内容 · "+chapterCount+" 章节 · "+codeCount+" 个 Python 代码单元 · "+imageCount+" 组运行图像";
+  document.getElementById("status").textContent="真实执行后的 Notebook 教学内容 · "+chapterCount+" 项探索实验 · "+codeCount+" 个 Python 代码单元 · "+imageCount+" 组运行图像";
 }).catch(e=>reportFailure(e.message));
 
 })();
