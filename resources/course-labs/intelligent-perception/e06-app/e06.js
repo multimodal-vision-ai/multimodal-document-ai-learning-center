@@ -77,8 +77,9 @@
     function walk(node) {
       Array.from(node.children || []).forEach(function (child) {
         if (block.has(child.tagName)) { child.remove(); return; }
+        walk(child);
         if (!allow.has(child.tagName)) { child.replaceWith.apply(child, Array.from(child.childNodes)); return; }
-        Array.from(child.attributes).forEach(function (a) { child.removeAttribute(a.name); }); walk(child);
+        Array.from(child.attributes).forEach(function (a) { child.removeAttribute(a.name); });
       });
     }
     walk(doc.body); return doc.body.innerHTML;
