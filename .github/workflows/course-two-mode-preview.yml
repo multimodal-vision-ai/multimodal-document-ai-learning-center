@@ -188,7 +188,7 @@ jobs:
           from pathlib import Path
           root=Path(os.environ["SITE_DIR"])/"resources/course-labs/intelligent-perception"
           banner=(
-              '<div id="mvai-dev-banner" role="note" style="position:sticky;top:0;z-index:99999;'
+              '<div id="mvai-dev-banner" role="note" style="position:relative;z-index:2;'
               'padding:7px 14px;background:#fff2cc;border-bottom:1px solid #e5c46b;'
               'color:#6b4b00;text-align:center;font:700 12px/1.5 system-ui">'
               'DEV 预览版 · E01–E06 两种学习载体界面改造 · 非正式发布网站</div>'

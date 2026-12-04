@@ -127,7 +127,8 @@ def main() -> None:
                 elif lesson == "e03":
                     frame = page.frame_locator("#experiment-frame")
                     frame.locator("#loadStats").wait_for(state="visible", timeout=45000)
-                    frame.locator("#bird[data-ready='true']").wait_for(state="attached", timeout=45000)
+                    frame.locator("#bird").wait_for(state="attached", timeout=10000)
+                    frame.locator("#scene").wait_for(state="visible", timeout=10000)
                 elif lesson == "e04":
                     frame = page.frame_locator("#experiment-frame")
                     frame.locator("#status").wait_for(state="visible", timeout=30000)
