@@ -1,136 +1,75 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="e04-build" content="E04-V1.0"><title>E04 · YOLO 道路目标检测</title><style>
 :root{--ink:#20384d;--blue:#1767ac;--sub:#526e86;--line:#dbe5ee}*{box-sizing:border-box}body{margin:0;background:#f5f8fa;color:var(--ink);font:14px/1.8 system-ui,"Microsoft Yahei",sans-serif}header{background:white;border-bottom:1px solid var(--line);padding:14px clamp(18px,4vw,56px);font-weight:800}.hero{background:linear-gradient(110deg,#eaf3fb,#fbfdff);padding:26px clamp(18px,4vw,56px);border-bottom:1px solid var(--line)}.hero-inner{display:grid;grid-template-columns:1fr 350px;gap:28px;max-width:1280px;margin:auto;align-items:center}.hero h1{font-size:clamp(23px,3vw,34px);line-height:1.4;margin:7px 0}.hero img{width:100%;border-radius:10px}.eyebrow{color:var(--blue);font-weight:800;font-size:12px;letter-spacing:1px}.tabs{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:4px;background:white;border-bottom:1px solid var(--line);padding:0 max(18px,calc((100% - 1280px)/2))}button,a.btn{font:inherit;padding:9px 13px;border:1px solid var(--line);border-radius:7px;color:#355b78;background:white;cursor:pointer;text-decoration:none}.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;padding:16px 19px;font-weight:750}.tabs button.active{color:var(--blue);border-color:var(--blue);background:#f6fafe}.btn.primary{background:var(--blue);color:white;border-color:var(--blue)}main{max-width:1320px;margin:auto;padding:24px 18px 60px}.chapter{background:white;padding:22px;border:1px solid var(--line);border-radius:12px;margin-bottom:15px}.chapter h2{margin:0 0 8px;font-size:21px}.chapter h3{margin:12px 0 6px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.grid img{width:100%;display:block;border-radius:7px}.muted{color:var(--sub);font-size:12px}.note{border-left:3px solid #7da2c3;background:#eef5fb;padding:10px 13px;margin:10px 0}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.lab{width:100%;height:1250px;border:1px solid var(--line);border-radius:10px;background:white}pre{overflow:auto;white-space:pre-wrap;background:#f5f8fa;padding:12px;font-size:12px;border-radius:7px}details{border:1px solid var(--line);border-radius:7px;padding:8px;margin:10px 0}summary{cursor:pointer;font-weight:700}footer{padding:18px;color:var(--sub);border-top:1px solid var(--line);background:#fff;font-size:12px}[hidden]{display:none!important}@media(max-width:800px){.hero-inner,.grid{grid-template-columns:1fr}.hero img{max-width:440px}.lab{height:1500px}}
-
-/* E04 V1.1 · E06-aligned compact learning layout */
-:root{--ink:#203244;--sub:#617487;--line:#dfe7ed;--blue:#1767ac;--bg:#f4f6f8}
-body{background:var(--bg)}
-header{min-height:58px;padding:0 clamp(18px,4vw,64px);display:flex;align-items:center}
-.hero{padding:34px clamp(18px,4vw,64px) 28px}
-.hero-inner{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:35px;max-width:1260px;margin:auto;align-items:center}
-.hero-copy{min-width:0}.hero h1{font-size:clamp(26px,3.2vw,38px);line-height:1.25;margin:8px 0 10px}
-.hero p{max-width:900px;color:#526a7d;font-size:14px;line-height:1.8;margin:0 0 17px}
-.hero-media{margin:0;min-width:0}.hero-media img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border:1px solid #dce5ee;border-radius:12px;box-shadow:0 6px 15px #233e5b13}
-.edition-label{font-size:10px;letter-spacing:0;color:#71869a;margin-left:6px}
-.hero-cta{display:inline-flex;align-items:center;justify-content:center;border-radius:7px;padding:9px 14px;font-size:12px;font-weight:800}
-.tabs{position:sticky;top:0;z-index:30}
-main{max-width:1380px;margin:0 auto;padding:26px clamp(18px,3vw,46px) 65px}
-.study-page,.interactive-page{max-width:100%;min-width:0}
-.study-intro{padding:18px 22px;margin:0 0 16px}
-.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:8px}
-.section-head h2{font-size:19px;line-height:1.4;margin:2px 0 5px}
-.section-head .sub{font-size:12px;line-height:1.7;max-width:760px;margin:0}
-.study-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap}
-.study-actions .btn{font-size:11px;padding:7px 10px}
-.study-intro .note,.interactive-page .note{padding:8px 10px;margin:9px 0;font-size:11px;line-height:1.65}
-#nbStatus{font-size:10px;color:#687d8e;margin:6px 2px 0}
-.notebook-lesson-layout{display:grid;grid-template-columns:minmax(235px,285px) minmax(0,1fr);gap:16px;align-items:stretch;margin:16px 0}
-.notebook-lesson-nav{display:flex;flex-direction:column;gap:8px;min-width:0}
-.lesson-nav-item,.experiment-nav-item{display:grid;grid-template-columns:38px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;width:100%;min-height:66px;padding:10px 12px;text-align:left;border:1px solid #dfe7ed;border-radius:9px;background:#fff;color:#23445a;cursor:pointer}
-.lesson-nav-item>span,.experiment-nav-item>span{grid-row:1 / span 2;display:grid;place-items:center;width:34px;height:34px;border-radius:8px;background:#eaf3fa;color:#1767ac;font-size:12px;font-weight:850}
-.lesson-nav-item strong,.experiment-nav-item strong{font-size:12px;line-height:1.4}
-.lesson-nav-item small,.experiment-nav-item small{font-size:10px;line-height:1.4;color:#60798a}
-.lesson-nav-item:hover,.experiment-nav-item:hover{border-color:#9bbbd2}
-.lesson-nav-item.active,.experiment-nav-item.active{border-color:#1767ac;background:#f1f7fb;box-shadow:inset 3px 0 0 #1767ac}
-.notebook-lesson-preview,.experiment-preview{min-width:0;min-height:100%;padding:20px 22px;border:1px solid #dfe7ed;border-radius:12px;background:#fff}
-#e04LessonPreview>.chapter{display:none;margin:0;padding:0;border:0;box-shadow:none;background:transparent}
-#e04LessonPreview>.chapter.active{display:block}
-#e04LessonPreview>.chapter h2{font-size:19px;margin:0 0 9px}
-#e04LessonPreview>.chapter p{font-size:13px;line-height:1.85}
-#e04LessonPreview>.chapter img{max-width:100%;height:auto}
-.notebook-source{margin:16px 0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:0 16px}
-.notebook-source>summary{padding:14px 4px;color:#355b78;font-size:13px}
-.notebook-source>.chapter{border:0;padding:0 0 15px;margin:0;box-shadow:none}
-.notebook-source #nbCells{min-width:0}
-.notebook-source #nbCells>p{font-size:12px;line-height:1.75;color:#45617c;white-space:pre-wrap}
-.notebook-source #nbCells details{background:#fafcfd}
-.experiment-layout{display:grid;grid-template-columns:minmax(235px,285px) minmax(0,1fr);gap:16px;align-items:stretch;margin:16px 0}
-.experiment-sidebar{display:flex;flex-direction:column;gap:8px;min-width:0}
-.experiment-preview{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(260px,.95fr);align-items:center;gap:22px;min-width:0;padding:22px}
-.experiment-preview-copy{min-width:0}.experiment-preview-copy h3{font-size:21px;line-height:1.35;margin:10px 0 12px}
-.experiment-preview-description{font-size:14px;color:#425f73;line-height:1.75}
-.experiment-preview-focus{margin:16px 0;padding:11px 13px;background:#edf4fa;border-left:3px solid #83a8c9;font-size:13px;color:#36556c}
-.experiment-preview-media{min-width:0;margin:0}.experiment-preview-media img{width:100%;max-height:310px;aspect-ratio:16/9;object-fit:contain;border-radius:7px;display:block}
-.experiment-preview-media figcaption{font-size:11px;color:#617487;text-align:center;margin-top:8px}
-@media(max-width:900px){.hero-inner{grid-template-columns:1fr}.hero-media img{max-width:560px}.notebook-lesson-layout,.experiment-layout{grid-template-columns:1fr}.notebook-lesson-nav,.experiment-sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.notebook-lesson-preview,.experiment-preview{grid-template-columns:1fr}.experiment-preview-media img{max-height:250px}}
-@media(max-width:520px){.hero{padding:23px 18px}.tabs{padding:0 10px;overflow:auto}.tabs button{padding:15px 11px;white-space:nowrap}main{padding:18px 12px}.study-intro,.notebook-lesson-preview,.experiment-preview{padding:15px}.notebook-lesson-nav,.experiment-sidebar{grid-template-columns:1fr}.study-actions{justify-content:flex-start}}
-
-</style></head><body><div role="note" style="position:relative;z-index:50;padding:.4rem 1rem;text-align:center;background:#fef3c7;color:#713f12;font:600 13px/1.5 system-ui,sans-serif">DEV 预览版 · E02–E04 界面优化独立研发分支 · 非正式发布站点</div><header>MVAI Learning Center / 智能感知与自动驾驶技术 <span class="muted"> · 独立 E04 教学应用 / V1.0</span></header>
-<section class="hero">
-  <div class="hero-inner">
-    <div class="hero-copy">
-      <div class="eyebrow">ONE NOTEBOOK · THREE LEARNING WAYS <span class="edition-label">正式教学版</span></div>
-      <h1>E04 · YOLO 道路目标检测与视觉感知探索</h1>
-      <p>从晴天高速、城市交通到夜间雾天，理解目标检测、置信度、IoU/NMS、分辨率和模型规模。五个实验使用真实 YOLO26n/s 推理，优先 WebGPU，必要时回退 CPU WASM。</p>
-      <a class="btn primary hero-cta" href="#interactive" data-open="interactive">进入浏览器交互实验</a>
-    </div>
-    <figure class="hero-media">
-      <img src="../covers/e04.webp" alt="E04 YOLO 道路目标检测结果，展示道路车辆和检测框" loading="eager">
-    </figure>
-  </div>
-</section>
+</style><link rel="stylesheet" href="../course-experiment-ui.css"></head><body class="course-ui"><div id="mvai-dev-banner" style="position:sticky;top:0;z-index:99999;padding:7px 14px;background:#fff2cc;border-bottom:1px solid #e5c46b;color:#6b4b00;text-align:center;font:700 12px/1.4 system-ui">DEV 预览版 · E02–E04 界面优化 · 非正式发布网站</div><header>MVAI Learning Center / 智能感知与自动驾驶技术 <span class="muted"> · 独立 E04 教学应用 / V1.0</span></header>
+<section class="hero"><div class="hero-inner"><div><div class="eyebrow">ONE NOTEBOOK · THREE LEARNING WAYS <span class="edition-label">正式教学版</span></div><h1>E04 · YOLO 道路目标检测</h1><p>基于 YOLO26 预训练模型，学习道路目标检测、置信度、IoU/NMS、输入尺寸、模型规模与连续视频分析。</p><a class="btn primary" href="#interactive" data-open="interactive">进入浏览器交互实验</a></div><img src="../covers/e04.webp" alt="E04 YOLO 道路目标检测：真实交通场景与目标检测结果"></div></section>
 <nav class="tabs"><button data-mode="study" class="active">01 · 在线学习 Notebook</button><button data-mode="interactive">02 · 浏览器交互实验</button><button data-mode="practice">03 · 本地 / Kaggle 运行</button></nav><main>
-<section id="mode-study">
-<div class="study-page">
-  <article class="chapter study-intro">
-    <div class="section-head">
+<section id="mode-study" class="mode-section active">
+<div class="mvai-study-page">
+  <article class="mvai-study-intro">
+    <div class="mvai-section-head">
       <div>
         <p class="eyebrow">01 · ONLINE NOTEBOOK</p>
-        <h2>在线学习：从目标检测到连续视频分析</h2>
-        <p class="sub">五个教学单元按原有顺序组织，覆盖基础检测、置信度、IoU/NMS、性能比较和连续视频。选择左侧单元查看真实预实验结果；完整 Notebook 源码按需展开。</p>
+        <h2>在线学习：从基础检测到连续视频分析</h2>
+        <p>五个教学单元按学习顺序组织。左侧选择单元，右侧查看真实预实验图像、教学说明和探索重点；完整标准 Notebook 内容按需展开。</p>
       </div>
-      <div class="study-actions">
-        <button id="toggle" class="btn" type="button">展开全部 Python 代码</button>
-        <a class="btn primary" href="downloads/E04_YOLO_Object_Detection_V1.0.ipynb" download>下载标准 Notebook</a>
+      <div class="mvai-study-actions">
+        <button type="button" id="toggle" aria-expanded="false">展开完整 Notebook 内容与代码</button>
+        <a class="primary" href="downloads/E04_YOLO_Object_Detection_V1.0.ipynb" download>下载标准 Notebook</a>
       </div>
     </div>
-    <p class="note">先预测，再操作，再解释。下列检测对比图来自审核包中真实 Python 预实验；网页交互实验会重新执行 YOLO 模型，不使用这些图片冒充实时推理。</p>
-    <p id="nbStatus" class="muted" aria-live="polite">正在读取标准 Notebook…</p>
+    <div class="mvai-notice">先预测、再操作、最后解释。下列对比图来自审核包中的真实 Python 预实验；浏览器交互实验会重新执行 YOLO 模型，不使用这些图片冒充实时推理。</div>
+    <p class="mvai-status" id="nbStatus">正在读取标准 Notebook…</p>
   </article>
-  <div class="notebook-lesson-layout">
-    <nav class="notebook-lesson-nav" id="e04LessonNav" role="tablist" aria-label="E04 Notebook 教学单元">
-      <div class="chapter"><p class="muted">正在组织五个教学单元…</p></div>
+  <div class="mvai-notebook-layout" data-mvai-lesson-group>
+    <nav class="mvai-notebook-nav" role="tablist" aria-label="E04 Notebook 五个教学单元">
+      <div class="mvai-nav-heading">NOTEBOOK · 学习单元</div>
+      <button type="button" class="mvai-nav-item active" role="tab" aria-selected="true" aria-controls="notebookPreview" data-mvai-lesson-target="e041"><span class="number">01</span><strong>基础目标检测</strong><small>类别 · 位置 · 分数</small></button>
+      <button type="button" class="mvai-nav-item" role="tab" aria-selected="false" aria-controls="notebookPreview" data-mvai-lesson-target="e042"><span class="number">02</span><strong>置信度与误检漏检</strong><small>阈值 · 目标筛选</small></button>
+      <button type="button" class="mvai-nav-item" role="tab" aria-selected="false" aria-controls="notebookPreview" data-mvai-lesson-target="e043"><span class="number">03</span><strong>IoU 与 NMS</strong><small>重叠框 · 非极大值抑制</small></button>
+      <button type="button" class="mvai-nav-item" role="tab" aria-selected="false" aria-controls="notebookPreview" data-mvai-lesson-target="e044"><span class="number">04</span><strong>输入尺寸与模型规模</strong><small>320 / 640 / 960 · n / s</small></button>
+      <button type="button" class="mvai-nav-item" role="tab" aria-selected="false" aria-controls="notebookPreview" data-mvai-lesson-target="e045"><span class="number">05</span><strong>三段真实道路视频</strong><small>高速 · 城市 · 夜间雾天</small></button>
     </nav>
-    <div class="notebook-lesson-preview" id="e04LessonPreview">
-      <div class="chapter" id="e04-unit-1"><h2>实验 01 · 基础目标检测</h2><p>区别图像分类和目标检测。先肉眼数出道路参与者，再比较模型输出的类别、位置及分数。</p><div class="grid"><img src="e04-media/frames/A1.jpg" alt="A1 原图"><img src="e04-media/comparisons/A1-confidence.jpg" alt="A1 实测检测对比"></div><p>探索：切换 A1/B3，观察类别；只保留道路类，再显示全部 COCO 类，判断车内物体是否造成干扰。</p></div>
-<div class="chapter" id="e04-unit-2"><h2>实验 02 · 置信度与漏检、误检</h2><p>像调整录取分数线。提高阈值时，低分真目标也可能消失。</p><img style="width:100%" src="e04-media/comparisons/C1-confidence.jpg" alt="C1 实测置信度对照"><p>探索：保持模型和尺寸不变，比较 0.05、0.25、0.50、0.80；记录目标是否消失，而非只统计框数。</p></div>
-<div class="chapter" id="e04-unit-3"><h2>实验 03 · IoU 与 NMS</h2><p>两个预测框的交集除以并集；NMS 按分数保留候选。同类框重叠太多可能是重复检测，也可能是相邻目标。</p><img style="width:100%" src="e04-media/comparisons/B1-iou.jpg" alt="B1 实测 NMS 对照"><p>探索：先移动几何矩形计算 IoU，再关闭 NMS、改变阈值，观察真实候选框筛选。</p></div>
-<div class="chapter" id="e04-unit-4"><h2>实验 04 · 输入尺寸与模型规模</h2><div class="grid"><img src="e04-media/comparisons/A3-size.jpg" alt="A3 分辨率对照"><img src="e04-media/comparisons/C3-models.jpg" alt="C3 模型对照"></div><p>探索：固定模型改变 320/640/960；固定尺寸比较 n/s；查看相同场景下的实际推理耗时与真/假目标。框数不是准确率。</p></div>
-<div class="chapter" id="e04-unit-5"><h2>实验 05 · 三段真实道路视频</h2><div class="row"><button class="scene active" data-video="A">A · 晴天高速</button><button class="scene" data-video="B">B · 城市交通</button><button class="scene" data-video="C">C · 夜间雾天</button></div><video id="previewVideo" controls playsinline preload="metadata" style="width:100%;max-width:840px;display:block;margin-top:10px;background:#17212a" src="e04-media/videos/A.mp4"></video><p>原视频 25 FPS；浏览器实验可连续运行 YOLO 检测，左右同步展示原始画面和带检测框的结果，支持暂停、继续和停止。</p></div>
+    <section class="mvai-notebook-preview" id="notebookPreview" data-mvai-lesson-preview aria-live="polite">
+      <div class="mvai-lesson-count">学习单元 01 · 真实预实验结果</div>
+      <div class="chapter active" id="e041"><h2>实验 01 · 基础目标检测</h2><p>区别图像分类和目标检测。先肉眼数出道路参与者，再比较模型输出的类别、位置及分数。</p><div class="grid"><img src="e04-media/frames/A1.jpg" alt="A1 原图"><img src="e04-media/comparisons/A1-confidence.jpg" alt="A1 实测检测对比"></div><p>探索：切换 A1/B3，观察类别；只保留道路类，再显示全部 COCO 类，判断车内物体是否造成干扰。</p></div>
+<div class="chapter" id="e042"><h2>实验 02 · 置信度与漏检、误检</h2><p>像调整录取分数线。提高阈值时，低分真目标也可能消失。</p><img style="width:100%" src="e04-media/comparisons/C1-confidence.jpg" alt="C1 实测置信度对照"><p>探索：保持模型和尺寸不变，比较 0.05、0.25、0.50、0.80；记录目标是否消失，而非只统计框数。</p></div>
+<div class="chapter" id="e043"><h2>实验 03 · IoU 与 NMS</h2><p>两个预测框的交集除以并集；NMS 按分数保留候选。同类框重叠太多可能是重复检测，也可能是相邻目标。</p><img style="width:100%" src="e04-media/comparisons/B1-iou.jpg" alt="B1 实测 NMS 对照"><p>探索：先移动几何矩形计算 IoU，再关闭 NMS、改变阈值，观察真实候选框筛选。</p></div>
+<div class="chapter" id="e044"><h2>实验 04 · 输入尺寸与模型规模</h2><div class="grid"><img src="e04-media/comparisons/A3-size.jpg" alt="A3 分辨率对照"><img src="e04-media/comparisons/C3-models.jpg" alt="C3 模型对照"></div><p>探索：固定模型改变 320/640/960；固定尺寸比较 n/s；查看相同场景下的实际推理耗时与真/假目标。框数不是准确率。</p></div>
+<div class="chapter" id="e045"><h2>实验 05 · 三段真实道路视频</h2><div class="row"><button class="scene active" data-video="A">A · 晴天高速</button><button class="scene" data-video="B">B · 城市交通</button><button class="scene" data-video="C">C · 夜间雾天</button></div><video id="previewVideo" controls playsinline preload="metadata" style="width:100%;max-width:840px;display:block;margin-top:10px;background:#17212a" src="e04-media/videos/A.mp4"></video><p>原视频 25 FPS；浏览器实验可连续运行 YOLO 检测，左右同步展示原始画面和带检测框的结果，支持暂停、继续和停止。</p></div>
 
-    </div>
+    </section>
   </div>
-  <details class="notebook-source">
-    <summary>标准 Python Notebook · 源码与讲解（展开完整内容与代码）</summary>
-    <div class="chapter"><div id="nbCells"></div></div>
+  <details class="mvai-notebook-details" id="notebookDetails">
+    <summary>展开完整标准 Notebook 内容 · Markdown 讲解、Python 源码与保存输出</summary>
+    <div class="chapter" style="border:0;margin:0;padding:14px 16px;background:transparent">
+      <div id="nbCells"></div>
+    </div>
   </details>
 </div>
 </section>
-<section id="mode-interactive" hidden>
-<div class="interactive-page">
-  <div class="section-head">
-    <div><p class="eyebrow">02 · BROWSER INTERACTIVE</p><h2>浏览器交互实验</h2><p class="sub">五个独立实验页面，使用真实 YOLO26n/s 预训练模型在浏览器执行推理。无需安装 Python，不使用预计算检测结果代替实时推理。</p></div>
-  </div>
-  <div class="note">选择左侧实验查看教学重点和代表性画面，再进入原有浏览器交互页面。首次运行需加载模型。模型在浏览器本地执行；同源静态模型，无账号、无需安装 Python。模型推理、参数控制和素材均保持原样。</div>
-  <div class="experiment-layout" aria-label="E04 五项浏览器交互实验">
-    <div class="experiment-sidebar" id="e04ExperimentNav" role="tablist" aria-label="选择 E04 交互实验">
-      <button type="button" class="experiment-nav-item active" role="tab" data-e04-lab="1" aria-selected="true"><span>01</span><strong>基础目标检测</strong><small>类别 · 位置 · 目标数量</small></button>
-      <button type="button" class="experiment-nav-item" role="tab" data-e04-lab="2" aria-selected="false"><span>02</span><strong>置信度探索</strong><small>阈值 · 漏检与误检</small></button>
-      <button type="button" class="experiment-nav-item" role="tab" data-e04-lab="3" aria-selected="false"><span>03</span><strong>IoU 与 NMS</strong><small>重叠程度 · 重复框筛选</small></button>
-      <button type="button" class="experiment-nav-item" role="tab" data-e04-lab="4" aria-selected="false"><span>04</span><strong>分辨率与模型规模</strong><small>输入尺寸 · 推理耗时</small></button>
-      <button type="button" class="experiment-nav-item" role="tab" data-e04-lab="5" aria-selected="false"><span>05</span><strong>连续视频检测</strong><small>逐帧检测 · 时间轴</small></button>
-    </div>
-    <section class="experiment-preview" role="tabpanel" aria-live="polite">
-      <div class="experiment-preview-copy">
-        <p class="eyebrow">当前实验 · <span id="e04PreviewNumber">01</span></p>
-        <h3 id="e04PreviewTitle">基础目标检测</h3>
-        <p id="e04PreviewDescription" class="experiment-preview-description">先数画面中的车辆和行人，再比较模型输出的类别、位置与数量。</p>
-        <p class="experiment-preview-focus"><strong>本实验重点：</strong><span id="e04PreviewFocus">区分图像分类和目标检测，观察模型能否定位道路参与者。</span></p>
-        <a class="btn primary" id="e04PreviewOpen" href="interactive/e04.html?tab=1" target="_blank" rel="noopener">进入本实验</a>
+<section id="mode-interactive" class="mode-section" hidden>
+<div class="mvai-study-page">
+  <article class="mvai-study-intro">
+    <div class="mvai-section-head"><div><p class="eyebrow">02 · BROWSER INTERACTIVE LABS</p><h2>浏览器交互实验</h2><p>五个独立探索任务。选择任务查看实验重点和真实素材，再进入原有 YOLO 浏览器推理操作台。</p></div></div>
+    <div class="mvai-notice">首次运行需加载模型。YOLO 模型在浏览器本地执行，优先 WebGPU，必要时回退 CPU WASM；可使用内置素材，也可上传自己的图片和视频。</div>
+  </article>
+  <div class="mvai-experiment-layout" data-mvai-preview-group>
+    <nav class="mvai-experiment-sidebar" role="tablist" aria-label="选择 E04 浏览器实验">
+      <button type="button" class="mvai-experiment-nav-item active" role="tab" aria-selected="true" data-mvai-preview-item data-preview-id="detection" data-preview-title="01 · 基础目标检测" data-preview-description="先肉眼观察道路中的车辆和行人，再比较 YOLO 输出的类别、位置和置信度。" data-preview-focus="切换 A1/B3 场景，比较仅显示道路类与全部 COCO 类的差异。" data-preview-href="interactive/e04.html?tab=1" data-preview-image="e04-media/comparisons/A1-confidence.jpg" data-preview-alt="A1 道路图像的真实 YOLO 检测对比"><span class="number">01</span><strong>基础目标检测</strong><small>类别 · 位置 · 分数</small></button>
+      <button type="button" class="mvai-experiment-nav-item" role="tab" aria-selected="false" data-mvai-preview-item data-preview-id="confidence" data-preview-title="02 · 置信度与误检漏检" data-preview-description="调整置信度阈值，观察低分目标何时消失，以及阈值降低后会出现哪些干扰。" data-preview-focus="置信度不是校准概率；不要只看检测框数量，要结合原图判断漏检与误检。" data-preview-href="interactive/e04.html?tab=2" data-preview-image="e04-media/comparisons/C1-confidence.jpg" data-preview-alt="C1 真实道路场景置信度阈值对比"><span class="number">02</span><strong>置信度与误检漏检</strong><small>阈值 · 目标筛选</small></button>
+      <button type="button" class="mvai-experiment-nav-item" role="tab" aria-selected="false" data-mvai-preview-item data-preview-id="nms" data-preview-title="03 · IoU 与 NMS" data-preview-description="先通过几何矩形理解 IoU，再调整 NMS 阈值，观察模型候选框如何被筛选。" data-preview-focus="相邻车辆的预测框可能真实重叠；NMS 不是简单地把所有重叠框都删除。" data-preview-href="interactive/e04.html?tab=3" data-preview-image="e04-media/comparisons/B1-iou.jpg" data-preview-alt="B1 道路目标检测 IoU 与 NMS 对比"><span class="number">03</span><strong>IoU 与 NMS</strong><small>重叠框 · 非极大值抑制</small></button>
+      <button type="button" class="mvai-experiment-nav-item" role="tab" aria-selected="false" data-mvai-preview-item data-preview-id="scale" data-preview-title="04 · 输入尺寸与模型规模" data-preview-description="固定模型改变输入尺寸，或固定尺寸比较 YOLO26n 和 YOLO26s 的真实推理结果。" data-preview-focus="比较检测细节与耗时；检测框数量不代表准确率，硬件差异也会影响速度。" data-preview-href="interactive/e04.html?tab=4" data-preview-image="e04-media/comparisons/A3-size.jpg" data-preview-alt="A3 输入分辨率变化的目标检测结果"><span class="number">04</span><strong>输入尺寸与模型规模</strong><small>320 / 640 / 960 · n / s</small></button>
+      <button type="button" class="mvai-experiment-nav-item" role="tab" aria-selected="false" data-mvai-preview-item data-preview-id="video" data-preview-title="05 · 连续视频检测" data-preview-description="选择晴天高速、城市交通或夜间雾天视频，观察模型检测框随时间连续变化。" data-preview-focus="视频分析执行真实逐帧推理；支持暂停、继续、停止和时间轴回看。" data-preview-href="interactive/e04.html?tab=5" data-preview-image="e04-media/frames/B3.jpg" data-preview-alt="B3 城市道路视频场景"><span class="number">05</span><strong>连续视频检测</strong><small>晴天高速 · 城市 · 夜间雾天</small></button>
+    </nav>
+    <section class="mvai-experiment-preview" data-mvai-preview-panel role="tabpanel" aria-live="polite">
+      <div class="mvai-experiment-preview-copy">
+        <p class="eyebrow">当前实验 · 01</p>
+        <h3 data-preview-title>01 · 基础目标检测</h3>
+        <p data-preview-description>先肉眼观察道路中的车辆和行人，再比较 YOLO 输出的类别、位置和置信度。</p>
+        <p class="focus"><strong>本实验重点：</strong><span data-preview-focus>切换 A1/B3 场景，比较仅显示道路类与全部 COCO 类的差异。</span></p>
+        <a data-preview-link href="interactive/e04.html?tab=1">进入本实验</a>
       </div>
-      <figure class="experiment-preview-media">
-        <img id="e04PreviewImage" src="e04-media/comparisons/A1-confidence.jpg" alt="道路车辆基础目标检测真实对比结果" loading="eager">
-        <figcaption id="e04PreviewCaption">A1 · 真实 YOLO 预实验对比结果</figcaption>
-      </figure>
+      <figure class="mvai-experiment-preview-media"><img data-preview-image src="e04-media/comparisons/A1-confidence.jpg" alt="A1 道路图像的真实 YOLO 检测对比"><figcaption data-preview-caption>真实 Python 预实验结果 · 浏览器将重新执行模型推理</figcaption></figure>
     </section>
   </div>
 </div>
@@ -139,48 +78,9 @@ main{max-width:1380px;margin:0 auto;padding:26px clamp(18px,3vw,46px) 65px}
 jupyter notebook E04_YOLO_Object_Detection_V1.0.ipynb</pre></div><div><h3>方式 B · Kaggle</h3><p>将解压后的素材和权重作为数据集上传，Notebook 中设置 ROOT 和 WEIGHTS 为实际路径；GPU 可选。</p><a class="btn" href="downloads/E04_YOLO_Object_Detection_V1.0.ipynb" download>下载 Notebook</a><p>模型已预训练，不执行训练。依赖 ultralytics 8.4.219，CPU/CUDA 自动选择。</p></div></div></div></section></main>
 <footer>独立 E04 教学应用 · <a href="LICENSE">AGPL-3.0</a> · <a href="NOTICE.txt">模型与素材署名</a> · <a href="source/E04-source.zip">对应源代码</a> · <a href="e04-models/manifest.json">模型校验清单</a> · <a href="e04-media/data/sources.json">素材来源</a>。其他 Learning Center 项目许可保持不变。</footer>
 <script>
-const $=id=>document.getElementById(id);function mode(m){for(const n of ['study','interactive','practice'])$('mode-'+n).hidden=m!==n;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));history.replaceState(null,'','#'+m);}
-document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>mode(b.dataset.mode));
-const e04Lessons=[
- {id:1,title:"基础目标检测",description:"先数画面中的车辆和行人，再比较模型输出的类别、位置与数量。",focus:"区别图像分类和目标检测，观察模型能否定位道路参与者。",image:"e04-media/comparisons/A1-confidence.jpg",alt:"A1 道路图像的 YOLO 目标检测结果",caption:"A1 · 真实 YOLO 预实验对比结果"},
- {id:2,title:"置信度探索",description:"调整置信度阈值，观察低分目标被保留或过滤后的变化。",focus:"提高阈值时，哪些真实目标消失？降低阈值时又出现了哪些干扰？",image:"e04-media/comparisons/C1-confidence.jpg",alt:"C1 真实道路图像的置信度对比",caption:"C1 · 置信度阈值实测对照"},
- {id:3,title:"IoU 与 NMS",description:"先理解预测框交并比，再观察非极大值抑制如何筛选重叠候选框。",focus:"重叠多的框可能是重复检测，也可能是两辆相邻汽车；不能只看框数。",image:"e04-media/comparisons/B1-iou.jpg",alt:"B1 道路图像的 IoU 与 NMS 对照",caption:"B1 · IoU / NMS 实测对照"},
- {id:4,title:"分辨率与模型规模",description:"分别改变输入尺寸和模型规模，比较同一场景的检测结果与推理耗时。",focus:"固定一个条件再改变另一个条件，观察小目标、漏检和运行速度。",image:"e04-media/comparisons/A3-size.jpg",alt:"A3 输入分辨率对比结果",caption:"A3 · 不同输入尺寸的实测对比"},
- {id:5,title:"连续视频检测",description:"选择晴天高速、城市交通或夜间雾天视频，逐帧运行 YOLO 检测并查看时间轴。",focus:"观察检测框和类别随视频连续变化，并利用时间轴定位漏检。",image:"e04-media/frames/B3.jpg",alt:"城市交通视频中的道路车辆场景",caption:"B3 · 城市交通真实道路素材"}
-];
-function selectE04Lab(id){
- const item=e04Lessons.find(x=>x.id===Number(id))||e04Lessons[0];
- document.querySelectorAll("[data-e04-lab]").forEach(button=>{
-  const active=Number(button.dataset.e04Lab)===item.id;button.classList.toggle("active",active);button.setAttribute("aria-selected",String(active));
- });
- $("e04PreviewNumber").textContent=String(item.id).padStart(2,"0");
- $("e04PreviewTitle").textContent=item.title;
- $("e04PreviewDescription").textContent=item.description;
- $("e04PreviewFocus").textContent=item.focus;
- const img=$("e04PreviewImage");img.src=item.image;img.alt=item.alt;
- $("e04PreviewCaption").textContent=item.caption;
- $("e04PreviewOpen").href="interactive/e04.html?tab="+item.id;
-}
-document.querySelectorAll("[data-e04-lab]").forEach(button=>button.addEventListener("click",()=>selectE04Lab(button.dataset.e04Lab)));
-selectE04Lab(1);
-const e04LessonSections=[...document.querySelectorAll("#e04LessonPreview > .chapter")];
-const e04LessonNav=$("e04LessonNav");
-function selectE04Unit(id){
- e04LessonSections.forEach(section=>section.classList.toggle("active",section.id===id));
- e04LessonNav.querySelectorAll("[data-unit]").forEach(button=>{
-  const active=button.dataset.unit===id;button.classList.toggle("active",active);button.setAttribute("aria-selected",String(active));
- });
-}
-e04LessonNav.replaceChildren();
-e04LessonSections.forEach((section,index)=>{
- const button=document.createElement("button");button.type="button";button.className="lesson-nav-item";button.dataset.unit=section.id;button.setAttribute("role","tab");
- const number=document.createElement("span");number.textContent=String(index+1).padStart(2,"0");
- const title=document.createElement("strong");title.textContent=section.querySelector("h2")?.textContent.trim()||("实验 "+(index+1));
- const description=document.createElement("small");description.textContent=(section.querySelector("p")?.textContent||"查看实验内容与真实结果").slice(0,58);
- button.append(number,title,description);button.addEventListener("click",()=>selectE04Unit(section.id));e04LessonNav.append(button);
-});
-if(e04LessonSections.length)selectE04Unit(e04LessonSections[0].id);document.querySelectorAll('[data-open]').forEach(b=>b.onclick=e=>{e.preventDefault();mode(b.dataset.open)});if(['study','interactive','practice'].includes(location.hash.slice(1)))mode(location.hash.slice(1));
+const $=id=>document.getElementById(id);function mode(m){for(const n of ['study','interactive','practice']){const panel=$('mode-'+n);panel.hidden=m!==n;panel.classList.toggle('active',m===n);}document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));history.replaceState(null,'','#'+m);}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>mode(b.dataset.mode));document.querySelectorAll('[data-open]').forEach(b=>b.onclick=e=>{e.preventDefault();mode(b.dataset.open)});if(['study','interactive','practice'].includes(location.hash.slice(1)))mode(location.hash.slice(1));
 document.querySelectorAll('[data-video]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-video]').forEach(x=>x.classList.toggle('active',x===b));$('previewVideo').src='e04-media/videos/'+b.dataset.video+'.mp4';});
 fetch('downloads/E04_YOLO_Object_Detection_V1.0.ipynb').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(nb=>{for(const c of nb.cells){let d;if(c.cell_type==='code'){d=document.createElement('details');let s=document.createElement('summary');s.textContent='查看 Python 源码';d.append(s);let p=document.createElement('pre');p.textContent=c.source.join('');d.append(p);}else{d=document.createElement('p');d.style.whiteSpace='pre-wrap';d.textContent=c.source.join('');}$('nbCells').append(d);}$('nbStatus').textContent='已加载同一份标准 Notebook（'+nb.cells.length+' 个单元）';}).catch(e=>$('nbStatus').textContent='Notebook 加载失败，可通过下载链接获取：'+e.message);
-$('toggle').onclick=()=>{const d=[...document.querySelectorAll('#nbCells details')],open=d.some(x=>!x.open);d.forEach(x=>x.open=open);$('toggle').textContent=open?'折叠全部 Python 代码':'展开全部 Python 代码'};
-</script></body></html>
+$('toggle').onclick=()=>{const block=$('notebookDetails'),d=[...document.querySelectorAll('#nbCells details')],open=!block.open;block.open=open;d.forEach(x=>x.open=open);$('toggle').textContent=open?'折叠完整 Notebook 内容与代码':'展开完整 Notebook 内容与代码';$('toggle').setAttribute('aria-expanded',String(open));};
+</script><script src="../course-experiment-ui.js"></script></body></html>

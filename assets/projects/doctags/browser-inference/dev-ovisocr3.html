@@ -26,7 +26,7 @@ input[type=file]{max-width:320px}
 @media(max-width:850px){body{padding:14px}.grid{grid-template-columns:1fr}}
 </style>
 </head>
-<body><div role="note" style="position:relative;z-index:50;padding:.4rem 1rem;text-align:center;background:#fef3c7;color:#713f12;font:600 13px/1.5 system-ui,sans-serif">DEV 预览版 · E02–E04 界面优化独立研发分支 · 非正式发布站点</div>
+<body><div id="mvai-dev-banner" style="position:sticky;top:0;z-index:99999;padding:7px 14px;background:#fff2cc;border-bottom:1px solid #e5c46b;color:#6b4b00;text-align:center;font:700 12px/1.4 system-ui">DEV 预览版 · E02–E04 界面优化 · 非正式发布网站</div>
 <h1>MVAI · OvisOCR3 0.8B 浏览器 WebGPU 独立验收</h1>
 <p class="small" style="margin-top:0">测试页面版本：2026-11-07-p1 · Decoder 性能优化与分阶段计时</p>
 <p>独立测试页，不修改正式页面。模型运行前必须先完成官方 BF16 权重转换、组件一致性验证，并将 ONNX bundle 上传至 MVAI Hugging Face 仓库。此页只加载经过验证的固定 commit，不接受 main 浮动版本。</p>
