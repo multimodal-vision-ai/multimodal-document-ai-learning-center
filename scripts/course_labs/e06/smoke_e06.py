@@ -141,7 +141,8 @@ def main() -> None:
             assert page.locator("#lesson-setup .lesson-task").count() == 1
             assert page.locator("#lesson-setup .lesson-links a").count() >= 1
             assert page.locator("#lesson-setup .lesson-notebook-details:not([open])").count() == 1
-            assert page.locator("#lesson-setup .nb-cell").count() == 0, "full Notebook cells should be collapsed by default"
+            assert page.locator("#lesson-setup .nb-cell").count() == 7, "the active lesson source should be prepared in the DOM"
+            assert not page.locator("#lesson-setup .lesson-content").is_visible(), "full Notebook cells should be hidden until expanded"
             assert sum(int(b.get_attribute("data-cell-count")) for b in nav.all()) == 55
             assert sum(int(b.get_attribute("data-markdown-count")) for b in nav.all()) == 29
             assert sum(int(b.get_attribute("data-code-count")) for b in nav.all()) == 26
@@ -205,7 +206,8 @@ def main() -> None:
                 if lesson_id == "delivery":
                     assert page.locator("#lesson-delivery .lesson-asset-item").count() == 4
                 page.locator("#notebookLessonPreview details.lesson-notebook-details > summary").click()
-                assert page.locator("#notebookLessonPreview .nb-cell").count() == 0, "closing a lesson should hide its full Notebook source"
+                assert page.locator("#notebookLessonPreview .nb-cell").count() == cell_count
+                assert not page.locator("#notebookLessonPreview .lesson-content").is_visible(), "closed lesson source should not be visible"
             assert sorted(observed_indices) == list(range(55)), f"all 55 Notebook cells must appear exactly once across the six units: {observed_indices}"
             assert any("13,221 行" in item for item in log_summaries), f"long saved training log was not preserved: {log_summaries}"
 
@@ -216,7 +218,7 @@ def main() -> None:
             assert page.locator("#notebookLessonPreview .nb-code-cell details[open]").count() == setup_code_count
             page.locator("#toggle-codes").click()
             assert page.locator("#notebookLessonPreview details.lesson-notebook-details:not([open])").count() == 1
-            assert page.locator("#notebookLessonPreview .nb-cell").count() == 0
+            assert not page.locator("#notebookLessonPreview .lesson-content").is_visible()
             desktop_overflow = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
             assert desktop_overflow <= 2, f"desktop Notebook layout has horizontal overflow: {desktop_overflow}px"
 
