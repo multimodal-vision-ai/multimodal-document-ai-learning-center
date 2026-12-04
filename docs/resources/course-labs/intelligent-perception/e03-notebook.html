@@ -29,20 +29,132 @@ main{max-width:1380px;margin:0 auto;padding:26px clamp(18px,3vw,46px) 65px}
 .practice-card h2{font-size:19px;margin-top:0}.practice-card p,.practice-card li{font-size:13px;line-height:1.85;color:#526f88}
 .practice-card pre{background:#f4f7fa;border-radius:8px;padding:14px;white-space:pre-wrap;font-size:12px}
 @media(max-width:900px){.hero-inner{grid-template-columns:1fr}.hero-img{max-width:560px}.practice-grid{grid-template-columns:1fr}}
+
+/* E03 V2.1 · E06-aligned compact learning layout */
+.hero{padding:34px clamp(18px,4vw,64px) 28px}
+.hero-inner{max-width:1260px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:35px;align-items:center}
+.hero-copy{min-width:0}.hero h1{font-size:clamp(26px,3.2vw,38px);line-height:1.25;margin:8px 0 10px}
+.hero p{max-width:900px;color:#526a7d;font-size:14px;line-height:1.8;margin:0 0 17px}
+.hero-media{margin:0;min-width:0}.hero-img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border:1px solid #dce5ee;border-radius:12px;box-shadow:0 6px 15px #233e5b13}
+.edition-label{font-size:10px;letter-spacing:0;color:#71869a;margin-left:6px}
+.hero-cta{display:inline-flex;align-items:center;justify-content:center;border-radius:7px;background:#1767ac;color:#fff!important;padding:9px 14px;font-size:12px;font-weight:800;text-decoration:none}
+.learning-tabs{position:sticky;top:0;z-index:30}
+main{max-width:1380px;margin:0 auto;padding:26px clamp(18px,3vw,46px) 65px}
+.study-page,.interactive-page{max-width:100%;min-width:0}
+.study-intro,.interactive-page .notice{background:#fff;border:1px solid #dfe7ed;border-radius:12px;padding:18px 22px;margin:0 0 16px}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+.section-head h2{font-size:19px;line-height:1.4;margin:2px 0 5px}
+.section-head .sub{font-size:12px;line-height:1.7;max-width:760px;margin:0}
+.study-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap}
+.study-actions .btn{font-size:11px;padding:7px 10px}
+.study-intro .notice,.notice{padding:8px 10px;margin:9px 0;font-size:11px;line-height:1.65}
+#notebook-status{font-size:10px;color:#687d8e;margin:6px 2px 0}
+.notebook-lesson-layout{display:grid;grid-template-columns:minmax(235px,285px) minmax(0,1fr);gap:16px;align-items:stretch;margin:16px 0}
+.notebook-lesson-nav{display:flex;flex-direction:column;gap:8px;min-width:0;position:static;max-height:none;overflow:visible;padding:0;border:0;background:transparent}
+.lesson-nav-item,.experiment-nav-item{display:grid;grid-template-columns:38px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;width:100%;min-height:66px;padding:10px 12px;text-align:left;border:1px solid #dfe7ed;border-radius:9px;background:#fff;color:#23445a;cursor:pointer}
+.lesson-nav-item>span,.experiment-nav-item>span{grid-row:1 / span 2;display:grid;place-items:center;width:34px;height:34px;border-radius:8px;background:#eaf3fa;color:#1767ac;font-size:12px;font-weight:850}
+.lesson-nav-item strong,.experiment-nav-item strong{font-size:12px;line-height:1.4}
+.lesson-nav-item small,.experiment-nav-item small{font-size:10px;line-height:1.4;color:#60798a}
+.lesson-nav-item:hover,.experiment-nav-item:hover{border-color:#9bbbd2}
+.lesson-nav-item.active,.experiment-nav-item.active{border-color:#1767ac;background:#f1f7fb;box-shadow:inset 3px 0 0 #1767ac}
+.notebook-lesson-preview,.experiment-preview{min-width:0;min-height:100%;padding:20px 22px;border:1px solid #dfe7ed;border-radius:12px;background:#fff}
+#lessonPreview>.chapter{display:none;margin:0;padding:0;border:0;box-shadow:none;background:transparent}
+#lessonPreview>.chapter.active{display:block}
+#lessonPreview>.chapter h2{font-size:19px;margin:0 0 9px}
+#lessonPreview>.chapter p,#lessonPreview>.chapter li{font-size:13px;line-height:1.85}
+#lessonPreview>.chapter .grid{gap:12px}
+#lessonPreview>.chapter .code-fold{margin:12px 0}
+.experiment-layout{display:grid;grid-template-columns:minmax(235px,285px) minmax(0,1fr);gap:16px;align-items:stretch;margin:16px 0}
+.experiment-sidebar{display:flex;flex-direction:column;gap:8px;min-width:0}
+.experiment-preview{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(260px,.95fr);align-items:center;gap:22px;min-width:0;padding:22px}
+.experiment-preview-copy{min-width:0}.experiment-preview-copy h3{font-size:21px;line-height:1.35;margin:10px 0 12px}
+.experiment-preview-description{font-size:14px;color:#425f73;line-height:1.75}
+.experiment-preview-focus{margin:16px 0;padding:11px 13px;background:#edf4fa;border-left:3px solid #83a8c9;font-size:13px;color:#36556c}
+.experiment-preview-media{min-width:0;margin:0}.experiment-preview-media img{width:100%;max-height:310px;aspect-ratio:16/9;object-fit:contain;border-radius:7px;display:block}
+.experiment-preview-media figcaption{font-size:11px;color:#617487;text-align:center;margin-top:8px}
+@media(max-width:900px){.hero-inner{grid-template-columns:1fr}.hero-img{max-width:560px}.notebook-lesson-layout,.experiment-layout{grid-template-columns:1fr}.notebook-lesson-nav,.experiment-sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.notebook-lesson-preview,.experiment-preview{grid-template-columns:1fr}.experiment-preview-media img{max-height:250px}}
+@media(max-width:520px){.hero{padding:23px 18px}.learning-tabs{padding:0 10px;overflow:auto}.learning-tabs a{padding:15px 11px;white-space:nowrap}main{padding:18px 12px}.study-intro,.notebook-lesson-preview,.experiment-preview{padding:15px}.notebook-lesson-nav,.experiment-sidebar{grid-template-columns:1fr}.study-actions{justify-content:flex-start}}
+
 </style></head><body>
 <header><strong>MVAI Learning Center / 智能感知与自动驾驶技术</strong><a href="index.html">返回课程首页</a></header>
-<section class="hero"><div class="hero-inner"><div><div class="eyebrow">ONE NOTEBOOK · THREE LEARNING WAYS</div><h1>E03 · Advanced Lane Finding V2.0</h1><p>从真实道路视频出发，学习相机标定、HLS / Sobel、透视变换、滑动窗口与二次曲线拟合。沿用 E01、E02 的统一学习界面：先读 Notebook，再进入浏览器交互实验，最后下载到本地或 Kaggle。</p><div class="chips"><span class="chip">5 个实验</span><span class="chip">18 项探索任务</span><span class="chip">3 段真实视频</span><span class="chip">CPU 即可运行</span></div></div><img class="hero-img" src="e03-media/scene-straight-original.jpg" alt="E03 直道车道线检测结果"></div></section>
+<section class="hero">
+<div class="hero-inner">
+  <div class="hero-copy">
+    <div class="eyebrow">ONE NOTEBOOK · THREE LEARNING WAYS <span class="edition-label">正式教学版</span></div>
+    <h1>E03 · Advanced Lane Finding V2.0</h1>
+    <p>从真实道路视频出发，学习相机标定、HLS / Sobel、透视变换、滑动窗口与二次曲线拟合。沿用统一学习方式：先读 Notebook，再进入浏览器交互实验，最后下载到本地或 Kaggle。</p>
+    <a class="hero-cta" id="hero-interact" href="#interactive">进入浏览器交互实验</a>
+  </div>
+  <figure class="hero-media">
+    <img class="hero-img" src="covers/e03.jpg" alt="E03 高级车道线检测弯道场景与拟合结果" loading="eager">
+  </figure>
+</div>
+</section>
 <nav class="learning-tabs" aria-label="三种学习方式"><a class="active" href="#notebook" data-mode="study">01 · 在线学习 Notebook</a><a href="#interactive" data-mode="interactive">02 · 浏览器交互实验</a><a href="#practice" data-mode="practice">03 · 本地 / Kaggle 运行</a></nav>
-<main><section class="mode-section active" id="mode-study"><div class="study-toolbar"><span id="notebook-status">读取 E03 标准 Notebook 中…</span><button id="toggle-code" type="button">展开全部代码</button><a href="downloads/E03_Advanced_Lane_Finding_V2.0.ipynb" download>下载 .ipynb</a></div><div class="layout"><aside class="toc"><h3>实验导航</h3><a href="#e031">01 相机标定</a><a href="#e032">02 颜色与梯度</a><a href="#e033">03 透视变换</a><a href="#e034">04 像素搜索与拟合</a><a href="#e035">05 曲率与视频</a><a href="#video-lab">三段真实视频</a><a href="#limits">算法局限与课后探索</a></aside><div>
-<section class="chapter" id="e031"><h2>实验 E03-01 · 相机标定与图像畸变校正</h2><p>使用 20 张棋盘格图片，检测 9×6 内角点并计算相机内参与畸变系数。Notebook 会逐张报告检测状态。</p><div class="grid"><figure class="figure"><img src="e03-media/calibration-corners.jpg" alt="棋盘格角点检测"><figcaption>实际角点检测结果</figcaption></figure><figure class="figure"><img src="e03-media/final-single-image.jpg" alt="道路车道线处理"><figcaption>后续道路处理结果</figcaption></figure></div><h3>探索任务（3项）</h3><ul><li>改变参与标定的图片数量，比较重投影 RMS。</li><li>比较传统角点检测与 SB 角点检测。</li><li>改变 alpha，观察有效视野和图像边缘。</li></ul></section>
+<main><section class="mode-section active" id="mode-study">
+<div class="study-page">
+  <article class="card study-intro">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">01 · ONLINE NOTEBOOK</p>
+        <h2>在线学习：高级车道线检测</h2>
+        <p class="sub">五个核心实验按原教学顺序组织，另含三段真实视频对比与算法局限。选择左侧单元查看原有讲解、图示和探索任务；Python 代码按需展开。</p>
+      </div>
+      <div class="study-actions">
+        <span id="notebook-status" class="sub" aria-live="polite">读取 E03 标准 Notebook 中…</span>
+        <button id="toggle-code" class="btn" type="button">展开全部代码</button>
+        <a class="btn primary" href="downloads/E03_Advanced_Lane_Finding_V2.0.ipynb" download>下载标准 Notebook</a>
+      </div>
+    </div>
+    <div class="notice">默认只展示当前教学单元，避免所有实验内容连续堆叠。切换单元不会改变 Notebook 内容、真实视频素材或已保存的运行结果。</div>
+  </article>
+  <div class="notebook-lesson-layout">
+    <nav class="notebook-lesson-nav" id="notebook-lesson-nav" role="tablist" aria-label="E03 Notebook 教学单元">
+      <div class="card"><p class="sub">正在组织教学单元…</p></div>
+    </nav>
+    <div class="notebook-lesson-preview" id="lessonPreview">
+      <section class="chapter" id="e031"><h2>实验 E03-01 · 相机标定与图像畸变校正</h2><p>使用 20 张棋盘格图片，检测 9×6 内角点并计算相机内参与畸变系数。Notebook 会逐张报告检测状态。</p><div class="grid"><figure class="figure"><img src="e03-media/calibration-corners.jpg" alt="棋盘格角点检测"><figcaption>实际角点检测结果</figcaption></figure><figure class="figure"><img src="e03-media/final-single-image.jpg" alt="道路车道线处理"><figcaption>后续道路处理结果</figcaption></figure></div><h3>探索任务（3项）</h3><ul><li>改变参与标定的图片数量，比较重投影 RMS。</li><li>比较传统角点检测与 SB 角点检测。</li><li>改变 alpha，观察有效视野和图像边缘。</li></ul></section>
 <section class="chapter" id="e032"><h2>实验 E03-02 · 颜色空间与梯度阈值提取</h2><p>将道路像素转换到 HLS 颜色空间，并计算 Sobel X 梯度。通过颜色和梯度阈值融合，形成车道线候选二值图。</p><div class="grid"><figure class="figure"><img src="e03-media/threshold-binary.png" alt="车道线二值候选图"><figcaption>颜色与梯度融合后的二值候选图</figcaption></figure><figure class="figure"><img src="e03-media/scene-complex-binary.png" alt="复杂弯道二值提取"><figcaption>复杂弯道中的候选像素</figcaption></figure></div><h3>探索任务（4项）</h3><ul><li>调整黄色车道线 HLS 阈值。</li><li>调整 Sobel X 梯度阈值。</li><li>比较 AND / OR 融合策略。</li><li>使用同一组阈值观察三种光照与道路场景。</li></ul></section>
 <section class="chapter" id="e033"><h2>实验 E03-03 · 透视变换与道路俯视图构建</h2><p>利用源点和目标点计算单应性矩阵，将驾驶视角转换为近似俯视视角。</p><div class="grid"><figure class="figure"><img src="e03-media/perspective-bird-eye.png" alt="道路俯视图"><figcaption>实际透视变换结果</figcaption></figure><figure class="figure"><img src="e03-media/scene-curve-bird-eye.png" alt="弯道俯视图"><figcaption>弯道视频帧的俯视变换</figcaption></figure></div><h3>探索任务（3项）</h3><ul><li>改变源点顶部位置。</li><li>改变目标区域宽度。</li><li>比较同一组透视坐标在三段视频中的表现。</li></ul></section>
 <section class="chapter" id="e034"><h2>实验 E03-04 · 车道线像素搜索与二次曲线拟合</h2><p>先对俯视二值图进行直方图统计，再通过滑动窗口逐层搜索左右车道线像素，最后使用二次多项式拟合。</p><div class="grid"><figure class="figure"><img src="e03-media/sliding-window-fit.png" alt="滑动窗口与曲线拟合"><figcaption>滑动窗口搜索与拟合</figcaption></figure><figure class="figure"><img src="e03-media/scene-straight-sliding-fit.png" alt="直道像素搜索"><figcaption>直道场景的候选像素</figcaption></figure></div><p>拟合模型：<code>x(y) = Ay² + By + C</code></p><h3>探索任务（4项）</h3><ul><li>调整滑动窗口数量。</li><li>调整搜索窗口宽度。</li><li>调整每个窗口的最少像素数。</li><li>比较全图滑动窗口搜索与上一帧曲线附近搜索。</li></ul></section>
 <section class="chapter" id="e035"><h2>实验 E03-05 · 道路曲率、车辆偏移与连续视频检测</h2><p>将前四个实验连接为完整处理流程，计算近似道路曲率和车辆横向偏移，并观察连续视频中的逐帧检测与简单 EMA 平滑。</p><div class="grid"><figure class="figure"><img src="e03-media/final-single-image.jpg" alt="完整单帧检测"><figcaption>单帧车道区域、曲率和车辆偏移估计</figcaption></figure><figure class="figure"><img src="e03-media/scene-complex-result.jpg" alt="复杂弯道检测"><figcaption>复杂弯道的实际检测结果</figcaption></figure></div><h3>探索任务（4项）</h3><ul><li>改变车道宽度假设，观察米制结果。</li><li>改变二次曲线系数，观察曲率变化。</li><li>比较不同 EMA 参数的时序平滑效果。</li><li>切换三段视频，比较检测表现和失败案例。</li></ul></section>
 <section class="chapter" id="video-lab"><h2>05 · 三段真实道路视频 · 原始画面与检测结果</h2><p>视频由 Notebook 中的 OpenCV 算法实际处理生成。每个场景提供原始画面与检测结果同步对比，以及单独的处理结果视频。</p><div class="video-tabs"><button class="scene-btn active" data-scene="straight">直道 · solidWhiteRight</button><button class="scene-btn" data-scene="curve">弯道 · project_video</button><button class="scene-btn" data-scene="complex">复杂弯道 · harder_challenge</button></div><div class="video-grid"><div><div class="video-label">原始画面 / 检测结果同步对比</div><video id="compare" controls playsinline preload="metadata"><source src="e03-media/videos/straight-compare.mp4" type="video/mp4"></video></div><div><div class="video-label">单独检测结果</div><video id="processed" controls playsinline preload="metadata"><source src="e03-media/videos/straight-processed.mp4" type="video/mp4"></video></div></div><p class="status" id="status">当前：直道场景；每段默认展示约 8 秒。Notebook 可切换完整视频处理。</p><div class="note">视频没有人工车道线 Ground Truth。几何检查通过率不等于识别准确率。请同时观察误检、漏检和曲线不合理的情况。</div></section>
 <section class="chapter" id="limits"><h2>算法局限与课后思考探索</h2><ul><li>固定颜色阈值可能受到阴影、强光和路面颜色影响。</li><li>透视变换参数与摄像机视角和安装位置有关。</li><li>滑动窗口可能把护栏、道路接缝和其他标线当成车道线。</li><li>二次曲线不能表达所有道路几何形状。</li><li>连续视频需要考虑时间信息，但历史结果也可能造成错误延续。</li></ul><div class="note"><strong>课后思考：复杂道路为什么检测失败？</strong> harder_challenge 场景中的车道边界漂移和误选现象是本课程有意保留的真实失败案例。请学生选取失败时间点，结合原图、二值图、俯视图和拟合曲线，分析阴影干扰、候选像素污染、透视参数和二次曲线模型，并提出一种可验证的改进思路。</div><div class="note">曲率与车辆偏移采用车道宽度 3.7 m、纵向观察范围 30 m 的教学尺度假设，不是道路实测值。本实验仅用于理解经典计算机视觉方法，不用于自动驾驶安全决策。</div></section>
-</div></div></section>
-<section class="mode-section" id="mode-interactive"><div class="chapter"><h2>02 · 浏览器交互实验</h2><p>修改阈值、透视区域和滑动窗口参数，立即观察候选像素与搜索区域变化。所有处理在浏览器本地执行，不需要 Python。</p><iframe class="lab-frame" id="e03-lab-frame" title="E03 浏览器交互实验" loading="lazy" src="interactive/e03.html?embed=1&v=20261124c"></iframe></div></section>
+
+    </div>
+  </div>
+</div>
+</section>
+<section class="mode-section" id="mode-interactive">
+<div class="interactive-page">
+  <div class="section-head">
+    <div><p class="eyebrow">02 · BROWSER INTERACTIVE</p><h2>浏览器交互实验</h2><p class="sub">五个交互单元覆盖相机标定、颜色与梯度、透视变换、像素搜索与拟合、连续视频。原有 OpenCV 教学素材和参数控制保持不变。</p></div>
+  </div>
+  <div class="notice">选择左侧实验查看对应教学重点和真实处理结果，再进入原有交互页面。交互页面通过链接定位到对应实验标签，不改动算法实现。</div>
+  <div class="experiment-layout" aria-label="E03 五项浏览器交互实验">
+    <div class="experiment-sidebar" id="e03ExperimentNav" role="tablist" aria-label="选择 E03 交互实验">
+      <button type="button" class="experiment-nav-item active" role="tab" data-e03-lab="calibration" aria-selected="true"><span>01</span><strong>相机标定</strong><small>棋盘格 · 畸变校正</small></button>
+      <button type="button" class="experiment-nav-item" role="tab" data-e03-lab="threshold" aria-selected="false"><span>02</span><strong>颜色与梯度</strong><small>HLS · Sobel 阈值</small></button>
+      <button type="button" class="experiment-nav-item" role="tab" data-e03-lab="perspective" aria-selected="false"><span>03</span><strong>透视变换</strong><small>源点与目标点 · 俯视图</small></button>
+      <button type="button" class="experiment-nav-item" role="tab" data-e03-lab="windows" aria-selected="false"><span>04</span><strong>像素搜索与拟合</strong><small>滑动窗口 · 二次曲线</small></button>
+      <button type="button" class="experiment-nav-item" role="tab" data-e03-lab="video" aria-selected="false"><span>05</span><strong>连续视频</strong><small>三段道路 · 同步对比</small></button>
+    </div>
+    <section class="experiment-preview" role="tabpanel" aria-live="polite">
+      <div class="experiment-preview-copy">
+        <p class="eyebrow">当前实验 · <span id="e03PreviewNumber">01</span></p>
+        <h3 id="e03PreviewTitle">相机标定与畸变校正</h3>
+        <p id="e03PreviewDescription" class="experiment-preview-description">使用棋盘格角点估计相机内参与畸变参数，理解相机标定的作用。</p>
+        <p class="experiment-preview-focus"><strong>本实验重点：</strong><span id="e03PreviewFocus">改变标定图片数量和 alpha，观察重投影误差与有效视野变化。</span></p>
+        <a class="btn primary" id="e03PreviewOpen" href="interactive/e03.html?tab=calibration" target="_blank" rel="noopener">进入本实验</a>
+      </div>
+      <figure class="experiment-preview-media">
+        <img id="e03PreviewImage" src="e03-media/calibration-corners.jpg" alt="棋盘格角点检测结果" loading="eager">
+        <figcaption id="e03PreviewCaption">实际棋盘格角点检测结果</figcaption>
+      </figure>
+    </section>
+  </div>
+</div>
+</section>
 <section class="mode-section" id="mode-practice"><div class="chapter"><h2>03 · 本地 / Kaggle 运行</h2><p>下载同一份标准 Notebook 和完整素材包。学生可以在本地 Jupyter / VS Code 或 Kaggle 中重复运行五个实验。</p><div class="practice-grid"><article class="practice-card"><h2>方式 A · 本地 Python / VS Code</h2><p>解压实验包，保持 Notebook、代码和 data/e03 目录结构不变，然后在已有 Python 环境中打开 Notebook。</p><a class="practice-btn" href="downloads/E03_Advanced_Lane_Finding_V2.0.ipynb" download>下载标准 Notebook</a><pre>unzip MVAI_E03_Advanced_Lane_Finding_V2.0.zip
 cd MVAI_E03_Advanced_Lane_Finding_V2.0
 pip install -r requirements.txt
@@ -61,6 +173,46 @@ const tabs=[...document.querySelectorAll(".learning-tabs a")];
 const modes={study:"mode-study",interactive:"mode-interactive",practice:"mode-practice"};
 function selectMode(mode){Object.entries(modes).forEach(([k,id])=>document.getElementById(id).classList.toggle("active",k===mode));tabs.forEach(t=>t.classList.toggle("active",t.dataset.mode===mode));}
 tabs.forEach(t=>t.addEventListener("click",e=>{e.preventDefault();selectMode(t.dataset.mode);}));
+document.getElementById("hero-interact").addEventListener("click",e=>{e.preventDefault();selectMode("interactive");});
+const notebookSections=[...document.querySelectorAll("#lessonPreview > .chapter")];
+const notebookNav=document.getElementById("notebook-lesson-nav");
+function selectNotebookUnit(id){
+ notebookSections.forEach(section=>section.classList.toggle("active",section.id===id));
+ notebookNav.querySelectorAll("[data-unit]").forEach(button=>{
+  const active=button.dataset.unit===id;button.classList.toggle("active",active);button.setAttribute("aria-selected",String(active));
+ });
+}
+notebookNav.replaceChildren();
+notebookSections.forEach((section,index)=>{
+ const button=document.createElement("button");button.type="button";button.className="lesson-nav-item";button.dataset.unit=section.id;button.setAttribute("role","tab");
+ const number=document.createElement("span");number.textContent=String(index+1).padStart(2,"0");
+ const title=document.createElement("strong");title.textContent=section.querySelector("h2")?.textContent.trim()||("教学单元 "+(index+1));
+ const firstParagraph=section.querySelector("p,li");const description=document.createElement("small");description.textContent=(firstParagraph?.textContent||"查看本单元教学内容").slice(0,58);
+ button.append(number,title,description);button.addEventListener("click",()=>selectNotebookUnit(section.id));notebookNav.append(button);
+});
+if(notebookSections.length)selectNotebookUnit(notebookSections[0].id);
+const e03Labs=[
+ {id:"calibration",title:"相机标定与畸变校正",description:"使用棋盘格角点估计相机内参与畸变参数，理解相机标定对后续道路测量的作用。",focus:"改变标定图片数量和 alpha，观察重投影误差与有效视野变化。",image:"e03-media/calibration-corners.jpg",alt:"棋盘格角点检测结果",caption:"实际棋盘格角点检测结果"},
+ {id:"threshold",title:"颜色空间与梯度阈值",description:"将道路像素转换到 HLS 颜色空间并计算 Sobel X 梯度，融合阈值生成车道线候选二值图。",focus:"改变 HLS 和梯度阈值，比较 AND / OR 融合策略在不同光照下的表现。",image:"e03-media/threshold-binary.png",alt:"颜色与梯度融合后的车道线二值图",caption:"实际颜色与梯度阈值结果"},
+ {id:"perspective",title:"透视变换与道路俯视图",description:"利用源点和目标点计算单应性矩阵，将驾驶视角转换为近似俯视视角。",focus:"调整源点位置与目标区域宽度，比较直道和弯道视频中的几何效果。",image:"e03-media/perspective-bird-eye.png",alt:"道路透视变换俯视图",caption:"实际透视变换结果"},
+ {id:"windows",title:"车道像素搜索与曲线拟合",description:"通过直方图和滑动窗口逐层搜索左右车道线像素，再使用二次多项式拟合。",focus:"调整窗口数量、搜索宽度和最少像素数，观察候选像素与拟合曲线。",image:"e03-media/sliding-window-fit.png",alt:"滑动窗口搜索与二次曲线拟合结果",caption:"实际滑动窗口与曲线拟合结果"},
+ {id:"video",title:"连续视频检测",description:"切换直道、普通弯道和复杂弯道，比较原始画面与 OpenCV 检测结果的连续变化。",focus:"复杂弯道中的边界漂移和误选现象被保留，供分析失败原因。",image:"e03-media/scene-complex-result.jpg",alt:"复杂弯道中的车道线检测结果",caption:"复杂弯道真实检测结果"}
+];
+function selectE03Lab(id){
+ const item=e03Labs.find(x=>x.id===id)||e03Labs[0];
+ document.querySelectorAll("[data-e03-lab]").forEach(button=>{
+  const active=button.dataset.e03Lab===item.id;button.classList.toggle("active",active);button.setAttribute("aria-selected",String(active));
+ });
+ document.getElementById("e03PreviewNumber").textContent=String(e03Labs.indexOf(item)+1).padStart(2,"0");
+ document.getElementById("e03PreviewTitle").textContent=item.title;
+ document.getElementById("e03PreviewDescription").textContent=item.description;
+ document.getElementById("e03PreviewFocus").textContent=item.focus;
+ const img=document.getElementById("e03PreviewImage");img.src=item.image;img.alt=item.alt;
+ document.getElementById("e03PreviewCaption").textContent=item.caption;
+ document.getElementById("e03PreviewOpen").href="interactive/e03.html?tab="+item.id;
+}
+document.querySelectorAll("[data-e03-lab]").forEach(button=>button.addEventListener("click",()=>selectE03Lab(button.dataset.e03Lab)));
+selectE03Lab("calibration");
 const nbName="E03_Advanced_Lane_Finding_V2.0.ipynb";
 const chapterMap=[["E03-01","e031"],["E03-02","e032"],["E03-03","e033"],["E03-04","e034"],["E03-05","e035"]];
 fetch("downloads/"+nbName,{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json()}).then(nb=>{
@@ -79,15 +231,6 @@ fetch("downloads/"+nbName,{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("HTT
  }
  document.getElementById("notebook-status").textContent="E03 标准 Notebook · "+nb.cells.length+" 个单元格 · "+n+" 个 Python 代码单元";
 }).catch(err=>document.getElementById("notebook-status").textContent="Notebook 加载失败："+err.message);
-const labFrame=document.getElementById("e03-lab-frame");
-labFrame.addEventListener("load",()=>{
- try{
-  const doc=labFrame.contentDocument;
-  const resize=()=>{if(doc&&doc.body){const h=Math.max(720,doc.body.scrollHeight+18);if(Math.abs(labFrame.clientHeight-h)>20)labFrame.style.height=h+"px";}};
-  resize();
-  if(typeof ResizeObserver!=="undefined"&&doc.body)new ResizeObserver(resize).observe(doc.body);
- }catch(err){console.warn("E03 interactive frame auto-resize unavailable",err);}
-});
 document.getElementById("toggle-code").addEventListener("click",e=>{
  const all=[...document.querySelectorAll(".code-fold")],open=all.some(x=>!x.open);all.forEach(x=>x.open=open);e.currentTarget.textContent=open?"收起全部代码":"展开全部代码";
 });
