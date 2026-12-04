@@ -126,9 +126,20 @@ try:
    assert collapsed.count()>=10,"Missing exploration Python code Cells"
    assert page.locator("details.code-cell[open]").count()==0,"Python must be collapsed by default"
    assert page.locator(".hero-img").is_visible(),"Course cover image missing"
-   page.locator("details.code-cell summary").first.click()
+   if lab=="e02":
+    selected_code_unit=False
+    for index in range(page.locator("#toc [data-chapter-id]").count()):
+     page.locator("#toc [data-chapter-id]").nth(index).click()
+     if page.locator("#cells > .chapter.active details.code-cell").count():
+      selected_code_unit=True
+      break
+    assert selected_code_unit,"E02 has no visible Notebook unit with Python source"
+    code_summary=page.locator("#cells > .chapter.active details.code-cell summary").first
+   else:
+    code_summary=page.locator("details.code-cell summary").first
+   code_summary.click()
    assert page.locator("details.code-cell[open]").count()==1,"Source expand failed"
-   page.locator("details.code-cell summary").first.click()
+   code_summary.click()
    assert page.locator("details.code-cell[open]").count()==0,"Source collapse failed"
    active_code_count=page.locator("#cells > .chapter.active details.code-cell").count()
    page.locator("#toggle-codes").click()
