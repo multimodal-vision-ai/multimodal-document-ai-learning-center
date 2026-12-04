@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import functools
 import http.server
+import re
 import threading
 import urllib.request
 from pathlib import Path
@@ -76,13 +77,13 @@ def main() -> None:
         page = course_root / f"{lesson}.html"
         assert page.is_file(), f"Missing new course entry page: {page}"
         body = page.read_text(encoding="utf-8")
-        assert body.count('class="mode-tab') == 2, f"{lesson} must expose exactly two learning tabs"
+        assert len(re.findall(r'class="mode-tab(?:\\s|")', body)) == 2, f"{lesson} must expose exactly two learning tabs"
         assert "在线实验探索" in body and "Notebook 下载与运行" in body
         assert "在线学习 Notebook" not in body and "三种学习方式" not in body
         assert "mode-study" not in body and "notebook-cells" not in body
         assert meta["notebook"] in body and meta["package"] in body
         if "interactive" in meta:
-            assert meta["interactive"] in body
+            assert meta["interactive"].replace("&", "&amp;") in body
         for resource in (meta["notebook"], meta["package"], *meta.get("modules", [])):
             assert (course_root / resource).is_file(), f"{lesson} missing staged resource: {resource}"
 

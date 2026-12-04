@@ -119,6 +119,7 @@ jobs:
       - name: Generate or restore E05 full-video model comparison assets
         shell: bash
         env:
+          SITE_DIR: ${{ runner.temp }}/course-two-modes-site
           YOLO_AUTOINSTALL: "False"
           OMP_NUM_THREADS: "2"
         run: |
@@ -143,8 +144,9 @@ jobs:
           fi
           python - <<'PY'
           import json
+          import os
           from pathlib import Path
-          root=Path("$SITE_DIR/resources/course-labs/intelligent-perception/e05-app/assets/video-comparison")
+          root=Path(os.environ["SITE_DIR"])/"resources/course-labs/intelligent-perception/e05-app/assets/video-comparison"
           manifest=json.loads((root/"index.json").read_text(encoding="utf-8"))
           assert manifest["version"] == "E05-video-compare-1.0"
           assert set(manifest["scenes"]) == {"A","B","C"}
@@ -178,6 +180,7 @@ jobs:
         run: |
           python - <<'PY'
           import os
+          import re
           from pathlib import Path
           root=Path(os.environ["SITE_DIR"])/"resources/course-labs/intelligent-perception"
           banner=(
@@ -194,7 +197,7 @@ jobs:
               body=path.read_text(encoding="utf-8")
               if 'id="mvai-dev-banner"' in body:
                   continue
-              updated,count=__import__("re").subn(r"(<body\\b[^>]*>)",lambda m:m.group(1)+banner,body,count=1,flags=__import__("re").I)
+              updated,count=re.subn(r"(<body\\b[^>]*>)",lambda m:m.group(1)+banner,body,count=1,flags=re.I)
               if count!=1:
                   raise SystemExit(f"Could not add DEV marker to {name}")
               path.write_text(updated,encoding="utf-8")
