@@ -147,6 +147,7 @@ try:
    page.locator("#meta-toggle").click()
    assert not page.locator("#meta-pop").is_visible(),"Information popover does not close"
    if lab=="e02":
+    page.locator("#toc [data-chapter-id]").last.click()
     assert page.locator("#video-processed").count()==1,"E02 chapter 06 lacks processed video"
     assert page.locator("#video-processed").is_visible(),"E02 video player is hidden"
     assert page.locator(".video-result").count()==1,"E02 video output section is missing"
