@@ -140,7 +140,7 @@ jobs:
 
       - name: Run Chromium tests for Notebook, five labs, data sync, and mobile
         timeout-minutes: 20
-        run: python scripts/course_labs/e06/smoke_e06.py
+        run: python scripts/course_labs/e06/smoke_e06.py "$RUNNER_TEMP/e06-site/resources/course-labs/intelligent-perception/e06-app"
 
       - name: Publish only to the isolated dev-preview-e06 branch
         shell: bash
@@ -177,6 +177,8 @@ jobs:
           set -euo pipefail
           base="https://raw.githack.com/multimodal-vision-ai/multimodal-document-ai-learning-center/dev-preview-e06"
           app="$base/resources/course-labs/intelligent-perception/e06-app"
+          home="$base/resources/course-labs/intelligent-perception/index.html"
+          cover="$base/resources/course-labs/intelligent-perception/covers/e06-metadrive.webp"
           for attempt in 1 2 3 4 5 6; do
             echo "Checking E06 V2.0 public preview (attempt $attempt/6)"
             if curl --fail --location --silent --show-error -D "$RUNNER_TEMP/e06-index.headers" "$app/index.html" -o "$RUNNER_TEMP/e06-index.html" \
@@ -185,6 +187,11 @@ jobs:
               && curl --fail --location --silent --show-error "$app/assets/metadrive-replay/manifest.json" -o "$RUNNER_TEMP/e06-manifest.json" \
               && curl --fail --location --silent --show-error "$app/evaluation/teaching_summary.json" -o "$RUNNER_TEMP/e06-summary.json" \
               && curl --fail --location --silent --show-error "$app/downloads/E06_MetaDrive_Teaching_Assets.zip" -o "$RUNNER_TEMP/e06-teaching-package.zip" \
+              && curl --fail --location --silent --show-error "$home" -o "$RUNNER_TEMP/e06-course-home.html" \
+              && curl --fail --location --silent --show-error "$cover" -o "$RUNNER_TEMP/e06-course-cover.webp" \
+              && grep -q 'covers/e06-metadrive.webp' "$RUNNER_TEMP/e06-course-home.html" \
+              && grep -q '基于 MetaDrive 与 PPO，学习车辆自主驾驶决策，探索转向、加速、制动与安全控制。' "$RUNNER_TEMP/e06-course-home.html" \
+              && test "$(wc -c < "$RUNNER_TEMP/e06-course-cover.webp")" -gt 10000 \
               && grep -Eiq '^content-type:[[:space:]]*text/html([;[:space:]]|$)' "$RUNNER_TEMP/e06-index.headers" \
               && grep -q "DEV 预览版" "$RUNNER_TEMP/e06-index.html" \
               && grep -q 'id="notebookLessonNav"' "$RUNNER_TEMP/e06-index.html" \
@@ -243,7 +250,11 @@ jobs:
           PY
               preview_sha="$(git ls-remote origin refs/heads/dev-preview-e06 | awk '{print $1}')"
               cdn_base="https://rawcdn.githack.com/multimodal-vision-ai/multimodal-document-ai-learning-center/"$preview_sha"/resources/course-labs/intelligent-perception/e06-app"
+              site_cdn_base="https://rawcdn.githack.com/multimodal-vision-ai/multimodal-document-ai-learning-center/"$preview_sha"/resources/course-labs/intelligent-perception"
               if curl --fail --location --silent --show-error -D "$RUNNER_TEMP/e06-cdn.headers" "$cdn_base/index.html" -o "$RUNNER_TEMP/e06-cdn-index.html" \
+                && curl --fail --location --silent --show-error "$site_cdn_base/index.html" -o "$RUNNER_TEMP/e06-cdn-course-home.html" \
+                && curl --fail --location --silent --show-error "$site_cdn_base/covers/e06-metadrive.webp" -o "$RUNNER_TEMP/e06-cdn-course-cover.webp" \
+                && grep -q 'covers/e06-metadrive.webp' "$RUNNER_TEMP/e06-cdn-course-home.html" \
                 && grep -Eiq '^content-type:[[:space:]]*text/html([;[:space:]]|$)' "$RUNNER_TEMP/e06-cdn.headers" \
                 && grep -q 'id="notebookLessonNav"' "$RUNNER_TEMP/e06-cdn-index.html" \
                 && grep -q "DEV 预览版" "$RUNNER_TEMP/e06-cdn-index.html"; then
