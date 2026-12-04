@@ -358,21 +358,119 @@ footer{margin-top:32px;text-align:center;font-size:11px;color:#8493a0}
   #mode-run .run-bottom-note{font-size:10px}
 }
 
+
+/* E06 V2.0.8 · E05-style course landing hero and approved MetaDrive cover */
+.hero{
+  padding:30px clamp(22px,2vw,42px);
+  background:#edf4fa;
+  border-bottom:1px solid var(--line);
+}
+.hero-inner{
+  max-width:none;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(360px,28vw);
+  gap:clamp(24px,3vw,56px);
+  align-items:center;
+}
+.hero-copy{min-width:0}
+.eyebrow{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  font-size:12px;
+  letter-spacing:1px;
+}
+.edition-label{
+  color:#647789;
+  font-size:12px;
+  font-weight:650;
+  letter-spacing:0;
+}
+.hero h1{
+  margin:12px 0 12px;
+  font-size:clamp(30px,3.1vw,54px);
+  line-height:1.2;
+}
+.hero p{
+  max-width:1120px;
+  margin:0 0 18px;
+  color:#43596a;
+  font-size:clamp(14px,1.1vw,18px);
+  line-height:1.75;
+}
+.hero-cta{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:12px 19px;
+  border:1px solid #1767ac;
+  border-radius:8px;
+  background:#1767ac;
+  color:#fff;
+  font-size:14px;
+  font-weight:750;
+  text-decoration:none;
+  transition:background .15s ease,border-color .15s ease;
+}
+.hero-cta:hover{background:#12578f;border-color:#12578f}
+.hero-media{width:100%;min-width:0;margin:0}
+.hero-media img{
+  display:block;
+  width:100%;
+  height:auto;
+  aspect-ratio:16/9;
+  object-fit:cover;
+  border-radius:13px;
+  background:#dfe8ef;
+}
+.mode-tabs{padding:0 clamp(14px,2vw,42px)}
+.mode-tab{
+  flex:0 0 auto;
+  padding:16px 24px;
+  font-size:15px;
+  white-space:nowrap;
+}
+.mode-tab.active{background:#eef5fa}
+main{
+  max-width:none;
+  margin:0;
+  padding:24px clamp(14px,3.8vw,78px) 70px;
+}
+@media(max-width:900px){
+  .hero-inner{grid-template-columns:minmax(0,1fr) minmax(280px,34vw);gap:22px}
+  .hero h1{font-size:clamp(28px,3.4vw,40px)}
+}
+@media(max-width:760px){
+  .hero{padding:24px 18px}
+  .hero-inner{grid-template-columns:minmax(0,1fr);gap:18px}
+  .hero-media{max-width:100%}
+  .hero-media img{max-height:300px}
+  .mode-tabs{overflow-x:auto;overscroll-behavior-x:contain}
+  .mode-tab{padding:13px 14px;font-size:12px}
+  main{padding:18px 14px 48px}
+}
+@media(max-width:420px){
+  .hero h1{font-size:29px}
+  .hero p{font-size:14px}
+  .hero-cta{width:100%}
+}
 </style>
 </head>
 <body><div role="note" style="position:relative;z-index:10;padding:.4rem 1rem;text-align:center;background:#fef3c7;color:#713f12;font:600 14px/1.5 system-ui,sans-serif">DEV 预览版 · E06 V2.0 独立研发分支 · 非正式发布站点</div>
-<header><a href="../index.html">← 返回智能感知课程</a><span>MVAI Learning Center · E06 V2.0</span></header>
-<section class="hero"><div class="hero-inner">
-<div class="eyebrow">E06 · CORE EXPERIMENT · V2.0</div>
-<h1>自动驾驶决策与控制</h1>
-<p>从 MetaDrive 的五通道状态观测出发，理解 PPO 如何输出连续驾驶动作，并通过真实仿真回放观察车辆行为、风险变化与奖励反馈。</p>
-<div class="flow"><span>E04 真实道路感知：目标检测与距离估计</span><b>教学衔接，不是数据直连</b><span>E06 MetaDrive：84×84×5 状态 → PPO → 连续控制</span></div>
-<div class="summary-grid">
-<div class="summary-card"><strong>84×84×5</strong><small>PPO 接收的状态观测</small></div>
-<div class="summary-card"><strong>2 维连续动作</strong><small>Steering · Throttle/Brake</small></div>
-<div class="summary-card"><strong>800 updates</strong><small>V2.0 实际训练更新次数</small></div>
-<div class="summary-card"><strong>204,800 步</strong><small>实际训练环境步数</small></div>
-</div></div></section>
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <div class="eyebrow">ONE NOTEBOOK · THREE LEARNING WAYS <span class="edition-label">正式教学版</span></div>
+      <h1>E06 · 自动驾驶决策与控制</h1>
+      <p>基于 MetaDrive 与 PPO 强化学习算法，学习车辆自主驾驶决策，探索转向、加速、制动与安全控制。</p>
+      <a class="hero-cta" href="?mode=interactive">进入浏览器交互实验</a>
+    </div>
+    <figure class="hero-media">
+      <img id="e06HeroCover" src="../covers/e06-metadrive.webp" alt="MetaDrive 自动驾驶仿真场景，展示自车、道路与周围交通车辆" loading="eager" fetchpriority="high">
+    </figure>
+  </div>
+</section>
 <nav class="mode-tabs" aria-label="学习方式">
 <button class="mode-tab active" data-mode="study" aria-selected="true">01 · 在线学习 Notebook</button>
 <button class="mode-tab" data-mode="interactive" aria-selected="false">02 · 浏览器交互实验</button>
