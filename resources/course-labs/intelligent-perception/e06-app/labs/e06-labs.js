@@ -118,7 +118,6 @@
           button.addEventListener('click',function () {
             var frame=Number(button.dataset.frame);
             video.currentTime=(frame+0.001)/Number(active.fps || 10);
-            updateFrame();
           });
         });
       }
@@ -149,7 +148,7 @@
       select.addEventListener('change',function(){pendingFrame=null;chooseEpisode(select.value);});
       video.addEventListener('timeupdate',updateFrame);
       video.addEventListener('seeked',updateFrame);
-      slider.addEventListener('input',function(){video.currentTime=(Number(slider.value)+0.001)/Number(active.fps || 10);updateFrame();});
+      slider.addEventListener('input',function(){video.currentTime=(Number(slider.value)+0.001)/Number(active.fps || 10);});
       $('#speed-select').addEventListener('change',function(){video.playbackRate=Number($('#speed-select').value);});
       $('#replay-play').addEventListener('click',function(){if(video.paused)video.play().catch(function(){});else video.pause();});
       chooseEpisode(selected.seed);
