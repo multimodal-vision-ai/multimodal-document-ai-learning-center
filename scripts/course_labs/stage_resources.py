@@ -445,6 +445,65 @@ def stage_e02_scene_video(source, start_seconds, target):
  if target.stat().st_size<10000:raise RuntimeError("Empty E02 comparison video: "+target.name)
  print("E02 scene",target.name,"frames",count,"frames with candidates",nonzero,"(not accuracy)")
 
+def build_e02_preview_images():
+ """Create five teaching previews from the exact E02 Notebook pipeline."""
+ import ast
+ import cv2
+ import numpy as np
+ functions=[]
+ for kind,body in E02:
+  if kind!="code" or "def pipeline(" not in body:continue
+  functions.extend(node for node in ast.parse(body).body if isinstance(node,ast.FunctionDef) and node.name=="pipeline")
+ if len(functions)!=1:raise RuntimeError("Expected one E02 Notebook pipeline for preview images")
+ namespace={"cv2":cv2,"np":np}
+ module=ast.fix_missing_locations(ast.Module(body=functions,type_ignores=[]))
+ exec(compile(module,"<E02 Notebook preview pipeline>","exec"),namespace)
+ pipeline=namespace["pipeline"]
+ out=IMAGES/"previews";out.mkdir(parents=True,exist_ok=True)
+ def read(name):
+  image=cv2.imread(str(IMAGES/name))
+  if image is None:raise RuntimeError("Missing E02 preview source: "+name)
+  return image
+ def save(name,image):
+  target=out/name
+  if not cv2.imwrite(str(target),image,[cv2.IMWRITE_JPEG_QUALITY,90]):raise RuntimeError("Could not write E02 preview: "+name)
+  if target.stat().st_size<8000:raise RuntimeError("E02 preview image unexpectedly small: "+name)
+  print("Created E02 experiment preview:",target.name,target.stat().st_size)
+ source=read("01_solidWhiteRight_straight_white.jpg")
+ gray=cv2.cvtColor(source,cv2.COLOR_BGR2GRAY)
+ edges=cv2.Canny(cv2.GaussianBlur(gray,(5,5),1.2),50,150)
+ canny=source.copy();canny[edges>0]=(30,235,255)
+ save("e02-canny-edges.jpg",cv2.addWeighted(source,.72,canny,.58,0))
+ h,w=source.shape[:2]
+ polygon=np.array([[(int(.05*w),int(.97*h)),(int(.42*w),int(.55*h)),(int(.58*w),int(.55*h)),(int(.98*w),int(.97*h))]],np.int32)
+ mask=np.zeros((h,w),np.uint8);cv2.fillPoly(mask,polygon,255)
+ roi_preview=(source*.28).astype(np.uint8);roi_preview[mask>0]=source[mask>0]
+ cv2.polylines(roi_preview,polygon,True,(0,220,255),5,cv2.LINE_AA)
+ save("e02-roi-region.jpg",roi_preview)
+ _,_,hough,_=pipeline(source);save("e02-hough-candidates.jpg",hough)
+ traffic=read("04_project_curve_traffic.jpg")
+ _,_,_,segments=pipeline(traffic);th,tw=traffic.shape[:2];fitted=traffic.copy()
+ for x1,y1,x2,y2 in segments:
+  if abs(y2-y1)<5:continue
+  slope=(x2-x1)/(y2-y1)
+  if abs(slope)<.45:continue
+  xb=x1+slope*(.97*th-y1)
+  if slope<0 and .03*tw<xb<.5*tw:color=(255,80,30)
+  elif slope>0 and .5*tw<xb<.97*tw:color=(20,170,255)
+  else:continue
+  cv2.line(fitted,(x1,y1),(x2,y2),color,4,cv2.LINE_AA)
+ save("e02-left-right-fit.jpg",fitted)
+ names=["01_solidWhiteRight_straight_white.jpg","03_project_curve_intro.jpg","05_challenge_shadow_traffic.jpg"]
+ labels=["STRAIGHT ROAD","CURVE ROAD","SHADOW / TRAFFIC"];tiles=[]
+ for name,label in zip(names,labels):
+  image=read(name);_,_,result,segments=pipeline(image);tile=cv2.resize(result,(480,270))
+  cv2.rectangle(tile,(0,0),(480,34),(22,43,61),-1)
+  cv2.putText(tile,label,(13,23),cv2.FONT_HERSHEY_SIMPLEX,.58,(255,255,255),2,cv2.LINE_AA)
+  cv2.putText(tile,f"Hough candidates: {len(segments)}",(12,254),cv2.FONT_HERSHEY_SIMPLEX,.48,(255,255,255),1,cv2.LINE_AA)
+  tiles.append(tile)
+ save("e02-generalization-scenes.jpg",np.vstack(tiles))
+
+
 def main():
  global FFMPEG
  FFMPEG=shutil.which("ffmpeg")
@@ -464,6 +523,7 @@ def main():
   command("ffmpeg","-hide_banner","-loglevel","error","-y","-i",str(sources["solidWhiteRight"]),"-t","8","-an","-c:v","libx264","-preset","veryfast","-crf","26","-pix_fmt","yuv420p","-movflags","+faststart",str(clip))
   stage_e02_scene_video(sources["project_video"],2,DOWNLOADS/"E02_lane_video_curve.mp4")
   stage_e02_scene_video(sources["harder_challenge_video"],15,DOWNLOADS/"E02_lane_video_complex.mp4")
+  build_e02_preview_images()
  for title,units,name in [
   ("# E01 · 道路图像处理 V2.0",E01,"E01_Image_Processing_V2.0.ipynb"),
   ("# E02 · 车道线检测 V2.0",E02,"E02_Lane_Detection_V2.0.ipynb")

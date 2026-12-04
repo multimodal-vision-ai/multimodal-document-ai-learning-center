@@ -76,10 +76,24 @@ def main() -> None:
             page.locator("#interactTab").click()
             assert page.locator("#mode-interactive").is_visible()
             assert page.locator("[data-mvai-preview-item]").count() == 5
-            page.locator('[data-preview-id="hough"]').click()
-            assert "Hough 候选线" in page.locator("[data-mvai-preview-panel] h3[data-preview-title]").inner_text()
-            assert "exp=hough" in page.locator("[data-preview-link]").get_attribute("href")
-            page.wait_for_function("() => { const i=document.querySelector('[data-mvai-preview-panel] img[data-preview-image]'); return i && i.complete && i.naturalWidth>100; }", timeout=15000)
+            preview_cases = [
+                ("canny", "01", "e02-canny-edges.jpg", "Canny 边缘"),
+                ("roi", "02", "e02-roi-region.jpg", "ROI 感兴趣区域"),
+                ("hough", "03", "e02-hough-candidates.jpg", "Hough 候选线"),
+                ("fit", "04", "e02-left-right-fit.jpg", "左右边界几何拟合"),
+                ("generalization", "05", "e02-generalization-scenes.jpg", "九图泛化与连续视频"),
+            ]
+            for preview_id, number, image_name, title in preview_cases:
+                page.locator(f'[data-preview-id="{preview_id}"]').click()
+                assert title in page.locator("[data-mvai-preview-panel] h3[data-preview-title]").inner_text()
+                assert f"当前实验 · {number}" == page.locator("[data-preview-current]").inner_text()
+                image = page.locator("[data-mvai-preview-panel] img[data-preview-image]")
+                assert image.get_attribute("src").endswith(image_name)
+                page.wait_for_function("""name => {
+                    const i=document.querySelector('[data-mvai-preview-panel] img[data-preview-image]');
+                    return i && i.complete && i.naturalWidth>100 && i.src.endsWith(name);
+                }""", arg=image_name, timeout=15000)
+            assert "exp=generalization" in page.locator("[data-preview-link]").get_attribute("href")
 
             # E03: five core Notebook experiments plus the retained video and limits units.
             page.goto(base + "/e03-notebook.html", wait_until="domcontentloaded")

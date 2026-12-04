@@ -11,6 +11,7 @@ body.course-ui .hero p{max-width:900px;color:#526a7d;font-size:14px;line-height:
 body.course-ui .hero .eyebrow{font-size:10px;font-weight:900;letter-spacing:1.7px;color:var(--mvai-blue)}
 body.course-ui .hero-inner>img,body.course-ui .hero-img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border:1px solid #dce5ee;border-radius:12px;box-shadow:0 6px 15px #233e5b13;margin:0}
 body.course-ui .mode-tabs,body.course-ui .learning-tabs,body.course-ui nav.tabs{display:flex;align-items:stretch;gap:4px;flex-wrap:wrap;background:#fff;border-bottom:1px solid var(--mvai-line);padding:0 clamp(12px,4vw,64px);position:sticky;top:0;z-index:30}
+body.course-ui nav.tabs{padding-left:max(calc((100vw - 1480px)/2 + clamp(14px,3vw,46px)),clamp(14px,3vw,46px));padding-right:max(calc((100vw - 1480px)/2 + clamp(14px,3vw,46px)),clamp(14px,3vw,46px))}
 body.course-ui .mode-tabs button,body.course-ui .learning-tabs a,body.course-ui nav.tabs>a,body.course-ui nav.tabs>button{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:14px 18px;border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;color:#5a7185;font-size:13px;font-weight:800;text-decoration:none;cursor:pointer}
 body.course-ui .mode-tabs button.active,body.course-ui .learning-tabs a.active,body.course-ui nav.tabs>a.active,body.course-ui nav.tabs>button.active{color:var(--mvai-blue);border-bottom-color:var(--mvai-blue);background:#f6fafe}
 body.course-ui .mode-section{display:none}
