@@ -256,5 +256,10 @@ video{width:100%;display:block;background:#111;border-radius:8px}
  const a=C("compare"),b=C("processed"),seek=C("seek");function sync(src,dst){if(busy)return;busy=true;const t=src.currentTime;if(Number.isFinite(t)&&Math.abs(dst.currentTime-t)>.12)dst.currentTime=t;seek.value=Math.round(t*100);C("seekval").textContent=t.toFixed(1)+" s";busy=false;}
  a.addEventListener("timeupdate",()=>sync(a,b));b.addEventListener("timeupdate",()=>sync(b,a));seek.addEventListener("input",()=>{const t=+seek.value/100;[a,b].forEach(v=>{if(Number.isFinite(v.duration)&&v.duration>0)v.currentTime=Math.min(t,v.duration);});C("seekval").textContent=t.toFixed(1)+" s";});
  loadScene();
+ const requestedTab=new URLSearchParams(location.search).get("tab");
+ if(panels.includes(requestedTab)){
+  const button=document.querySelector('[data-tab="'+requestedTab+'"]');
+  if(button)button.click();
+ }
 })();
 </script></body></html>
