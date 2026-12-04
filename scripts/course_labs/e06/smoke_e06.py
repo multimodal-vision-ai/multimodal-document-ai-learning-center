@@ -142,10 +142,12 @@ def main() -> None:
             assert page.locator("#lesson-evaluation .lesson-results img").count() == 2
             assert page.locator("#lesson-replay .lesson-poster img").count() == 1
             for selector in ("#lesson-evaluation .lesson-results img", "#lesson-replay .lesson-poster img"):
-                page.wait_for_function(
-                    "(selector) => { const imgs = [...document.querySelectorAll(selector)]; return imgs.length > 0 && imgs.every(img => img.complete && img.naturalWidth > 0); }",
-                    arg=selector, timeout=20000,
-                )
+                images = page.locator(selector).all()
+                assert images, f"expected teaching images for {selector}"
+                for image in images:
+                    image.scroll_into_view_if_needed()
+                    image.evaluate("(img) => img.decode()")
+                    assert image.evaluate("(img) => img.complete && img.naturalWidth > 0"), f"teaching image failed to decode: {selector}"
             desktop_overflow = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
             assert desktop_overflow <= 2, f"desktop Notebook layout has horizontal overflow: {desktop_overflow}px"
             assert page.locator('a[download][href*="E06_MetaDrive_Notebook_V2.0.ipynb"]').count() == 2, "Online and local/Kaggle entry points must download the same V2.0 Notebook"
