@@ -190,7 +190,7 @@ jobs:
               && curl --fail --location --silent --show-error "$home" -o "$RUNNER_TEMP/e06-course-home.html" \
               && curl --fail --location --silent --show-error "$cover" -o "$RUNNER_TEMP/e06-course-cover.webp" \
               && grep -q 'covers/e06-metadrive.webp' "$RUNNER_TEMP/e06-course-home.html" \
-              && grep -q '基于 MetaDrive 与 PPO，学习车辆自主驾驶决策，探索转向、加速、制动与安全控制。' "$RUNNER_TEMP/e06-course-home.html" \
+              && grep -q '基于 MetaDrive 与 PPO 强化学习算法，学习车辆自主驾驶决策，探索转向、加速、制动与安全控制。' "$RUNNER_TEMP/e06-course-home.html" \
               && test "$(wc -c < "$RUNNER_TEMP/e06-course-cover.webp")" -gt 10000 \
               && grep -Eiq '^content-type:[[:space:]]*text/html([;[:space:]]|$)' "$RUNNER_TEMP/e06-index.headers" \
               && grep -q "DEV 预览版" "$RUNNER_TEMP/e06-index.html" \
