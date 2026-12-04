@@ -152,3 +152,5 @@ print("E06 V2.0 static checks passed.")
 print(f"Notebook: {len(cells)} cells ({len(md_cells)} Markdown, {len(code_cells)} Python).")
 print("Four real episodes, 3D videos, telemetry, 84x84x5 tensors, and V2.0 evaluation data: PASS.")
 print("No checkpoint metadata, local paths, or cross-version comparison content in public assets.")
+
+# E06 V2.0.3: layout checks target rendered markup, not retained CSS selectors.
