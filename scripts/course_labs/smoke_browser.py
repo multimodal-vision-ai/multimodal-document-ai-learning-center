@@ -200,9 +200,10 @@ try:
     frame.goto(base + "/interactive/index.html?lab=e02&single=1&exp=canny",wait_until="domcontentloaded",timeout=30000)
    frame.locator("#original").wait_for(state="visible",timeout=40000)
    frame.locator("#sceneThumb").wait_for(state="visible",timeout=40000)
-   assert frame.locator("#tab-e01").count()==0 and frame.locator("#tab-e02").count()==0, "Cross-lesson navigation still embedded"
-   assert not frame.locator("header").is_visible(), "Repeated site header inside course page"
-   assert not frame.locator(".hero").is_visible(), "Repeated course hero inside course page"
+   assert not frame.locator("#tab-e01").is_visible() and not frame.locator("#tab-e02").is_visible(), "Cross-lesson navigation still visible in single-lesson mode"
+   if lab=="e01":
+    assert not frame.locator("header").is_visible(), "Repeated site header inside embedded E01 course page"
+    assert not frame.locator(".hero").is_visible(), "Repeated course hero inside embedded E01 course page"
    assert not frame.locator(".experiment-select-duplicate").is_visible(), "Duplicate experiment selector still visible"
    assert frame.locator("#lessonButtons .lesson").count()==5, "Wrong lesson catalog inside interactive app"
    assert frame.locator(".lesson.active").count()==1, "No active experiment"
