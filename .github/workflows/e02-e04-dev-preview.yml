@@ -169,6 +169,8 @@ jobs:
           fi
 
       - name: Verify the pinned CDN preview pages
+        env:
+          PREVIEW_BRANCH: dev-preview-e02-e04
         shell: bash
         run: |
           set -euo pipefail
