@@ -46,9 +46,15 @@ def main() -> None:
     try:
         with sync_playwright() as p:
             launch_options = {"headless": True, "args": ["--no-sandbox", "--disable-dev-shm-usage"]}
+            system_chrome = shutil.which("google-chrome") or shutil.which("google-chrome-stable")
             system_chromium = shutil.which("chromium")
-            if system_chromium:
+            if system_chrome:
+                launch_options["executable_path"] = system_chrome
+            elif system_chromium:
                 launch_options["executable_path"] = system_chromium
+            else:
+                # The workflow installs the official Chrome channel so H.264 MP4 playback is testable.
+                launch_options["channel"] = "chrome"
             browser = p.chromium.launch(**launch_options)
             page = browser.new_page(viewport={"width": 1440, "height": 1000})
             page.on("pageerror", lambda error: errors.append(str(error)))
