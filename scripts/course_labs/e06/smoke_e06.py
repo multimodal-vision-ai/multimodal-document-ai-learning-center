@@ -129,10 +129,25 @@ def main() -> None:
             assert page.locator(".lesson-card").count() == 6
             assert page.locator(".nb-markdown-cell").count() == 29
             assert page.locator(".nb-code-cell").count() == 26
+            assert page.locator(".nb-cell").count() == 55
             assert page.locator(".nb-code-cell details:not([open])").count() == 26
+            cell_indices = page.locator(".nb-cell").evaluate_all("(els) => els.map(el => Number(el.dataset.cell))")
+            assert sorted(cell_indices) == list(range(55)), f"Notebook cells must appear exactly once and in full: {cell_indices}"
             assert page.locator("#notebook-toc").count() == 0, "E05-style lesson cards should not retain the long sticky TOC column"
+            assert page.locator(".lesson-card").count() == 6
+            for card in page.locator(".lesson-card").all():
+                assert card.locator(".code-cell").count() >= 1, "Each E05-style lesson card must expose its relevant Python source"
+                assert card.locator(".lesson-task").count() == 1, "Each lesson card must include its exploration task"
+                assert card.locator(".lesson-links a").count() >= 1, "Each lesson card must link to the related browser experiment"
             assert page.locator("#lesson-evaluation .lesson-results img").count() == 2
             assert page.locator("#lesson-replay .lesson-poster img").count() == 1
+            for selector in ("#lesson-evaluation .lesson-results img", "#lesson-replay .lesson-poster img"):
+                page.wait_for_function(
+                    "(selector) => { const imgs = [...document.querySelectorAll(selector)]; return imgs.length > 0 && imgs.every(img => img.complete && img.naturalWidth > 0); }",
+                    selector, timeout=20000,
+                )
+            desktop_overflow = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
+            assert desktop_overflow <= 2, f"desktop Notebook layout has horizontal overflow: {desktop_overflow}px"
             assert page.locator('a[download][href*="E06_MetaDrive_Notebook_V2.0.ipynb"]').count() == 2, "Online and local/Kaggle entry points must download the same V2.0 Notebook"
             page.locator("#toggle-codes").click()
             assert page.locator(".nb-code-cell details[open]").count() == 26
@@ -146,9 +161,10 @@ def main() -> None:
             bounds = page.locator("#mode-run .run-modes").evaluate("""el => {
                 const a = el.querySelectorAll('.run-mode');
                 const x = a[0].getBoundingClientRect(), y = a[1].getBoundingClientRect(), p = el.getBoundingClientRect();
-                return {left:x.left,right:y.right,parentRight:p.right,ordered:y.left>x.left};
+                return {left:x.left,right:y.right,parentRight:p.right,leftWidth:x.width,rightWidth:y.width,ordered:y.left>x.left};
             }""")
             assert bounds["ordered"] and bounds["right"] <= bounds["parentRight"] + 2, f"local/Kaggle columns overlap or overflow: {bounds}"
+            assert abs(bounds["leftWidth"] - bounds["rightWidth"]) <= 2, f"local/Kaggle columns should have equal width: {bounds}"
             assert page.locator("#mode-run pre.command").count() == 4
 
             page.locator('.mode-tab[data-mode="interactive"]').click()
