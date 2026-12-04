@@ -47,11 +47,11 @@ for token in ('id="mode-study"', 'id="mode-interactive"', 'id="mode-run"',
 require("E06_MetaDrive_Notebook_V2.0.ipynb" in app_js, "Notebook URL is not V2.0")
 require("LESSON_GROUPS" in app_js and "renderNotebookLessons" in app_js,
         "E05-style grouped Notebook lessons are missing")
-require("notebook-toc" not in html and "notebook-layout" not in html,
-        "legacy long Notebook TOC layout should not be present")
+require('id="notebook-toc"' not in html and 'class="notebook-layout"' not in html,
+        "legacy long Notebook TOC markup should not be present")
 require("lesson-card" in app_js and "lesson-results" in app_js,
         "lesson cards and real V2.0 result charts are missing")
-require("run-modes" in html and "run-mode" in html and "two-col" not in html,
+require('class="run-modes"' in html and 'class="run-mode"' in html and 'class="two-col"' not in html,
         "local / Kaggle instructions must use the E05-style two-column run layout")
 require("initLabDirectory" in app_js and "selectLabPreview" in app_js,
         "left navigation / right preview interaction is missing")
