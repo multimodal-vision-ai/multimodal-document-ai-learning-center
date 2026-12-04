@@ -1,0 +1,199 @@
+name: E02–E04 isolated DEV preview
+
+on:
+  push:
+    branches:
+      - dev-e02-e04-ui-v1
+    paths:
+      - ".github/workflows/e02-e04-dev-preview.yml"
+      - "docs/resources/course-labs/intelligent-perception/**"
+      - "scripts/course_labs/**"
+      - "mkdocs.yml"
+      - "requirements-docs.txt"
+  workflow_dispatch:
+
+concurrency:
+  group: e02-e04-ui-dev-preview
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build-test-publish:
+    name: Build, verify, and publish E02–E04 DEV
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+      PIP_DEFAULT_TIMEOUT: "45"
+      PIP_RETRIES: "3"
+      OMP_NUM_THREADS: "2"
+      YOLO_AUTOINSTALL: "False"
+
+    steps:
+      - name: Checkout the dedicated E02–E04 development branch
+        uses: actions/checkout@v4
+        with:
+          ref: dev-e02-e04-ui-v1
+          persist-credentials: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-docs.txt
+
+      - name: Install documentation, Notebook, image, and browser-test dependencies
+        run: |
+          set -euxo pipefail
+          python -m pip install --prefer-binary -r requirements-docs.txt \
+            imageio-ffmpeg==0.6.0 nbclient==0.10.2 nbformat==5.10.4 \
+            ipykernel matplotlib opencv-python-headless pillow numpy playwright==1.65.2
+          python -m playwright install chromium
+          python - <<'PY'
+          import cv2, imageio_ffmpeg, mkdocs, nbformat, numpy, playwright
+          print("MkDocs:", mkdocs.__version__)
+          print("OpenCV:", cv2.__version__)
+          print("NumPy:", numpy.__version__)
+          print("nbformat:", nbformat.__version__)
+          print("FFmpeg:", imageio_ffmpeg.get_ffmpeg_exe())
+          print("Playwright:", playwright.__file__)
+          PY
+
+      - name: Stage and validate the approved E01/E02 and E03 teaching assets
+        run: |
+          set -euxo pipefail
+          python scripts/course_labs/stage_resources.py
+          python scripts/course_labs/check_student.py
+          python scripts/course_labs/e03/stage_e03_dev.py
+          python scripts/course_labs/e03/check_e03.py
+          python scripts/course_labs/e05/stage_e05_preview.py
+
+      - name: Build the complete MkDocs site in an isolated directory
+        run: |
+          set -euxo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          path = Path("mkdocs.yml")
+          text = path.read_text(encoding="utf-8")
+          target = (
+              "site_url: https://raw.githack.com/"
+              "multimodal-vision-ai/multimodal-document-ai-learning-center"
+              "/dev-preview-e02-e04/"
+          )
+          updated, count = re.subn(r"(?m)^site_url: .*$", target, text)
+          if count != 1:
+              raise SystemExit("Could not locate exactly one MkDocs site_url.")
+          path.write_text(updated, encoding="utf-8")
+          PY
+          mkdocs build --strict --no-directory-urls --site-dir "$RUNNER_TEMP/e02-e04-site"
+
+      - name: Stage E04 and verify genuine browser inference
+        timeout-minutes: 100
+        env:
+          E04_SOURCE_REF: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/e04-env"
+          P="$RUNNER_TEMP/e04-env/bin/python"
+          "$P" -m pip install --prefer-binary torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          "$P" -m pip install --prefer-binary ultralytics==8.4.219 onnx onnxruntime playwright==1.65.2 pillow nbclient nbformat ipykernel
+          E04="$RUNNER_TEMP/e02-e04-site/resources/course-labs/intelligent-perception/e04-app"
+          "$P" scripts/course_labs/e04/stage_e04_preview.py "$E04" "$RUNNER_TEMP/e04-stage" "$E04_SOURCE_REF"
+          "$P" scripts/course_labs/e04/browser_real_media.py "$E04"
+          test -s "$E04/e04-media/data/browser-video-validation.json"
+          test ! -e "$E04/teacher.html"
+          test ! -e "$E04/downloads/E04_teacher_guide.pdf"
+
+      - name: Mark generated pages as DEV-only
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          root = Path(os.environ["RUNNER_TEMP"]) / "e02-e04-site"
+          banner = (
+              '<div role="note" style="position:relative;z-index:50;'
+              'padding:.4rem 1rem;text-align:center;background:#fef3c7;'
+              'color:#713f12;font:600 13px/1.5 system-ui,sans-serif">'
+              'DEV 预览版 · E02–E04 界面优化独立研发分支 · 非正式发布站点'
+              '</div>'
+          )
+          count = 0
+          for path in root.rglob("*.html"):
+              body = path.read_text(encoding="utf-8")
+              start = body.find("<body")
+              if start < 0:
+                  continue
+              end = body.find(">", start)
+              if end < 0:
+                  continue
+              if "E02–E04 界面优化独立研发分支" in body:
+                  continue
+              path.write_text(body[:end + 1] + banner + body[end + 1:], encoding="utf-8")
+              count += 1
+          if count == 0 or not (root / "index.html").is_file():
+              raise SystemExit("DEV preview HTML output is missing.")
+          print(f"Marked {count} HTML pages as DEV-only.")
+          PY
+
+      - name: Run Chromium regression checks for E02–E04 layouts and navigation
+        timeout-minutes: 20
+        run: python scripts/course_labs/e02_e04_ui_smoke.py "$RUNNER_TEMP/e02-e04-site"
+
+      - name: Publish only to the isolated dev-preview-e02-e04 branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s "$RUNNER_TEMP/e02-e04-site/index.html"
+          git reset --hard HEAD
+          git clean -fdx
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if git ls-remote --exit-code --heads origin dev-preview-e02-e04 >/dev/null 2>&1; then
+            git fetch --no-tags origin dev-preview-e02-e04
+            git switch -C dev-preview-e02-e04 FETCH_HEAD
+          else
+            git switch --orphan dev-preview-e02-e04
+          fi
+
+          git rm -rf --ignore-unmatch . >/dev/null || true
+          git clean -fdx >/dev/null
+          cp -a "$RUNNER_TEMP/e02-e04-site/." .
+          touch .nojekyll
+          git add -A
+          if git diff --cached --quiet; then
+            echo "E02–E04 DEV preview is already up to date."
+          else
+            git commit -m "docs(preview): publish E02-E04 UI DEV site [skip ci]"
+            git push origin HEAD:refs/heads/dev-preview-e02-e04
+          fi
+
+      - name: Verify the public DEV preview and print pinned review links
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://raw.githack.com/multimodal-vision-ai/multimodal-document-ai-learning-center/dev-preview-e02-e04/resources/course-labs/intelligent-perception"
+          for path in \
+            "e02-notebook.html" "e03-notebook.html" "e04-app/index.html" \
+            "covers/e02.png" "covers/e03.jpg" "covers/e04.webp"; do
+            curl --fail --location --silent --show-error "$base/$path" -o /dev/null
+            echo "Accessible: $path"
+          done
+          preview_sha="$(git ls-remote origin refs/heads/dev-preview-e02-e04 | awk '{print $1}')"
+          test -n "$preview_sha"
+          pinned="https://rawcdn.githack.com/multimodal-vision-ai/multimodal-document-ai-learning-center/$preview_sha/resources/course-labs/intelligent-perception"
+          curl --fail --location --silent --show-error "$pinned/e02-notebook.html" -o "$RUNNER_TEMP/e02-pinned.html"
+          curl --fail --location --silent --show-error "$pinned/e03-notebook.html" -o "$RUNNER_TEMP/e03-pinned.html"
+          curl --fail --location --silent --show-error "$pinned/e04-app/index.html" -o "$RUNNER_TEMP/e04-pinned.html"
+          grep -q "DEV 预览版" "$RUNNER_TEMP/e02-pinned.html"
+          grep -q "DEV 预览版" "$RUNNER_TEMP/e03-pinned.html"
+          grep -q "DEV 预览版" "$RUNNER_TEMP/e04-pinned.html"
+          echo "Pinned E02 preview: $pinned/e02-notebook.html"
+          echo "Pinned E03 preview: $pinned/e03-notebook.html"
+          echo "Pinned E04 preview: $pinned/e04-app/index.html"
+          echo "DEV preview commit: $preview_sha"
