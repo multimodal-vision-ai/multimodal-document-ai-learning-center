@@ -232,7 +232,7 @@
         details().forEach(function (d) { d.open = !all; });
         label();
       });
-      details().forEach(function (d) { d.addEventListener('toggle', label); });
+      details().forEach(function (d) { d.open = false; d.removeAttribute('open'); d.addEventListener('toggle', label); });
       label();
     }
   }
