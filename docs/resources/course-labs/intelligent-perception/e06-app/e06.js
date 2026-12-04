@@ -217,8 +217,8 @@
     var toggle = $('#toggle-codes');
     if (toggle && !toggle.dataset.bound) {
       toggle.dataset.bound = 'true';
-      var sections = function () { return $('details.lesson-notebook-details', root); };
-      var details = function () { return $('details.code-cell', root); };
+      var sections = function () { return $$('details.lesson-notebook-details', root); };
+      var details = function () { return $$('details.code-cell', root); };
       var label = function () {
         var allSections = sections().length && sections().every(function (d) { return d.open; });
         var allCodes = details().length && details().every(function (d) { return d.open; });
