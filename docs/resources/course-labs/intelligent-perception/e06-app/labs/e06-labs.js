@@ -91,7 +91,7 @@
       var q=new URLSearchParams(location.search);
       var selected=getEpisode(episodes,q.get('seed') || 3000);
       select.value=String(selected.seed);
-      var telemetry=null, active=selected, pendingFrame=q.has('frame')?Number(q.get('frame')):null;
+      var telemetry=null, active=selected, pendingFrame=q.has('frame')?Number(q.get('frame')):null, requestId=0;
       function updateFrame() {
         if (!telemetry || !active) return;
         var frameIndex=clamp(Math.floor((video.currentTime || 0)*Number(active.fps || 10)),0,active.frames-1);
@@ -122,10 +122,12 @@
         });
       }
       async function chooseEpisode(seed) {
-        active=getEpisode(episodes,seed);
-        showError(status,'正在加载 Seed '+active.seed+' 的视频与遥测…');
+        var requested=getEpisode(episodes,seed), request=++requestId;
+        showError(status,'正在加载 Seed '+requested.seed+' 的视频与遥测…');
         try {
-          var loaded=await loadEpisode(active,false);
+          var loaded=await loadEpisode(requested,false);
+          if(request!==requestId)return;
+          active=requested;
           telemetry=loaded.telemetry;
           var view=active.views.chase;
           video.pause();
@@ -136,6 +138,7 @@
           renderEvents();
           showError(status,'已加载 Seed '+active.seed+' · '+active.frames+' 帧 · '+active.fps+' FPS · '+outcomeLabel(active.outcome));
           video.onloadedmetadata=function () {
+            if(request!==requestId)return;
             var target=pendingFrame != null ? pendingFrame : 0;
             pendingFrame=null;
             video.currentTime=(clamp(target,0,active.frames-1)+0.001)/Number(active.fps || 10);
@@ -143,7 +146,7 @@
           };
           video.load();
           updateFrame();
-        } catch (e) { showError(status,'加载失败：'+(e.message || e)); }
+        } catch (e) { if(request===requestId)showError(status,'加载失败：'+(e.message || e)); }
       }
       select.addEventListener('change',function(){pendingFrame=null;chooseEpisode(select.value);});
       video.addEventListener('timeupdate',updateFrame);
@@ -176,12 +179,12 @@
     if(!select||!grid)return;
     loadManifest().then(function(manifest){
       var episodes=manifest.episodes||[];fillEpisodeSelect(select,episodes);
-      var active=getEpisode(episodes,3105),telemetry=null,bytes=null,selectedChannel=0;
+      var active=getEpisode(episodes,select.value || 3000),telemetry=null,bytes=null,selectedChannel=0,requestId=0; select.value=String(active.seed);
       var tiles=$$('.state-tile',grid),large=$('#state-large-canvas');
       function update() {
         if(!bytes||!telemetry)return;
         var index=Number(slider.value), f=getFrame(telemetry,index);
-        tiles.forEach(function(tile,i){paintChannel($('canvas',tile),bytes,index,i);tile.classList.toggle('active',i===selectedChannel);});
+        tiles.forEach(function(tile,i){paintChannel($('canvas',tile),bytes,index,i);tile.classList.toggle('active',i===selectedChannel);tile.setAttribute('aria-pressed',String(i===selectedChannel));});
         paintChannel(large,bytes,index,selectedChannel);
         $('#state-frame-label').textContent='Frame '+index+' · Step '+f.step;
         $('#state-channel-name').textContent=CHANNEL_INFO[selectedChannel].name;
@@ -193,13 +196,17 @@
         $('#state-route').textContent=pct(f.route_completion);
       }
       async function choose(seed){
-        active=getEpisode(episodes,seed);showError(status,'正在读取 Seed '+active.seed+' 的状态张量…');
+        var requested=getEpisode(episodes,seed),request=++requestId;
+        showError(status,'正在读取 Seed '+requested.seed+' 的状态张量…');
         try{
-          var loaded=await loadEpisode(active,true);telemetry=loaded.telemetry;bytes=loaded.state;
+          var loaded=await loadEpisode(requested,true);
+          if(request!==requestId)return;
+          active=requested;telemetry=loaded.telemetry;bytes=loaded.state;
           slider.min='0';slider.max=String(active.frames-1);slider.value='0';
-          showError(status,'已加载 · '+active.frames+' 帧 · 84×84×5 · uint8');
+          selectedChannel=0;
+          showError(status,'已加载 Seed '+active.seed+' · '+active.frames+' 帧 · 84×84×5 · uint8');
           update();
-        }catch(e){showError(status,'加载失败：'+(e.message||e));}
+        }catch(e){if(request===requestId)showError(status,'加载失败：'+(e.message||e));}
       }
       tiles.forEach(function(tile,i){tile.addEventListener('click',function(){selectedChannel=i;update();});});
       select.addEventListener('change',function(){choose(select.value);});
@@ -245,7 +252,7 @@
     if(!select)return;
     loadManifest().then(function(manifest){
       var episodes=manifest.episodes||[];fillEpisodeSelect(select,episodes);
-      var active=getEpisode(episodes,3000),telemetry=null;
+      var active=getEpisode(episodes,select.value || 3000),telemetry=null,requestId=0; select.value=String(active.seed);
       function update(){
         if(!telemetry)return;
         var idx=Number(slider.value),f=getFrame(telemetry,idx),frames=telemetry.frames;
@@ -260,13 +267,16 @@
         $('#action-open-replay').href='replay.html?seed='+active.seed+'&frame='+idx;
       }
       async function choose(seed){
-        active=getEpisode(episodes,seed);showError(status,'正在加载 Seed '+active.seed+'…');
+        var requested=getEpisode(episodes,seed),request=++requestId;
+        showError(status,'正在加载 Seed '+requested.seed+'…');
         try{
-          var loaded=await loadEpisode(active,false);telemetry=loaded.telemetry;
+          var loaded=await loadEpisode(requested,false);
+          if(request!==requestId)return;
+          active=requested;telemetry=loaded.telemetry;
           slider.min='0';slider.max=String(active.frames-1);slider.value='0';
-          showError(status,'已加载 · '+active.frames+' 帧');
+          showError(status,'已加载 Seed '+active.seed+' · '+active.frames+' 帧');
           update();
-        }catch(e){showError(status,'加载失败：'+(e.message||e));}
+        }catch(e){if(request===requestId)showError(status,'加载失败：'+(e.message||e));}
       }
       slider.addEventListener('input',update);select.addEventListener('change',function(){choose(select.value);});
       choose(active.seed);
@@ -285,7 +295,7 @@
     if(!select)return;
     loadManifest().then(function(manifest){
       var episodes=manifest.episodes||[];fillEpisodeSelect(select,episodes);
-      var active=getEpisode(episodes,3000),telemetry=null;
+      var active=getEpisode(episodes,select.value || 3000),telemetry=null,requestId=0; select.value=String(active.seed);
       function update(){
         if(!telemetry)return;
         var frames=telemetry.frames;
@@ -314,9 +324,14 @@
         });
       }
       async function choose(seed){
-        active=getEpisode(episodes,seed);showError(status,'正在加载 Seed '+active.seed+'…');
-        try{var loaded=await loadEpisode(active,false);telemetry=loaded.telemetry;showError(status,'已加载 · '+active.frames+' 帧');update();}
-        catch(e){showError(status,'加载失败：'+(e.message||e));}
+        var requested=getEpisode(episodes,seed),request=++requestId;
+        showError(status,'正在加载 Seed '+requested.seed+'…');
+        try{
+          var loaded=await loadEpisode(requested,false);
+          if(request!==requestId)return;
+          active=requested;telemetry=loaded.telemetry;
+          showError(status,'已加载 Seed '+active.seed+' · '+active.frames+' 帧');update();
+        }catch(e){if(request===requestId)showError(status,'加载失败：'+(e.message||e));}
       }
       select.addEventListener('change',function(){choose(select.value);});choose(active.seed);
     }).catch(function(e){showError(status,'Manifest 加载失败：'+(e.message||e));});
