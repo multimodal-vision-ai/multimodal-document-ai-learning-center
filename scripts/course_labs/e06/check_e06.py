@@ -39,7 +39,8 @@ app_js = (APP / "e06.js").read_text(encoding="utf-8")
 labs_js = (LABS / "e06-labs.js").read_text(encoding="utf-8")
 for token in ('id="mode-study"', 'id="mode-interactive"', 'id="mode-run"',
               'id="notebook-lessons"', 'id="notebook-error"',
-              'class="run-modes"', 'class="run-mode"',
+              'class="run-modes"', 'class="run-mode run-mode-local"', 'class="run-mode run-mode-kaggle"',
+              'class="run-mode-download"', 'class="run-profile-grid"',
               'class="experiment-layout"', 'id="experimentPreview"',
               'data-experiment="replay"', 'data-experiment="state"',
               'data-experiment="action"', 'data-experiment="risk"',
@@ -55,10 +56,12 @@ require(lesson_ranges == [(0, 6), (7, 14), (15, 24), (25, 34), (35, 47), (48, 54
         f"Notebook lesson groups must cover all 55 cells in order: {lesson_ranges}")
 require('id="notebook-toc"' not in html and 'class="notebook-layout"' not in html,
         "legacy long Notebook TOC markup should not be present")
-require("lesson-card" in app_js and "lesson-results" in app_js,
-        "lesson cards and real V2.0 result charts are missing")
-require('class="run-modes"' in html and 'class="run-mode"' in html and 'class="two-col"' not in html,
-        "local / Kaggle instructions must use the E05-style two-column run layout")
+require("lesson-card" in app_js and "lessonVisualHtml" in app_js and "lesson-notebook-details" in app_js,
+        "curated E05-style teaching cards and expandable complete Notebook sections are missing")
+require('class="run-modes"' in html and 'class="run-mode run-mode-local"' in html and 'class="run-mode run-mode-kaggle"' in html,
+        "local and Kaggle must be separate E05-style run cards")
+require(html.count('class="run-mode-download"') == 2 and "GENERATE_REPLAY = False" in html,
+        "separate local/Kaggle Notebook downloads or Kaggle headless-render guidance are missing")
 require("initLabDirectory" in app_js and "selectLabPreview" in app_js,
         "left navigation / right preview interaction is missing")
 for lab_page in ("labs/replay.html", "labs/state.html", "labs/action.html",
