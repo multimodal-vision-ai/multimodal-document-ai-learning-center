@@ -115,6 +115,31 @@ def main() -> None:
             e04lab.wait_for_function("document.querySelector('#topic')?.textContent.includes('IoU 与 NMS')", timeout=30000)
             assert e04lab.locator('[data-tab="3"].active').count() == 1
             e04lab.locator("#leftFig[data-ready='1']").wait_for(timeout=20000)
+            root_assets = e04lab.evaluate("""async () => {
+                const [model, runtime] = await Promise.all([
+                    fetch('../e04-app/e04-models/yolo26n-320-raw.onnx', {method:'HEAD'}),
+                    fetch('../e04-app/e04-runtime/ort.webgpu.min.mjs', {method:'HEAD'})
+                ]);
+                return [model.status, runtime.status];
+            }""")
+            assert root_assets == [200, 200], f"E04 root interactive asset paths failed: {root_assets}"
+
+            # The E04 landing page also ships a nested copy of the interactive
+            # app. Check that its shared module resolves media/runtime/model
+            # resources from e04-app/ rather than the course root.
+            e04nested = browser.new_page(viewport={"width": 1280, "height": 900})
+            e04nested.on("pageerror", lambda error: errors.append(str(error)))
+            e04nested.goto(base + "/e04-app/interactive/e04.html?tab=3", wait_until="domcontentloaded")
+            e04nested.wait_for_function("document.querySelector('#leftFig')?.dataset.ready === '1'", timeout=20000)
+            nested_assets = e04nested.evaluate("""async () => {
+                const [model, runtime, media] = await Promise.all([
+                    fetch('../e04-models/yolo26n-320-raw.onnx', {method:'HEAD'}),
+                    fetch('../e04-runtime/ort.webgpu.min.mjs', {method:'HEAD'}),
+                    fetch('../e04-media/frames/B1.jpg', {method:'HEAD'})
+                ]);
+                return [model.status, runtime.status, media.status];
+            }""")
+            assert nested_assets == [200, 200, 200], f"E04 nested interactive asset paths failed: {nested_assets}"
 
             # Desktop uses the same two-column hero; narrow screens collapse
             # navigation and previews to one column without horizontal overflow.
