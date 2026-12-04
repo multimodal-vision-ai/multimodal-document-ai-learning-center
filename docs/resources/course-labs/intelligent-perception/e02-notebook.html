@@ -120,29 +120,76 @@ main{max-width:1380px;margin:0 auto;padding:26px clamp(18px,3vw,46px) 65px}
 .video-result video{display:block;width:100%;max-width:1040px;aspect-ratio:32/9;border-radius:8px;background:#111}
 .video-result a{font-size:12px;font-weight:700}
 @media(max-width:600px){.meta-pop{width:min(350px,84vw)}}
-</style></head>
-<body>
+</style><link rel="stylesheet" href="course-experiment-ui.css"></head>
+<body class="course-ui">
 <header><strong>MVAI Learning Center / 智能感知与自动驾驶技术</strong><a href="./index.html">返回课程首页</a></header>
-<section class="hero"><div class="hero-inner"><div><div class="eyebrow">ONE NOTEBOOK · THREE LEARNING WAYS</div><h1 id="title">Notebook 在线学习</h1><p id="hero-desc">阅读实验讲解、Python 源码和真实运行结果；修改参数时可使用浏览器演示，也可下载同一份 Notebook 在本地或 Kaggle 运行。</p></div><img class="hero-img" id="hero-img" src="images/01_solidWhiteRight_straight_white.jpg" alt="真实道路视频截图"></div></section>
+<section class="hero"><div class="hero-inner"><div><div class="eyebrow">ONE NOTEBOOK · THREE LEARNING WAYS <span class="edition-label">正式教学版</span></div><h1 id="title">E02 · 传统车道线检测</h1><p id="hero-desc">从真实道路图像出发，理解 Canny 边缘、ROI 感兴趣区域、Hough 候选线与左右边界筛选。</p><a class="button primary" id="hero-cta" href="#interactive">进入浏览器交互实验</a></div><img class="hero-img" id="hero-img" src="covers/e02.png" alt="E02 传统车道线检测：真实道路图像上的 Hough 候选车道线"></div></section>
 <nav class="tabs" aria-label="三种学习方式"><a class="active" href="#notebook">01 · 在线学习 Notebook</a><a id="interactTab" href="interactive/index.html?lab=e02&amp;single=1">02 · 浏览器交互实验</a><a id="downloadTab" href="downloads/MVAI_E01_E02_Labs.zip">03 · 本地 / Kaggle 运行</a></nav>
 <main id="notebook">
 <section class="mode-section active" id="mode-study">
-<div class="bar">
-<div class="meta-info" id="meta-info">
-  <button type="button" class="meta-btn" id="meta-toggle" aria-label="查看 Notebook 信息" aria-haspopup="true" aria-expanded="false" title="查看实验说明与运行统计">i</button>
-  <div class="meta-pop" id="meta-pop" hidden role="tooltip">
-    <p class="small-title">Notebook 运行信息</p>
-    <p id="status">读取 Notebook 中…</p>
-    <p>图像由 Python/OpenCV Notebook 实际执行后生成。本网页用于阅读和观看结果，不在浏览器执行 Python；点击代码标题可展开源码。</p>
-    <p>5 项探索实验 · 9 张道路图片 · 可下载至本地或 Kaggle 运行。</p>
+<div class="mvai-study-page">
+  <article class="mvai-study-intro">
+    <div class="mvai-section-head">
+      <div>
+        <p class="eyebrow">01 · ONLINE NOTEBOOK</p>
+        <h2>在线学习：从 Canny 边缘到 Hough 候选线</h2>
+        <p>五个教学单元按学习顺序组织。左侧选择单元，右侧查看 Notebook 的讲解与真实运行结果；完整 Python 代码按需展开。</p>
+      </div>
+      <div class="mvai-study-actions">
+        <button type="button" id="toggle-codes" aria-expanded="false">展开本单元 Notebook 内容与代码</button>
+        <a class="primary" id="download" href="downloads/E02_Lane_Detection_V2.0.ipynb" download>下载标准 Notebook</a>
+      </div>
+    </div>
+    <div class="mvai-notice">默认只展示当前单元的教学内容与运行图像，避免整份 Notebook 连续堆叠。展开后可查看对应 Markdown 讲解、Python 源码及保存输出。</div>
+    <div class="mvai-status">Notebook 正在读取；运行统计可通过右侧信息按钮查看。
+      <span class="meta-info" id="meta-info">
+        <button type="button" class="meta-btn" id="meta-toggle" aria-label="查看 Notebook 信息" aria-haspopup="true" aria-expanded="false" title="查看实验说明与运行统计">i</button>
+        <span class="meta-pop" id="meta-pop" hidden role="tooltip">
+          <span class="small-title">Notebook 运行信息</span>
+          <span id="status">读取 Notebook 中…</span>
+          <span>图像由 Python/OpenCV Notebook 实际执行后生成。本网页用于阅读和观看结果，不在浏览器执行 Python。</span>
+        </span>
+      </span>
+    </div>
+  </article>
+  <div class="mvai-notebook-layout">
+    <nav class="mvai-notebook-nav" id="toc" role="tablist" aria-label="Notebook 五个教学单元">
+      <div class="mvai-nav-heading">NOTEBOOK · 学习单元</div>
+    </nav>
+    <section class="mvai-notebook-preview" id="cells" aria-live="polite">
+      <p class="mvai-status">正在读取标准 Notebook…</p>
+    </section>
   </div>
-</div><div><button type="button" class="button light" id="toggle-codes">展开全部代码</button> <a class="button light" id="interact" href="interactive/index.html?lab=e02&amp;single=1">在线交互</a> <a class="button" id="download" href="downloads/E02_Lane_Detection_V2.0.ipynb" download>下载 .ipynb</a></div></div>
-
-<div class="book-layout"><aside class="book-toc"><h3>NOTEBOOK 章节</h3><div id="toc"></div></aside><div id="cells"></div></div>
+</div>
 </section>
 <section class="mode-section" id="mode-interactive">
-<div class="lab-actions"><div><h2>E02 · 传统车道线检测 · 浏览器交互实验</h2><p>修改参数后直接观察道路图像与中间结果，无需安装 Python。</p></div><a class="button" href="interactive/index.html?lab=e02&amp;single=1" target="_blank" rel="noopener">新窗口打开交互实验</a></div>
-<iframe class="lab-frame" id="lab-frame" data-lab="e02" title="E02 · 传统车道线检测 参数交互实验" loading="lazy" src="interactive/index.html?lab=e02&amp;single=1&amp;embed=1"></iframe>
+<div class="mvai-study-page">
+  <article class="mvai-study-intro">
+    <div class="mvai-section-head">
+      <div><p class="eyebrow">02 · BROWSER INTERACTIVE LABS</p><h2>浏览器交互实验</h2><p>选择一个探索任务，查看实验重点和代表性结果，再进入原有交互操作台调整参数。</p></div>
+    </div>
+    <div class="mvai-notice">五项探索内容和算法逻辑保持原样。进入操作台后，可切换道路素材、调整参数，并观察原图、中间结果和候选线变化。</div>
+  </article>
+  <div class="mvai-experiment-layout" data-mvai-preview-group>
+    <nav class="mvai-experiment-sidebar" role="tablist" aria-label="选择 E02 浏览器实验">
+      <button type="button" class="mvai-experiment-nav-item active" role="tab" aria-selected="true" data-mvai-preview-item data-preview-id="canny" data-preview-title="01 · Canny 边缘检测" data-preview-description="调整 Canny 低阈值和高阈值，观察道路图像中哪些位置被识别为边缘。" data-preview-focus="边缘数量增加不等于车道线识别更准确；要区分车道标线、车辆边缘和路面纹理。" data-preview-href="interactive/index.html?lab=e02&amp;single=1&amp;exp=canny" data-preview-image="images/01_solidWhiteRight_straight_white.jpg" data-preview-alt="直道原始图像，用于观察 Canny 边缘检测"><span class="number">01</span><strong>Canny 边缘检测</strong><small>低阈值 / 高阈值</small></button>
+      <button type="button" class="mvai-experiment-nav-item" role="tab" aria-selected="false" data-mvai-preview-item data-preview-id="roi" data-preview-title="02 · ROI 感兴趣区域" data-preview-description="改变梯形 ROI 的顶边位置，比较保留道路区域与过滤背景干扰的效果。" data-preview-focus="ROI 过大容易引入背景，过小可能丢失远处车道线；弯道场景尤其值得观察。" data-preview-href="interactive/index.html?lab=e02&amp;single=1&amp;exp=roi" data-preview-image="images/03_project_curve_intro.jpg" data-preview-alt="轻微弯道道路图像，用于观察 ROI 区域选择"><span class="number">02</span><strong>ROI 感兴趣区域</strong><small>道路区域 / 背景过滤</small></button>
+      <button type="button" class="mvai-experiment-nav-item" role="tab" aria-selected="false" data-mvai-preview-item data-preview-id="hough" data-preview-title="03 · Hough 候选线" data-preview-description="调整 Hough 投票阈值，观察直线候选的数量、长度和位置如何变化。" data-preview-focus="Hough 输出的是几何候选线段，不是经过语义确认的真实车道线。" data-preview-href="interactive/index.html?lab=e02&amp;single=1&amp;exp=hough" data-preview-image="covers/e02.png" data-preview-alt="E02 Hough 候选车道线展示图"><span class="number">03</span><strong>Hough 候选线</strong><small>投票阈值 / 线段长度</small></button>
+      <button type="button" class="mvai-experiment-nav-item" role="tab" aria-selected="false" data-mvai-preview-item data-preview-id="fit" data-preview-title="04 · 左右边界几何拟合" data-preview-description="根据候选线段的斜率和位置，比较左右边界筛选结果。" data-preview-focus="几何上合理的线段不一定是真实车道线；车辆边缘和道路接缝可能形成误检。" data-preview-href="interactive/index.html?lab=e02&amp;single=1&amp;exp=fit" data-preview-image="images/07_harder_curve_motorcycle.jpg" data-preview-alt="急弯与摩托车干扰道路图像"><span class="number">04</span><strong>左右边界几何拟合</strong><small>斜率筛选 / 候选分类</small></button>
+      <button type="button" class="mvai-experiment-nav-item" role="tab" aria-selected="false" data-mvai-preview-item data-preview-id="generalization" data-preview-title="05 · 九图泛化与连续视频" data-preview-description="用同一组参数处理九张真实道路图片，并比较直道、弯道和复杂 S 弯视频。" data-preview-focus="固定参数无法覆盖所有场景。候选线数量不是准确率，复杂场景中的失败现象是探索重点。" data-preview-href="interactive/index.html?lab=e02&amp;single=1&amp;exp=generalization" data-preview-image="images/08_harder_shadow_glare.jpg" data-preview-alt="强光与阴影道路图像，用于观察固定参数泛化"><span class="number">05</span><strong>九图泛化与连续视频</strong><small>九张道路图 / 三类视频</small></button>
+    </nav>
+    <section class="mvai-experiment-preview" data-mvai-preview-panel role="tabpanel" aria-live="polite">
+      <div class="mvai-experiment-preview-copy">
+        <p class="eyebrow">当前实验 · 01</p>
+        <h3 data-preview-title>01 · Canny 边缘检测</h3>
+        <p data-preview-description>调整 Canny 低阈值和高阈值，观察道路图像中哪些位置被识别为边缘。</p>
+        <p class="focus"><strong>本实验重点：</strong><span data-preview-focus>边缘数量增加不等于车道线识别更准确；要区分车道标线、车辆边缘和路面纹理。</span></p>
+        <a data-preview-link href="interactive/index.html?lab=e02&amp;single=1&amp;exp=canny">进入本实验</a>
+      </div>
+      <figure class="mvai-experiment-preview-media"><img data-preview-image src="images/01_solidWhiteRight_straight_white.jpg" alt="直道原始图像，用于观察 Canny 边缘检测"><figcaption data-preview-caption>真实道路素材 · 浏览器本地计算</figcaption></figure>
+    </section>
+  </div>
+</div>
 </section>
 <section class="mode-section" id="mode-practice">
 <div class="way-sub">下载标准 Notebook · 本地与云端使用同一份文件</div>
@@ -179,16 +226,16 @@ jupyter lab</pre>
 const lab="e02";
 const name=lab==="e01"?"E01_Image_Processing_V2.0.ipynb":"E02_Lane_Detection_V2.0.ipynb";
 const title=lab==="e01"?"E01 · 道路图像处理":"E02 · 传统车道线检测";
-document.getElementById("title").textContent=lab==="e01"?"道路图像处理 · 一份 Notebook，三种学习方式":"传统车道线检测 · 一份 Notebook，三种学习方式";
-document.getElementById("hero-img").src=lab==="e01"?"images/02_solidYellowLeft_yellow_white.jpg":"images/01_solidWhiteRight_straight_white.jpg";
-document.getElementById("hero-desc").textContent=lab==="e01"?"通过真实道路素材学习颜色空间、阈值、滤波、形态学和透视变换。先读 Python 代码，再观察真实输出。":"从真实行车视频出发，逐步理解 Canny、ROI、Hough、线段筛选及复杂道路泛化。";
+document.getElementById("title").textContent=lab==="e01"?"E01 · 道路图像处理":"E02 · 传统车道线检测";
+document.getElementById("hero-img").src=lab==="e01"?"covers/e01.webp":"covers/e02.png";
+document.getElementById("hero-desc").textContent=lab==="e01"?"通过真实道路素材学习颜色空间、阈值、滤波、形态学和透视变换。":"从真实道路图像出发，逐步理解 Canny、ROI、Hough、左右候选线筛选及复杂道路泛化。";
 document.getElementById("download").href="downloads/"+name;
-document.getElementById("interact").href="interactive/index.html?lab="+lab+"&single=1";
+const interactLink=document.getElementById("interact");if(interactLink)interactLink.href="interactive/index.html?lab="+lab+"&single=1";
 document.getElementById("interactTab").href="interactive/index.html?lab="+lab+"&single=1";
 document.getElementById("downloadTab").href="#practice";
 document.getElementById("interactTab").href="#interactive";
 const embeddedLessonFrame=document.getElementById("lab-frame");
-embeddedLessonFrame.addEventListener("load",()=>{
+if(embeddedLessonFrame)embeddedLessonFrame.addEventListener("load",()=>{
   try{
     const doc=embeddedLessonFrame.contentDocument;
     const resize=()=>{if(doc&&doc.body){const height=Math.max(660,doc.body.scrollHeight+12);if(Math.abs(embeddedLessonFrame.clientHeight-height)>16)embeddedLessonFrame.style.height=height+"px";}};
@@ -204,6 +251,7 @@ function selectMode(mode){
 }
 for(const [node,mode] of [[tabStudy,"study"],[document.getElementById("interactTab"),"interactive"],[document.getElementById("downloadTab"),"practice"]])node.addEventListener("click",e=>{e.preventDefault();selectMode(mode);});
 if(location.hash==="#practice")selectMode("practice");else if(location.hash==="#interactive")selectMode("interactive");
+document.querySelectorAll("[data-open-mode]").forEach(button=>button.addEventListener("click",e=>{e.preventDefault();selectMode(button.dataset.openMode);}));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function markdown(s){
  return s.split(/\r?\n/).map(line=>{
@@ -232,10 +280,24 @@ infoBox.addEventListener("focusout",()=>{if(!metaPinned)setTimeout(()=>{if(!info
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){metaPinned=false;displayMeta(false)}});
 document.addEventListener("click",e=>{if(!infoBox.contains(e.target)){metaPinned=false;displayMeta(false)}});
 
+function selectChapter(id){
+  const chapters=[...target.querySelectorAll(".chapter")];
+  const buttons=[...toc.querySelectorAll("[data-chapter-id]")];
+  chapters.forEach(ch=>{const active=ch.id===id;ch.classList.toggle("active",active);ch.setAttribute("aria-hidden",String(!active));});
+  buttons.forEach(btn=>{const active=btn.dataset.chapterId===id;btn.classList.toggle("active",active);btn.setAttribute("aria-selected",String(active));});
+  current=chapters.find(ch=>ch.id===id)||chapters[0]||null;
+  const toggle=document.getElementById("toggle-codes");
+  if(toggle){const details=current?[...current.querySelectorAll("details.code-cell")]:[];const allOpen=details.length>0&&details.every(d=>d.open);toggle.textContent=allOpen?"折叠当前单元完整内容与代码":"展开本单元 Notebook 内容与代码";toggle.setAttribute("aria-expanded",String(allOpen));}
+}
 function createChapter(source,label){
-  chapterName=label;const a=document.createElement("article");a.className="chapter";a.id="chapter-"+(++chapterCount);
-  const md=document.createElement("div");md.className="md";md.innerHTML=markdown(source);a.append(md);target.append(a);
-  const link=document.createElement("a");link.href="#"+a.id;link.textContent=label;toc.append(link);current=a;
+  chapterName=label;
+  const index=++chapterCount,active=index===1;
+  const a=document.createElement("article");a.className="chapter"+(active?" active":"");a.id="chapter-"+index;a.setAttribute("aria-hidden",String(!active));
+  const count=document.createElement("div");count.className="mvai-lesson-count";count.textContent="学习单元 "+String(index).padStart(2,"0");
+  const md=document.createElement("div");md.className="md";md.innerHTML=markdown(source);a.append(count,md);target.append(a);
+  const button=document.createElement("button");button.type="button";button.className="mvai-nav-item"+(active?" active":"");button.dataset.chapterId=a.id;button.setAttribute("role","tab");button.setAttribute("aria-selected",String(active));button.setAttribute("aria-controls","cells");
+  button.innerHTML='<span class="number">'+String(index).padStart(2,"0")+'</span><strong></strong><small>Notebook 讲解 · 运行结果</small>';
+  button.querySelector("strong").textContent=label;button.addEventListener("click",()=>selectChapter(a.id));toc.append(button);current=a;
 }
 function renderCell(cell){
   const source=Array.isArray(cell.source)?cell.source.join(""):(cell.source||"");
@@ -271,8 +333,8 @@ function reportFailure(message){
   const box=document.createElement("div");box.className="status-error";box.textContent="未能加载真实运行结果："+message;target.prepend(box);
 }
 document.getElementById("toggle-codes").onclick=function(){
-  const list=[...document.querySelectorAll("details.code-cell")],expand=list.some(d=>!d.open);
-  list.forEach(d=>d.open=expand);this.textContent=expand?"收起全部代码":"展开全部代码";
+  const list=current?[...current.querySelectorAll("details.code-cell")]:[],expand=list.some(d=>!d.open);
+  list.forEach(d=>d.open=expand);this.textContent=expand?"折叠当前单元完整内容与代码":"展开本单元 Notebook 内容与代码";this.setAttribute("aria-expanded",String(expand));
 };
 
 function appendVideoOutput(){
@@ -320,4 +382,4 @@ fetch("downloads/"+name+"?online_reader=v2-20261122",{cache:"no-store"})
 }).catch(e=>reportFailure(e.message));
 
 })();
-</script></body></html>
+</script><script src="course-experiment-ui.js"></script></body></html>
