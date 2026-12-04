@@ -88,7 +88,7 @@
     if (o.output_type === 'stream') {
       var stream = stripAnsi(o.text);
       if (!stream.trim()) return '';
-      var streamLines = stream.trim().split(/\\r?\\n/);
+      var streamLines = stream.trim().split(/\r?\n/);
       if (streamLines.length > 12 || stream.length > 1600) {
         var tail = streamLines.slice(-2).join(' · ').slice(0, 150);
         return '<details class="output-details"><summary>运行日志 · ' + streamLines.length.toLocaleString('en-US') + ' 行 · ' + esc(tail) + '（展开）</summary><div class="output"><pre>' + esc(stream) + '</pre></div></details>';
