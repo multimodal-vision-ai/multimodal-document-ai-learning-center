@@ -77,6 +77,10 @@ def main(out,work,ref):
                 z.write(p,'scripts/course_labs/e04/'+p.name)
         for name in ('e04.html','e04-core.mjs','e04-lab.mjs'):
             z.write(COURSE/'interactive'/name,'docs/resources/course-labs/intelligent-perception/interactive/'+name)
+        # E04 uses the shared compact E02–E04 page presentation; include its
+        # exact stylesheet and navigation helper in the corresponding source archive.
+        for name in ('course-experiment-ui.css','course-experiment-ui.js'):
+            z.write(COURSE/name,'docs/resources/course-labs/intelligent-perception/'+name)
         for name in ('LICENSE','NOTICE.txt'):
             z.write(out/name,name)
         z.write(out/'source/onnxruntime-package-lock.json','onnxruntime-package-lock.json')
