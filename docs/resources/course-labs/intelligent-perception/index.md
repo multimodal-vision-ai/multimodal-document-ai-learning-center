@@ -44,10 +44,10 @@ hide:
 | 章节 | 学习内容 | 关联实验 | 课件 |
 | --- | --- | --- | --- |
 | 第 1 章 | 智能感知与自动驾驶概述 | — | [查看 PDF](https://github.com/multimodal-vision-ai/courses/raw/main/intelligent-perception/slides/%E7%AC%AC1%E7%AB%A0%20-%20%E7%BB%AA%E8%AE%BA.pdf) |
-| 第 2 章 | 视觉传感器、数字图像和图像处理 | [E01](e01.html) | [查看 PDF](https://github.com/multimodal-vision-ai/courses/raw/main/intelligent-perception/slides/%E7%AC%AC2%E7%AB%A0%20-%20%E8%A7%86%E8%A7%89%E4%BC%A0%E6%84%9F%E5%99%A8.pdf) |
-| 第 3 章 | 车道线感知与经典视觉算法 | [E02](e02.html) · [E03](e03.html) | [查看 PDF](https://github.com/multimodal-vision-ai/courses/raw/main/intelligent-perception/slides/%E7%AC%AC3%E7%AB%A0%20-%20%E8%87%AA%E5%8A%A8%E9%A9%BE%E9%A9%B6%E8%BD%A6%E9%81%93%E7%BA%BF%E6%A3%80%E6%B5%8B.pdf) |
-| 第 4 章 | 道路目标检测 | [E04](e04.html) · [E05](e05.html) | [查看 PDF](https://github.com/multimodal-vision-ai/courses/raw/main/intelligent-perception/slides/%E7%AC%AC4%E7%AB%A0%20-%20%E8%87%AA%E5%8A%A8%E9%A9%BE%E9%A9%B6%E7%9B%AE%E6%A0%87%E6%A3%80%E6%B5%8B.pdf) |
-| 第 5 章 | 智能驾驶决策与控制 | [E06](e06.html) | [查看 PDF](https://github.com/multimodal-vision-ai/courses/raw/main/intelligent-perception/slides/%E7%AC%AC5%E7%AB%A0%20-%20%E8%87%AA%E5%8A%A8%E9%A9%BE%E9%A9%B6%E5%86%B3%E7%AD%96%E6%8E%A7%E5%88%B6.pdf) |
+| 第 2 章 | 视觉传感器、数字图像和图像处理 | [E01](e01-lab.html) | [查看 PDF](https://github.com/multimodal-vision-ai/courses/raw/main/intelligent-perception/slides/%E7%AC%AC2%E7%AB%A0%20-%20%E8%A7%86%E8%A7%89%E4%BC%A0%E6%84%9F%E5%99%A8.pdf) |
+| 第 3 章 | 车道线感知与经典视觉算法 | [E02](e02-lab.html) · [E03](e03-lab.html) | [查看 PDF](https://github.com/multimodal-vision-ai/courses/raw/main/intelligent-perception/slides/%E7%AC%AC3%E7%AB%A0%20-%20%E8%87%AA%E5%8A%A8%E9%A9%BE%E9%A9%B6%E8%BD%A6%E9%81%93%E7%BA%BF%E6%A3%80%E6%B5%8B.pdf) |
+| 第 4 章 | 道路目标检测 | [E04](e04-lab.html) · [E05](e05-lab.html) | [查看 PDF](https://github.com/multimodal-vision-ai/courses/raw/main/intelligent-perception/slides/%E7%AC%AC4%E7%AB%A0%20-%20%E8%87%AA%E5%8A%A8%E9%A9%BE%E9%A9%B6%E7%9B%AE%E6%A0%87%E6%A3%80%E6%B5%8B.pdf) |
+| 第 5 章 | 智能驾驶决策与控制 | [E06](e06-lab.html) | [查看 PDF](https://github.com/multimodal-vision-ai/courses/raw/main/intelligent-perception/slides/%E7%AC%AC5%E7%AB%A0%20-%20%E8%87%AA%E5%8A%A8%E9%A9%BE%E9%A9%B6%E5%86%B3%E7%AD%96%E6%8E%A7%E5%88%B6.pdf) |
 
 </div>
 
@@ -62,7 +62,7 @@ hide:
     <h3>E01 · 道路图像处理与视觉基础</h3>
     <p>从真实道路图像学习 HSV、阈值分割、滤波、形态学和透视变换，完成 5 项参数探索。</p>
     <p class="mv-course-keywords">阈值分割 · 边缘检测 · 形态学</p>
-    <a class="mv-course-card-link" href="e01.html">进入 E01 实验探索 →</a>
+    <a class="mv-course-card-link" href="e01-lab.html">进入 E01 实验探索 →</a>
   </div>
 </article>
 <article class="mv-course-card" id="e02">
@@ -71,7 +71,7 @@ hide:
     <h3>E02 · 传统车道线检测</h3>
     <p>通过 Canny、ROI、Hough 与左右车道候选拟合，比较直道、弯道及复杂场景。</p>
     <p class="mv-course-keywords">Canny · ROI · Hough</p>
-    <a class="mv-course-card-link" href="e02.html">进入 E02 实验探索 →</a>
+    <a class="mv-course-card-link" href="e02-lab.html">进入 E02 实验探索 →</a>
   </div>
 </article>
 <article class="mv-course-card" id="e03">
@@ -80,7 +80,7 @@ hide:
     <h3>E03 · 高级车道线检测</h3>
     <p>学习相机标定、阈值、透视变换、滑动窗口与曲线拟合，比较三段真实道路视频。</p>
     <p class="mv-course-keywords">透视变换 · 滑动窗口 · 曲线拟合</p>
-    <a class="mv-course-card-link" href="e03.html">进入 E03 实验探索 →</a>
+    <a class="mv-course-card-link" href="e03-lab.html">进入 E03 实验探索 →</a>
   </div>
 </article>
 <article class="mv-course-card" id="e04">
@@ -89,7 +89,7 @@ hide:
     <h3>E04 · YOLO 道路目标检测</h3>
     <p>以 YOLO26n/s 为核心，探索置信度、IoU/NMS、分辨率与真实道路视频连续检测。</p>
     <p class="mv-course-keywords">YOLO26 · 置信度 · IoU / NMS</p>
-    <a class="mv-course-card-link" href="e04.html">进入 E04 实验探索 →</a>
+    <a class="mv-course-card-link" href="e04-lab.html">进入 E04 实验探索 →</a>
   </div>
 </article>
 <article class="mv-course-card" id="e05">
@@ -98,7 +98,7 @@ hide:
     <h3>E05 · 视觉 Transformer 原理与目标检测探索</h3>
     <p>从 Patch / Token、Attention 到 DETR Object Query，观察遮挡检测及 YOLO / DETR 模型对比。</p>
     <p class="mv-course-keywords">Attention · Object Query · 模型对比</p>
-    <a class="mv-course-card-link" href="e05.html">进入 E05 实验探索 →</a>
+    <a class="mv-course-card-link" href="e05-lab.html">进入 E05 实验探索 →</a>
   </div>
 </article>
 <article class="mv-course-card" id="e06">
@@ -107,7 +107,7 @@ hide:
     <h3>E06 · 自动驾驶决策与控制</h3>
     <p>基于 MetaDrive 与 PPO 强化学习算法，学习车辆自主驾驶决策，探索转向、加速、制动与安全控制。</p>
     <p class="mv-course-keywords">MetaDrive · PPO · 连续动作 · 安全驾驶</p>
-    <a class="mv-course-card-link" href="e06.html">进入 E06 实验探索 →</a>
+    <a class="mv-course-card-link" href="e06-lab.html">进入 E06 实验探索 →</a>
   </div>
 </article>
 </div>

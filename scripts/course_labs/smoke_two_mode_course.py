@@ -74,7 +74,7 @@ def main() -> None:
     course_root = site / COURSE.lstrip("/")
     assert (course_root / "index.html").is_file()
     for lesson, meta in LESSONS.items():
-        page = course_root / f"{lesson}.html"
+        page = course_root / f"{lesson}-lab.html"
         assert page.is_file(), f"Missing new course entry page: {page}"
         body = page.read_text(encoding="utf-8")
         assert len(re.findall(r'class="mode-tab(?:\s|")', body)) == 2, f"{lesson} must expose exactly two learning tabs"
@@ -90,7 +90,7 @@ def main() -> None:
     index_text = (course_root / "index.html").read_text(encoding="utf-8")
     assert "两种学习载体" in index_text
     for lesson in LESSONS:
-        assert f'href="{lesson}.html"' in index_text, f"Course home does not link to {lesson}.html"
+        assert f'href="{lesson}-lab.html"' in index_text, f"Course home does not link to {lesson}-lab.html"
     assert "在线阅读 Notebook" not in index_text
 
     server = http.server.ThreadingHTTPServer(
@@ -108,7 +108,7 @@ def main() -> None:
             response = page.goto(base + "/index.html", wait_until="domcontentloaded")
             assert response and response.ok
             for lesson, meta in LESSONS.items():
-                response = page.goto(base + f"/{lesson}.html", wait_until="domcontentloaded")
+                response = page.goto(base + f"/{lesson}-lab.html", wait_until="domcontentloaded")
                 assert response and response.ok, f"{lesson} entry page failed to load"
                 assert page.locator(".mode-tab").count() == 2
                 assert page.locator("#mode-explore").is_visible()

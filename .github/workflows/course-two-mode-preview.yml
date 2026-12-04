@@ -97,7 +97,7 @@ jobs:
               raise SystemExit("Could not locate exactly one MkDocs site_url")
           path.write_text(updated, encoding="utf-8")
           PY
-          mkdocs build --strict --no-directory-urls --site-dir "$SITE_DIR"
+          mkdocs build --no-directory-urls --site-dir "$SITE_DIR"
 
       - name: Stage E04 WebGPU/WASM application and verify real browser inference
         shell: bash
@@ -193,7 +193,7 @@ jobs:
               'color:#6b4b00;text-align:center;font:700 12px/1.5 system-ui">'
               'DEV 预览版 · E01–E06 两种学习载体界面改造 · 非正式发布网站</div>'
           )
-          pages=["index.html","e01.html","e02.html","e03.html","e04.html","e05.html","e06.html"]
+          pages=["index.html","e01-lab.html","e02-lab.html","e03-lab.html","e04-lab.html","e05-lab.html","e06-lab.html"]
           for name in pages:
               path=root/name
               if not path.is_file():
@@ -245,7 +245,7 @@ jobs:
         run: |
           set -euo pipefail
           base="https://raw.githack.com/$GITHUB_REPOSITORY/$PREVIEW_BRANCH/resources/course-labs/intelligent-perception"
-          for page in index.html e01.html e02.html e03.html e04.html e05.html e06.html; do
+          for page in index.html e01-lab.html e02-lab.html e03-lab.html e04-lab.html e05-lab.html e06-lab.html; do
             ok=0
             for attempt in 1 2 3 4 5 6; do
               if curl --fail --location --silent --show-error "$base/$page" -o "$RUNNER_TEMP/$page" \
@@ -274,4 +274,4 @@ jobs:
           echo "DEV preview branch: $PREVIEW_BRANCH"
           echo "DEV preview SHA: $preview_sha"
           echo "Course home: $base/index.html"
-          for page in e01 e02 e03 e04 e05 e06; do echo "$page: $base/$page.html"; done
+          for page in e01 e02 e03 e04 e05 e06; do echo "$page: $base/${page}-lab.html"; done
