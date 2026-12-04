@@ -1,14 +1,14 @@
 {
   "e04-models/yolo26n-320-raw.onnx": {
-    "sha256": "b621b41f2fc9326548edc8b1fb5eb36e80deaffcfe4c38f1a2bfd59eadef60a0",
+    "sha256": "50b2dbae3a1a4e87246e8cf1de7462ee3d3ebce0340f7f86958c8ed9c7ab6054",
     "bytes": 9758238
   },
   "e04-models/yolo26n-640-raw.onnx": {
-    "sha256": "101e0e22535430c9e23ba6313c0b0ff4035065c4e3f5a8944c3d161a17f874ae",
+    "sha256": "8518f0ab09fcc93d77e5812aede087222a76dda45a57c5a7d31e88797732932b",
     "bytes": 9884242
   },
   "e04-models/yolo26n-960-raw.onnx": {
-    "sha256": "35a642bad074110550ceb35046183044fc33d91d49af2e55cd80984ae26b1714",
+    "sha256": "d280d69b272ea2ec2ffb71c123a8286f9391a3f26097c2137b03b9a2482b8e47",
     "bytes": 10094246
   },
   "e04-models/yolo26n.pt": {
@@ -16,15 +16,15 @@
     "bytes": 5544453
   },
   "e04-models/yolo26s-320-raw.onnx": {
-    "sha256": "b43a47b1aab644084e1d3bca8996a2dff76980ea6fc98954626e12ae00a575af",
+    "sha256": "b201f76bf65caa358bbf17b21730ef458f1048398444732fce3700e98645c090",
     "bytes": 38107229
   },
   "e04-models/yolo26s-640-raw.onnx": {
-    "sha256": "3ea0c0b106fddb269f5bf3a6e8293b145b08c5b2a24a2c851f43b2741153dac4",
+    "sha256": "3f86f64f706526e67fbfeef04923d54e51b1e73e2493189c97c0fed419b7dc79",
     "bytes": 38233233
   },
   "e04-models/yolo26s-960-raw.onnx": {
-    "sha256": "b6f7a416d241d8e5b7b3ea18496dbd9a063deabc38812043eff5fb59a0a07340",
+    "sha256": "2230a211a6de8a3dcf0f68c126e08598737a928d9258c0828dada896cf5efca5",
     "bytes": 38443237
   },
   "e04-models/yolo26s.pt": {
