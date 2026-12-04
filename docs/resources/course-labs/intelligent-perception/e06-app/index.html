@@ -299,6 +299,65 @@ footer{margin-top:32px;text-align:center;font-size:11px;color:#8493a0}
   #mode-run .run-mode .run-mode-secondary{margin-left:0;display:block}
 }
 
+
+/* E06 V2.0.7 · compact E05-style Notebook navigator and local/Kaggle layout */
+#mode-study .study-page{width:100%;max-width:none;min-width:0}
+#mode-study .study-intro{margin-bottom:14px}
+#mode-study .study-intro .section-head{align-items:flex-start}
+#mode-study .study-intro .sub{max-width:900px}
+#mode-study .study-actions{flex-shrink:0}
+#notebookLessonLayout{display:grid;grid-template-columns:minmax(225px,265px) minmax(0,1fr);gap:16px;align-items:stretch;width:100%;max-width:100%;min-width:0}
+#notebookLessonNav{display:flex;flex-direction:column;gap:8px;min-width:0;align-self:start;position:sticky;top:76px}
+#notebookLessonNav .lesson-nav-item{display:grid;grid-template-columns:34px minmax(0,1fr);grid-template-rows:auto auto auto;column-gap:9px;align-items:center;width:100%;min-width:0;min-height:68px;padding:10px 11px;text-align:left;border:1px solid var(--line);border-radius:9px;background:#fff;color:#23445a;cursor:pointer}
+#notebookLessonNav .lesson-nav-number{grid-row:1 / span 3;display:grid;place-items:center;width:32px;height:32px;border-radius:7px;background:#eaf3fa;color:var(--blue);font-size:12px;font-weight:850}
+#notebookLessonNav .lesson-nav-item strong{font-size:12px;line-height:1.45;color:#294b63;overflow-wrap:anywhere}
+#notebookLessonNav .lesson-nav-item small{font-size:10px;line-height:1.45;color:#718494;margin-top:2px}
+#notebookLessonNav .lesson-nav-count{font-size:10px;color:#7b8d9a;margin-top:3px}
+#notebookLessonNav .lesson-nav-item:hover{border-color:#9bbbd2}
+#notebookLessonNav .lesson-nav-item.active{border-color:var(--blue);background:#f1f7fb;box-shadow:inset 3px 0 0 var(--blue)}
+#notebookLessonPreview{min-width:0;width:100%;max-width:100%}
+#notebookLessonPreview .lesson-card{width:100%;max-width:none;min-width:0;margin:0;padding:22px;border-radius:12px;overflow:hidden}
+#notebookLessonPreview .lesson-card-header{margin-bottom:12px}
+#notebookLessonPreview .lesson-card-header h2{font-size:20px}
+#notebookLessonPreview .lesson-summary{max-width:100%}
+#notebookLessonPreview .lesson-visual{margin:14px 0;padding:14px}
+#notebookLessonPreview .lesson-teaching-grid{margin:12px 0;gap:10px}
+#notebookLessonPreview .lesson-teaching-panel{padding:12px 14px}
+#notebookLessonPreview .lesson-links{margin:10px 0}
+#notebookLessonPreview .lesson-notebook-details{margin-top:12px}
+#notebookLessonPreview .lesson-content{min-width:0;max-width:100%}
+#notebookLessonPreview .lesson-notebook-cells{min-width:0;max-width:100%}
+#notebookLessonPreview .output-details{margin:9px 0;border:1px solid #e2eaf0;border-radius:7px;background:#fbfcfd;overflow:hidden}
+#notebookLessonPreview .output-details>summary{padding:9px 12px;color:#315d7b;font-size:11px;font-weight:750;cursor:pointer}
+#notebookLessonPreview .output-details .output{max-height:360px;overflow:auto}
+#mode-run .run-card{padding:24px 22px;margin:0;border-radius:12px}
+#mode-run .run-card>.sub{max-width:900px;line-height:1.75;margin-bottom:16px}
+#mode-run .run-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px;align-items:start;margin-top:12px;min-width:0}
+#mode-run .run-mode{display:block;min-width:0;max-width:100%;padding:0;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible}
+#mode-run .run-mode h3{font-size:18px;line-height:1.4;margin:0 0 8px;color:#23445a}
+#mode-run .run-mode-summary{font-size:13px;line-height:1.75;color:#526a7d;margin:0 0 12px}
+#mode-run .run-mode-download{display:inline-flex;margin:4px 0 9px;font-size:12px}
+#mode-run pre.command{display:block;width:100%;max-width:100%;min-width:0;margin:8px 0 7px;padding:12px 13px;border:0;border-radius:7px;background:#f1f5f8;color:#20394c;font-size:11px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+#mode-run .run-hint{font-size:11px;line-height:1.7;color:#64798a;margin:7px 0 0}
+#mode-run .run-mode-secondary{font-size:11px;line-height:1.65;color:#64798a;margin:8px 0 2px}
+#mode-run .run-mode-resource-link{display:inline-block;font-size:12px;color:var(--blue);margin:4px 0 5px;text-decoration:underline;text-underline-offset:3px}
+#mode-run .run-bottom-note{margin-top:20px;padding:11px 13px;border-left:3px solid #83a8c9;background:#edf4fa;color:#526a7d;font-size:11px;line-height:1.8}
+#mode-run .run-bottom-note strong{color:#234e70}
+@media(max-width:900px){
+  #notebookLessonLayout{grid-template-columns:1fr}
+  #notebookLessonNav{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #notebookLessonNav .lesson-nav-item{min-height:64px}
+  #mode-run .run-modes{grid-template-columns:1fr;gap:22px}
+}
+@media(max-width:620px){
+  #notebookLessonNav{grid-template-columns:1fr}
+  #notebookLessonPreview .lesson-card{padding:15px}
+  #mode-run .run-card{padding:16px}
+  #mode-run .run-mode-download{display:flex;width:100%;justify-content:center}
+  #mode-run .run-mode-resource-link{display:block}
+  #mode-run .run-bottom-note{font-size:10px}
+}
+
 </style>
 </head>
 <body>
@@ -377,33 +436,35 @@ footer{margin-top:32px;text-align:center;font-size:11px;color:#8493a0}
 </section>
 
 <section class="mode" id="mode-run">
-  <div class="run-page">
-    <article class="run-card">
-      <div class="run-page-head">
-        <h2>03 · 本地 / Kaggle 运行</h2>
-        <p class="sub">同一份 E06 V2.0 标准 Notebook，提供本地 Jupyter / VS Code 与 Kaggle 两种运行方式。按已有环境选择一种即可。</p>
-      </div>
-      <div class="run-modes">
-        <div class="run-mode run-mode-local">
-          <h3>方式 A · 本地 Jupyter / VS Code</h3>
-          <p>下载完整教学资源包并解压到 E06 实验目录；激活已经验收的 <code>metadrive</code> 环境，选择 Python 3.11 / metadrive Kernel。</p>
-          <a class="btn primary run-mode-download" href="downloads/E06_MetaDrive_Teaching_Assets.zip" download>下载完整 Notebook + 素材</a>
-          <a class="run-mode-secondary" href="downloads/E06_MetaDrive_Notebook_V2.0.ipynb" download>仅下载标准 Notebook</a>
-          <pre class="command">source ~/.venvs/metadrive/bin/activate
+  <article class="card run-card">
+    <p class="eyebrow">03 · LOCAL / KAGGLE</p>
+    <h2>本地 / Kaggle 运行</h2>
+    <p class="sub">同一份 V2.0 标准 Notebook，提供本地 Jupyter / VS Code 与 Kaggle 两种运行方式。按现有环境选择入口，不需要维护两套实验代码。</p>
+    <div class="run-modes">
+      <section class="run-mode run-mode-local">
+        <h3>方式 A · 本地 Jupyter / VS Code</h3>
+        <p class="run-mode-summary">下载完整实验包并解压到本地 E06 工作目录，使用已经配置好的 metadrive 环境。适合有本地 CUDA GPU、需要完整复现实验的学生。</p>
+        <a class="btn primary run-mode-download" href="downloads/E06_MetaDrive_Teaching_Assets.zip" download>下载完整 Notebook + 素材</a>
+        <pre class="command">source ~/.venvs/metadrive/bin/activate
 cd ~/projects/metadrive/notebooks/E06_Distance_Demo/
 jupyter lab</pre>
-          <p class="run-hint">已验收环境：Python 3.11.18 · MetaDrive 0.4.3 · Gymnasium 0.29.1 · Stable-Baselines3 2.9.2 · PyTorch 2.9.1 + CUDA 12.6。不要随意升级依赖。</p>
-        </div>
-        <div class="run-mode run-mode-kaggle">
-          <h3>方式 B · Kaggle</h3>
-          <p>将完整教学资源 ZIP 上传为 Kaggle Dataset，另行导入标准 Notebook。开启 Internet，按需启用 GPU；首次运行先检查依赖和 MetaDrive reset / step。</p>
-          <a class="btn primary run-mode-download" href="downloads/E06_MetaDrive_Notebook_V2.0.ipynb" download>下载标准 Notebook</a>
-          <p class="run-hint">教学资源包：<a class="run-mode-resource-link" href="downloads/E06_MetaDrive_Teaching_Assets.zip" download>下载 ZIP 并上传为 Dataset</a>。Kaggle 无图形界面时，将 <code>GENERATE_REPLAY = False</code>，或关闭 <code>CAPTURE_3D</code> / <code>CAPTURE_TOPDOWN</code>；真实 3D 视频采集建议在本地 WSLg 环境完成。</p>
-        </div>
-      </div>
-      <div class="run-bottom-note">训练规模：<strong>quick</strong>（200 次 update，首次检查环境） · <strong>standard</strong>（800 次 update / 204,800 个环境步，标准教学配置） · <strong>deep</strong>（2,000 次 update，扩展实验）。Kaggle 的完整训练与 3D 视频采集尚未完成端到端验收；网页 02 已提供真实仿真回放。</div>
-    </article>
-  </div>
+        <p class="run-hint">环境基线：Python 3.11.18、MetaDrive 0.4.3、Gymnasium 0.29.1、Stable-Baselines3 2.9.2、PyTorch 2.9.1 + CUDA 12.6。先检查依赖，不要随意升级。</p>
+      </section>
+      <section class="run-mode run-mode-kaggle">
+        <h3>方式 B · Kaggle</h3>
+        <p class="run-mode-summary">下载标准 Notebook，在 Kaggle 新建 Notebook 后选择 Upload Notebook 导入。开启 Internet；计划训练时再选择可用 GPU。</p>
+        <a class="btn primary run-mode-download" href="downloads/E06_MetaDrive_Notebook_V2.0.ipynb" download>下载标准 Notebook</a>
+        <p class="run-mode-secondary">需要完整视频、逐帧遥测和评价数据时，再下载配套教学素材包。</p>
+        <a class="run-mode-resource-link" href="downloads/E06_MetaDrive_Teaching_Assets.zip" download>下载配套素材与数据包</a>
+        <p class="run-hint">首次运行先检查依赖并完成 MetaDrive reset / step。Kaggle 无头环境无法创建图形窗口时，关闭 3D 采集后再训练。</p>
+      </section>
+    </div>
+    <div class="run-bottom-note">
+      <strong>训练规模：</strong> quick（200 updates）用于首次验证；standard（800 updates）用于标准教学；deep（2,000 updates）用于扩展实验。
+      <br>无头环境可设置 <code>GENERATE_REPLAY = False</code>；<code>CAPTURE_3D</code> 与 <code>CAPTURE_TOPDOWN</code> 仅在图形环境可用时开启。
+      网页 02 已提供四组真实仿真回放；只观察驾驶过程、动作和风险时，无需重新训练 PPO。
+    </div>
+  </article>
 </section>
 <footer>MVAI Learning Center · E06 V2.0 自动驾驶决策与控制 · 学生学习页面</footer>
 </main>
