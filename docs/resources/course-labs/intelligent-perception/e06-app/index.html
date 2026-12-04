@@ -398,13 +398,15 @@ footer{margin-top:32px;text-align:center;font-size:11px;color:#8493a0}
       <p id="notebook-status" class="sub" aria-live="polite">正在读取 V2.0 教学版 Notebook…</p>
     </article>
     <div id="notebook-error"></div>
-    <div class="notebook-lesson-layout" id="notebookLessonLayout">
-      <nav class="notebook-lesson-nav" id="notebookLessonNav" role="tablist" aria-label="Notebook 六个教学单元">
-        <div class="card"><p class="sub">正在读取六个教学单元…</p></div>
-      </nav>
-      <section id="notebookLessonPreview" class="notebook-lesson-preview" role="tabpanel" aria-live="polite">
-        <div class="card"><p class="sub">正在加载当前教学单元…</p></div>
-      </section>
+    <div id="notebook-lessons" class="lesson-list" aria-live="polite">
+      <div class="notebook-lesson-layout" id="notebookLessonLayout">
+        <nav class="notebook-lesson-nav" id="notebookLessonNav" role="tablist" aria-label="Notebook 六个教学单元">
+          <div class="card"><p class="sub">正在读取六个教学单元…</p></div>
+        </nav>
+        <section id="notebookLessonPreview" class="notebook-lesson-preview" role="tabpanel" aria-live="polite">
+          <div class="card"><p class="sub">正在加载当前教学单元…</p></div>
+        </section>
+      </div>
     </div>
   </div>
 </section>
