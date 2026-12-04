@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Build a student-facing E06 V2.0 teaching asset ZIP from real MetaDrive results.
+"""Build a student-facing E06 V2.0 teaching asset package from the supplied results ZIP.
 
-This utility does not train or load PPO. It converts recorded NPZ observations to
-browser-friendly gzip bytes and an explicitly labelled 84x84x5 observation replay.
-The source results remain unchanged.
+This script does not train PPO or load model weights. It converts already recorded
+MetaDrive videos, telemetry, and NPZ observations into browser-friendly assets.
 """
 from __future__ import annotations
 
@@ -11,6 +10,7 @@ import argparse
 import csv
 import gzip
 import hashlib
+import io
 import json
 import shutil
 import subprocess
@@ -19,25 +19,25 @@ import zipfile
 from pathlib import Path, PurePosixPath
 
 import numpy as np
-from PIL import Image, ImageDraw
 
-DEFAULT_RESULTS = (
-    Path.home()
-    / "projects/metadrive/notebooks/E06_Distance_Demo/outputs_e06_v20/20261203_112902"
+
+CORE_SEEDS = (3000, 3001, 3105, 3114)
+POSTER_TIMES = {3000: 23.6, 3001: 15.1, 3105: 17.4, 3114: 31.1}
+CHANNEL_ORDER = ["road_network", "past_pos", "traffic_t", "traffic_t-1", "traffic_t-2"]
+TRAINING_KEYS = (
+    "run_profile", "requested_updates", "steps_per_update", "requested_timesteps",
+    "actual_model_timesteps", "training_wall_time_seconds", "training_num_scenarios",
+    "curriculum_enabled", "curriculum_densities", "reward_profile", "safety_penalty_max",
+    "learning_rate", "batch_size", "n_steps", "n_epochs", "gamma", "gae_lambda",
+    "clip_range", "target_kl", "ent_coef", "cnn_features_dim",
 )
-CHANNEL_ORDER = [
-    "road_network", "past_pos", "traffic_t", "traffic_t-1", "traffic_t-2"
-]
-CHANNEL_LABELS = [
-    "0 Road network", "1 Ego past position", "2 Traffic t",
-    "3 Traffic t-1", "4 Traffic t-2",
-]
-TEACHING_ROLES = {
-    3000: "collision_case",
-    3001: "additional_collision_case",
-    3105: "safe_arrival_case",
-    3114: "risky_arrival_case",
-}
+
+
+def safe_name(name: str) -> PurePosixPath:
+    path = PurePosixPath(name)
+    if path.is_absolute() or ".." in path.parts:
+        raise ValueError(f"Unsafe ZIP path: {name}")
+    return path
 
 
 def sha256(path: Path) -> str:
@@ -48,352 +48,310 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def ffmpeg_executable() -> str:
+def find_ffmpeg() -> str:
+    import shutil as _shutil
+    path = _shutil.which("ffmpeg")
+    if path:
+        return path
     try:
         import imageio_ffmpeg
         return imageio_ffmpeg.get_ffmpeg_exe()
-    except Exception:
-        executable = shutil.which("ffmpeg")
-        if executable:
-            return executable
-    raise RuntimeError(
-        "FFmpeg not found. Install imageio-ffmpeg in the metadrive environment."
-    )
+    except Exception as exc:
+        raise RuntimeError("FFmpeg is required to optimize the 3D teaching videos.") from exc
 
 
-def panel_frame(observation_hwc: np.ndarray, telemetry_row: dict, frame_index: int) -> Image.Image:
-    if observation_hwc.shape != (84, 84, 5):
-        raise ValueError(f"Unexpected observation shape: {observation_hwc.shape}")
-
-    scale, header, footer = 3, 38, 48
-    tile = 84 * scale
-    canvas = Image.new("RGB", (tile * 5, header + tile + footer), (246, 248, 250))
-    draw = ImageDraw.Draw(canvas)
-    draw.text((10, 8), "MetaDrive PPO observation · 84x84x5 · not an RGB camera", fill=(25, 43, 58))
-
-    for channel, label in enumerate(CHANNEL_LABELS):
-        plane = Image.fromarray(observation_hwc[:, :, channel], mode="L")
-        plane = plane.resize((tile, tile), Image.Resampling.NEAREST)
-        canvas.paste(plane.convert("RGB"), (channel * tile, header))
-        draw.text((channel * tile + 5, header - 18), label, fill=(35, 52, 68))
-
-    gap = telemetry_row.get("net_gap_m")
-    ttc = telemetry_row.get("ttc_s")
-    risk = telemetry_row.get("risk_level", "NO_TARGET")
-    gap_text = "N/A" if gap is None else f"{float(gap):.2f} m"
-    ttc_text = "N/A" if ttc is None else f"{float(ttc):.2f} s"
-    step = telemetry_row.get("step", frame_index + 1)
-    draw.rectangle((0, header + tile, tile * 5, header + tile + footer), fill=(32, 48, 64))
-    draw.text(
-        (12, header + tile + 16),
-        f"Step {step} | Net gap {gap_text} | TTC {ttc_text} | Risk {risk}",
-        fill=(255, 255, 255),
-    )
-    return canvas
+def extract_zip(source: Path, destination: Path) -> None:
+    destination.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(source) as archive:
+        for info in archive.infolist():
+            relative = safe_name(info.filename)
+            if info.is_dir():
+                continue
+            target = destination.joinpath(*relative.parts)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with archive.open(info) as src, target.open("wb") as dst:
+                shutil.copyfileobj(src, dst)
 
 
-class RawVideoWriter:
-    def __init__(self, path: Path, fps: float, size: tuple[int, int], crf: int = 25):
-        self.path = path
-        width, height = size
-        self.process = subprocess.Popen(
-            [
-                ffmpeg_executable(), "-hide_banner", "-loglevel", "error", "-y",
-                "-f", "rawvideo", "-pix_fmt", "rgb24",
-                "-s", f"{width}x{height}", "-r", f"{fps:.8f}", "-i", "-",
-                "-an", "-c:v", "libx264", "-preset", "medium", "-crf", str(crf),
-                "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(path),
-            ],
-            stdin=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-        )
-        self.count = 0
-
-    def write(self, image: Image.Image) -> None:
-        rgb = np.asarray(image.convert("RGB"), dtype=np.uint8)
-        self.process.stdin.write(rgb.tobytes())
-        self.count += 1
-
-    def close(self) -> None:
-        if self.process.stdin:
-            self.process.stdin.close()
-        stderr = self.process.stderr.read().decode("utf-8", errors="replace")
-        code = self.process.wait()
-        if code:
-            raise RuntimeError(f"FFmpeg failed: {stderr[-2000:]}")
+def read_csv_rows(path: Path) -> list[dict]:
+    with path.open("r", encoding="utf-8-sig", newline="") as stream:
+        return list(csv.DictReader(stream))
 
 
-def stable_chase_poster(video: Path, poster: Path, fps: float) -> None:
-    # Avoid the MetaDrive startup logo: choose a stable frame around five seconds.
-    seconds = 5.0 if video.stat().st_size > 0 else 0.0
-    subprocess.run(
-        [
-            ffmpeg_executable(), "-hide_banner", "-loglevel", "error", "-y",
-            "-ss", str(seconds), "-i", str(video), "-frames:v", "1",
-            "-q:v", "3", str(poster),
-        ],
-        check=True,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.PIPE,
-    )
+def write_csv(path: Path, rows: list[dict]) -> None:
+    if not rows:
+        path.write_text("", encoding="utf-8-sig")
+        return
+    with path.open("w", encoding="utf-8-sig", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0].keys()))
+        writer.writeheader()
+        writer.writerows(rows)
 
 
-def safe_zip_name(value: str) -> str:
-    path = PurePosixPath(value)
-    if path.is_absolute() or ".." in path.parts:
-        raise ValueError(f"Unsafe asset path: {value}")
-    return str(path)
+def transcode_video(ffmpeg: str, source: Path, output: Path, poster: Path, poster_time: float) -> None:
+    output.parent.mkdir(parents=True, exist_ok=True)
+    poster.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run([
+        ffmpeg, "-hide_banner", "-loglevel", "error", "-y", "-i", str(source),
+        "-vf", "scale=768:-2:flags=lanczos,fps=10",
+        "-c:v", "libx264", "-preset", "medium", "-crf", "28",
+        "-pix_fmt", "yuv420p", "-an", "-movflags", "+faststart", str(output),
+    ], check=True)
+    subprocess.run([
+        ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
+        "-ss", str(poster_time), "-i", str(output), "-frames:v", "1", "-q:v", "2", str(poster),
+    ], check=True)
+    if not output.is_file() or output.stat().st_size == 0:
+        raise RuntimeError(f"Video transcode produced no output: {output}")
+    if not poster.is_file() or poster.stat().st_size == 0:
+        raise RuntimeError(f"Poster extraction produced no output: {poster}")
+
+
+def public_episode(source: dict, output_root: Path, source_root: Path, ffmpeg: str) -> dict:
+    seed = int(source["seed"])
+    if seed not in CORE_SEEDS:
+        raise ValueError(f"Unexpected teaching seed: {seed}")
+    episode_id = f"seed-{seed}"
+    telemetry_path = source_root / "metadrive_replay" / source["telemetry"]
+    state_path = source_root / "metadrive_replay" / source["state_observations"]
+    chase = source.get("views", {}).get("chase")
+    if not chase:
+        raise ValueError(f"Seed {seed} has no real 3D Chase video.")
+    video_source = source_root / "metadrive_replay" / chase["video"]
+    poster_source = source_root / "metadrive_replay" / chase["poster"]
+    for path in (telemetry_path, state_path, video_source, poster_source):
+        if not path.is_file() or path.stat().st_size == 0:
+            raise FileNotFoundError(f"Missing E06 source asset: {path}")
+
+    telemetry = json.loads(telemetry_path.read_text(encoding="utf-8"))
+    frames = telemetry.get("frames", [])
+    frame_count = int(source["frames"])
+    if len(frames) != frame_count:
+        raise ValueError(f"Seed {seed} telemetry frame count mismatch.")
+    if any(int(frame.get("frame_index", i)) != i for i, frame in enumerate(frames)):
+        raise ValueError(f"Seed {seed} frame_index is not continuous.")
+    if any(int(frame.get("step", i + 1)) != i + 1 for i, frame in enumerate(frames)):
+        raise ValueError(f"Seed {seed} step is not continuous.")
+
+    npz = np.load(state_path, allow_pickle=False)
+    observations = npz["observations"]
+    if observations.dtype != np.uint8 or list(observations.shape) != [frame_count, 84, 84, 5]:
+        raise ValueError(f"Seed {seed} state observation shape/dtype mismatch.")
+
+    video_rel = f"episodes/{episode_id}-chase.mp4"
+    poster_rel = f"posters/{episode_id}-poster.jpg"
+    video_out = output_root / video_rel
+    poster_out = output_root / poster_rel
+    transcode_video(ffmpeg, video_source, video_out, poster_out, POSTER_TIMES[seed])
+
+    # Keep only telemetry fields used by the teaching UI; never publish model identifiers.
+    for key in ("checkpoint", "checkpoint_sha256", "views", "state_observations"):
+        telemetry.pop(key, None)
+    telemetry["teaching_note"] = "Per-frame telemetry from the same real MetaDrive episode as the 3D Chase video."
+    telemetry_rel = f"telemetry/{episode_id}.json.gz"
+    telemetry_bytes = json.dumps(telemetry, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    (output_root / telemetry_rel).write_bytes(gzip.compress(telemetry_bytes, compresslevel=9, mtime=0))
+
+    state_rel = f"state/{episode_id}.bin.gz"
+    (output_root / state_rel).write_bytes(gzip.compress(observations.tobytes(order="C"), compresslevel=9, mtime=0))
+
+    role = {
+        3000: "collision_case",
+        3001: "supplementary_collision_case",
+        3105: "safe_arrival_case",
+        3114: "risky_arrival_case",
+    }[seed]
+    split = "holdout" if seed in (3000, 3001) else "extended_test_supplementary"
+    return {
+        "id": episode_id,
+        "seed": seed,
+        "outcome": source["outcome"],
+        "teaching_role": role,
+        "evaluation_split": split,
+        "included_in_original_holdout": seed in (3000, 3001),
+        "traffic_density": source.get("traffic_density"),
+        "safety_penalty_max": source.get("safety_penalty_max"),
+        "deterministic": bool(source.get("deterministic", True)),
+        "fps": 10.0,
+        "frames": frame_count,
+        "duration_s": round((frame_count - 1) / 10.0, 1),
+        "views": {
+            "chase": {
+                "video": video_rel,
+                "poster": poster_rel,
+                "width": 768,
+                "height": 432,
+                "frames": frame_count,
+                "label": "真实 MetaDrive 3D 跟车视角",
+            }
+        },
+        "telemetry": telemetry_rel,
+        "state_observations_binary": state_rel,
+        "state_shape": [frame_count, 84, 84, 5],
+        "state_dtype": "uint8",
+        "state_channel_order": CHANNEL_ORDER,
+        "metrics": source["metrics"],
+        "events": source.get("events", []),
+    }
 
 
 def build(args: argparse.Namespace) -> Path:
-    results_dir = args.results_dir.expanduser().resolve()
-    replay_dir = results_dir / "metadrive_replay"
-    teaching_manifest_path = replay_dir / "E06_v20_teaching_manifest.json"
-    manifest_path = (
-        teaching_manifest_path if teaching_manifest_path.is_file()
-        else replay_dir / "manifest.json"
-    )
+    source_zip = args.results_zip.expanduser().resolve()
     notebook_path = args.notebook.expanduser().resolve()
+    if not source_zip.is_file():
+        raise FileNotFoundError(source_zip)
+    if not notebook_path.is_file():
+        raise FileNotFoundError(notebook_path)
 
-    for required in (manifest_path, results_dir / "E06_v20_run_summary.json", notebook_path):
-        if not required.is_file():
-            raise FileNotFoundError(f"Required E06 teaching input is missing: {required}")
+    notebook_text = notebook_path.read_text(encoding="utf-8")
+    for forbidden in ("V1.2", "/home/", "gptan"):
+        if forbidden in notebook_text:
+            raise ValueError(f"Student Notebook contains forbidden content: {forbidden}")
+    notebook = json.loads(notebook_text)
+    if notebook.get("nbformat") != 4:
+        raise ValueError("Student Notebook is not nbformat 4.")
 
-    source_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    episodes = [
-        dict(item) for item in source_manifest.get("episodes", [])
-        if str(item.get("model_label", "")).startswith("V2.0")
-    ]
-    if not episodes:
-        raise RuntimeError("No V2.0 episodes were found in metadrive_replay/manifest.json")
+    ffmpeg = find_ffmpeg()
+    with tempfile.TemporaryDirectory(prefix="e06-source-") as source_tmp, tempfile.TemporaryDirectory(prefix="e06-assets-") as assets_tmp:
+        source_root = Path(source_tmp)
+        extract_zip(source_zip, source_root)
+        manifest_path = source_root / "metadrive_replay" / "manifest.json"
+        summary_path = source_root / "evaluation" / "E06_v20_run_summary.json"
+        if not summary_path.is_file():
+            summary_path = source_root / "E06_v20_run_summary.json"
+        if not manifest_path.is_file() or not summary_path.is_file():
+            raise FileNotFoundError("Input ZIP must contain metadrive_replay/manifest.json and E06_v20_run_summary.json.")
+        source_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        source_summary = json.loads(summary_path.read_text(encoding="utf-8"))
+        by_seed = {int(ep["seed"]): ep for ep in source_manifest.get("episodes", [])}
+        missing = sorted(set(CORE_SEEDS) - set(by_seed))
+        if missing:
+            raise ValueError(f"Input ZIP is missing teaching seeds: {missing}")
 
-    # Prefer the requested teaching cases; keep any existing V2.0 collision episode.
-    seeds = {int(item["seed"]) for item in episodes}
-    missing = sorted({3000, 3105, 3114} - seeds)
-    if missing:
-        raise RuntimeError(
-            "Missing teaching episodes " + ", ".join(map(str, missing))
-            + ". Record these seeds in the V2.0 Notebook before packaging."
+        package_root = Path(assets_tmp)
+        stage = package_root / "assets" / "metadrive-replay"
+        for folder in ("episodes", "posters", "telemetry", "state"):
+            (stage / folder).mkdir(parents=True, exist_ok=True)
+        episodes = [public_episode(by_seed[seed], stage, source_root, ffmpeg) for seed in CORE_SEEDS]
+
+        public_manifest = {
+            "version": "E06-teaching-assets-2.1",
+            "simulator": "MetaDrive 0.4.3",
+            "policy": "E06 PPO V2.0 selected policy; model weights are not distributed",
+            "training_profile": source_manifest.get("training_profile"),
+            "reward_profile": source_manifest.get("reward_profile"),
+            "deterministic": True,
+            "capture_method": {
+                "chase": "MetaDrive 0.4.3 Panda3D BaseEnv.capture()",
+                "observation": "Generated from saved real 84x84x5 PPO observation tensors; not an RGB camera.",
+            },
+            "episodes": episodes,
+            "teaching_note": (
+                "Seeds 3000 and 3001 are holdout examples; seeds 3105 and 3114 are supplementary "
+                "extended-test teaching episodes and are not included in the original five-seed "
+                "holdout statistics. Videos, telemetry, and state tensors refer to the same episode."
+            ),
+        }
+        (stage / "manifest.json").write_text(json.dumps(public_manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+
+        evaluation = package_root / "evaluation"
+        evaluation.mkdir()
+        training = source_summary.get("training", {})
+        public_training = {key: training[key] for key in TRAINING_KEYS if key in training}
+        validation_path = source_root / "evaluation" / "E06_validation_summary_v20.csv"
+        if not validation_path.is_file():
+            validation_path = source_root / "E06_validation_summary_v20.csv"
+        validation_rows = read_csv_rows(validation_path) if validation_path.is_file() else []
+        validation_public = []
+        for row in validation_rows:
+            row.pop("checkpoint", None)
+            row["became_best_so_far"] = row.pop("selected_as_best", "False")
+            validation_public.append(row)
+        write_csv(evaluation / "E06_validation_history_v20.csv", validation_public)
+
+        for filename in (
+            "E06_v20_holdout_evaluation.csv",
+            "E06_v20_traffic_density_summary.csv",
+            "E06_v20_extended_test.csv",
+            "E06_training_return_v20.png",
+            "E06_training_outcomes_v20.png",
+        ):
+            source = source_root / "evaluation" / filename
+            if not source.is_file():
+                source = source_root / filename
+            if source.is_file():
+                shutil.copy2(source, evaluation / filename)
+
+        public_summary = {
+            "schema_version": "E06-teaching-summary-2.1",
+            "simulator": "MetaDrive 0.4.3",
+            "training": public_training,
+            "holdout_summary": source_summary.get("v20_holdout_summary"),
+            "density_test_summary": source_summary.get("density_test_summary", []),
+            "extended_test_summary": source_summary.get("extended_test_summary"),
+            "validation_history": validation_public,
+            "episodes": [
+                {
+                    "seed": ep["seed"],
+                    "outcome": ep["outcome"],
+                    "teaching_role": ep["teaching_role"],
+                    "frames": ep["frames"],
+                    "route_completion": ep["metrics"].get("route_completion"),
+                    "risk_exposure_ratio": ep["metrics"].get("risk_exposure_ratio"),
+                }
+                for ep in episodes
+            ],
+            "teaching_notes": [
+                "PPO policy input is MetaDrive 84x84x5 observation, not RGB camera frames.",
+                "E04 monocular road-distance estimates are not concatenated into the PPO observation.",
+                "Risk monitoring uses MetaDrive simulator state ground truth.",
+                "TTC is a longitudinal constant-relative-speed estimate, not collision probability.",
+                "THW is net gap divided by ego speed and is distinct from TTC.",
+                "Risk exposure ratio is not collision probability.",
+                "Replay videos are pre-recorded local MetaDrive simulations, not live browser simulations.",
+                "The five-episode holdout result and four curated teaching episodes are different groups.",
+            ],
+        }
+        (evaluation / "teaching_summary.json").write_text(json.dumps(public_summary, ensure_ascii=False, indent=2), encoding="utf-8")
+
+        downloads = package_root / "downloads"
+        downloads.mkdir()
+        shutil.copy2(notebook_path, downloads / "E06_MetaDrive_Notebook_V2.0.ipynb")
+
+        files = []
+        for path in sorted(package_root.rglob("*")):
+            if path.is_file():
+                files.append({
+                    "path": path.relative_to(package_root).as_posix(),
+                    "bytes": path.stat().st_size,
+                    "sha256": sha256(path),
+                })
+        (package_root / "asset_manifest.json").write_text(
+            json.dumps({"version": "E06-teaching-assets-2.1", "files": files}, ensure_ascii=False, indent=2),
+            encoding="utf-8",
         )
 
-    stage = Path(tempfile.mkdtemp(prefix="e06-teaching-assets-"))
-    assets_root = stage / "assets" / "metadrive-replay"
-    for folder in ("episodes", "telemetry", "posters", "state", "state_panels"):
-        (assets_root / folder).mkdir(parents=True, exist_ok=True)
-    (stage / "evaluation").mkdir(parents=True, exist_ok=True)
-    (stage / "downloads").mkdir(parents=True, exist_ok=True)
+        output = args.output.expanduser().resolve()
+        output.parent.mkdir(parents=True, exist_ok=True)
+        with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
+            for path in sorted(package_root.rglob("*")):
+                if path.is_file():
+                    archive.write(path, arcname=path.relative_to(package_root).as_posix())
 
-    public_episodes = []
-    for item in sorted(episodes, key=lambda row: int(row["seed"])):
-        seed = int(item["seed"])
-        episode_id = str(item["id"])
-        telemetry_rel = safe_zip_name(item["telemetry"])
-        state_rel = safe_zip_name(item["state_observations"])
-        telemetry_src = replay_dir / telemetry_rel
-        state_src = replay_dir / state_rel
-        if not telemetry_src.is_file() or not state_src.is_file():
-            raise FileNotFoundError(
-                f"Episode {episode_id} requires telemetry and NPZ observations."
-            )
-
-        telemetry = json.loads(telemetry_src.read_text(encoding="utf-8"))
-        telemetry_frames = telemetry.get("frames", [])
-        archive = np.load(state_src, allow_pickle=False)
-        observations = archive["observations"]
-        channel_order = archive["channel_order"].astype(str).tolist()
-
-        if observations.ndim != 4 or observations.shape[1:] != (84, 84, 5):
-            raise ValueError(f"{episode_id}: expected (T,84,84,5), got {observations.shape}")
-        if len(observations) != len(telemetry_frames) or len(observations) != int(item["frames"]):
-            raise ValueError(
-                f"{episode_id}: video/telemetry/state frame mismatch "
-                f"({item['frames']}/{len(telemetry_frames)}/{len(observations)})"
-            )
-        if channel_order != CHANNEL_ORDER:
-            raise ValueError(f"{episode_id}: unexpected channel order {channel_order}")
-
-        # Copy the synchronized telemetry unchanged.
-        shutil.copy2(telemetry_src, assets_root / telemetry_rel)
-
-        # Copy the real 3D chase video; do not publish the incomplete road-only capture.
-        chase = item.get("views", {}).get("chase")
-        if not chase:
-            raise RuntimeError(f"{episode_id}: no real 3D chase video is available")
-        chase_rel = safe_zip_name(chase["video"])
-        chase_src = replay_dir / chase_rel
-        if not chase_src.is_file():
-            raise FileNotFoundError(chase_src)
-        shutil.copy2(chase_src, assets_root / chase_rel)
-
-        chase_poster_rel = safe_zip_name(chase.get("poster", f"posters/{episode_id}-chase.jpg"))
-        chase_poster = assets_root / chase_poster_rel
-        chase_poster.parent.mkdir(parents=True, exist_ok=True)
-        stable_chase_poster(chase_src, chase_poster, float(item.get("fps", 10.0)))
-
-        fps = float(item.get("fps", 10.0))
-        observation_video_rel = f"episodes/{episode_id}-observation.mp4"
-        observation_poster_rel = f"posters/{episode_id}-observation.jpg"
-        observation_video = assets_root / observation_video_rel
-        observation_poster = assets_root / observation_poster_rel
-
-        writer = None
-        poster_index = min(len(observations) - 1, max(0, int(round(5.0 * fps))))
-        for index, observation in enumerate(observations):
-            row = telemetry_frames[index]
-            frame = panel_frame(observation, row, index)
-            if writer is None:
-                writer = RawVideoWriter(observation_video, fps, frame.size)
-            writer.write(frame)
-            if index == poster_index:
-                frame.save(observation_poster, quality=90)
-        if writer is None:
-            raise RuntimeError(f"{episode_id}: no observation frames")
-        writer.close()
-
-        # Browser-friendly binary: uint8, C-order [T,84,84,5], gzip-compressed.
-        binary_rel = f"state/{episode_id}-observations.bin.gz"
-        binary_path = assets_root / binary_rel
-        with gzip.open(binary_path, "wb", compresslevel=6) as stream:
-            stream.write(np.ascontiguousarray(observations, dtype=np.uint8).tobytes(order="C"))
-
-        # Four real five-channel stills for preview cards and teaching callouts.
-        panel_indices = sorted(set([0, len(observations) // 3, 2 * len(observations) // 3, len(observations) - 1]))
-        panel_paths = []
-        for index in panel_indices:
-            panel_rel = f"state_panels/{episode_id}-frame-{index:04d}.png"
-            panel_path = assets_root / panel_rel
-            panel_frame(observations[index], telemetry_frames[index], index).save(panel_path)
-            panel_paths.append(panel_rel)
-
-        public_item = {
-            key: value for key, value in item.items()
-            if key not in {"view_errors", "views", "state_observations"}
-        }
-        public_item["teaching_role"] = TEACHING_ROLES.get(seed, "supplementary_case")
-        public_item["telemetry"] = telemetry_rel
-        public_item["views"] = {
-            "chase": {
-                "video": chase_rel,
-                "poster": chase_poster_rel,
-                "width": int(chase.get("width", 960)),
-                "height": int(chase.get("height", 540)),
-                "frames": int(chase.get("frames", len(observations))),
-                "label": "3D 跟车视角",
-            },
-            "observation": {
-                "video": observation_video_rel,
-                "poster": observation_poster_rel,
-                "width": 1260,
-                "height": 338,
-                "frames": int(len(observations)),
-                "label": "84×84×5 鸟瞰观测回放",
-            },
-        }
-        public_item["state_observations_binary"] = binary_rel
-        public_item["state_shape"] = [int(x) for x in observations.shape]
-        public_item["state_dtype"] = "uint8"
-        public_item["state_channel_order"] = channel_order
-        public_item["state_panels"] = panel_paths
-        public_episodes.append(public_item)
-
-    public_manifest = {
-        "version": "E06-teaching-assets-2.1",
-        "simulator": "MetaDrive 0.4.3",
-        "policy": "E06 PPO V2.0 selected checkpoint",
-        "checkpoint": source_manifest.get("checkpoint", "E06_ppo_selected_v20.zip"),
-        "checkpoint_sha256": source_manifest.get("checkpoint_sha256"),
-        "deterministic": True,
-        "capture_method": {
-            "chase": "MetaDrive 0.4.3 Panda3D BaseEnv.capture()",
-            "observation": "Generated from the saved real 84x84x5 PPO observation tensor; not an RGB camera.",
-        },
-        "episodes": public_episodes,
-        "teaching_note": (
-            "These episodes are selected for teaching different driving outcomes. "
-            "They are not a model leaderboard or a V1.2 performance comparison."
-        ),
-    }
-    (assets_root / "manifest.json").write_text(
-        json.dumps(public_manifest, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
-
-    # Publish only V2.0 teaching metrics; do not include V1.2 comparison tables.
-    summary = json.loads((results_dir / "E06_v20_run_summary.json").read_text(encoding="utf-8"))
-    teaching_summary = {
-        "schema_version": "E06-teaching-summary-2.1",
-        "simulator": "MetaDrive 0.4.3",
-        "training": summary.get("training", {}),
-        "v20_holdout_summary": summary.get("v20_holdout_summary"),
-        "density_test_summary": summary.get("density_test_summary", []),
-        "extended_test_summary": summary.get("extended_test_summary"),
-        "validation_summary": [],
-        "episodes": [
-            {
-                "seed": e["seed"], "teaching_role": e["teaching_role"],
-                "outcome": e["outcome"], "metrics": e.get("metrics", {}),
-            }
-            for e in public_episodes
-        ],
-        "interpretation": (
-            "用于教学过程分析；训练、验证和测试结果描述本次运行，不用于证明相对其他版本的性能优劣。"
-        ),
-    }
-    validation_csv = results_dir / "E06_validation_summary_v20.csv"
-    if validation_csv.is_file():
-        with validation_csv.open("r", encoding="utf-8-sig", newline="") as stream:
-            teaching_summary["validation_summary"] = list(csv.DictReader(stream))
-    (stage / "evaluation" / "teaching_summary.json").write_text(
-        json.dumps(teaching_summary, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
-
-    for filename in (
-        "E06_training_return_v20.png",
-        "E06_training_outcomes_v20.png",
-        "E06_v20_holdout_evaluation.csv",
-        "E06_v20_traffic_density_summary.csv",
-        "E06_v20_extended_test.csv",
-        "E06_validation_summary_v20.csv",
-    ):
-        source = results_dir / filename
-        if source.is_file():
-            shutil.copy2(source, stage / "evaluation" / filename)
-
-    shutil.copy2(notebook_path, stage / "downloads" / "E06_MetaDrive_Notebook_V2.0.ipynb")
-
-    # Integrity manifest covers every staged file except itself.
-    files = {}
-    for path in sorted(stage.rglob("*")):
-        if path.is_file():
-            relative = path.relative_to(stage).as_posix()
-            files[relative] = {"bytes": path.stat().st_size, "sha256": sha256(path)}
-    (stage / "asset_manifest.json").write_text(
-        json.dumps({"version": "E06-teaching-assets-2.1", "files": files}, indent=2),
-        encoding="utf-8",
-    )
-
-    output = args.output.expanduser().resolve()
-    with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive_zip:
-        for path in sorted(stage.rglob("*")):
-            if path.is_file():
-                archive_zip.write(path, arcname=path.relative_to(stage).as_posix())
-    shutil.rmtree(stage, ignore_errors=True)
+    print("E06 teaching asset package:", output)
+    print("Size:", f"{output.stat().st_size / (1024 * 1024):.2f} MB")
+    print("Episodes:", ", ".join(str(x) for x in CORE_SEEDS))
+    print("No PPO checkpoint is included.")
     return output
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--results-dir", type=Path, default=DEFAULT_RESULTS)
-    parser.add_argument("--notebook", type=Path, required=True, help="Executed V2.0.2 Notebook file")
-    parser.add_argument(
-        "--output", type=Path,
-        default=Path("E06_MetaDrive_V2.0_teaching_assets.zip"),
-    )
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--results-zip", type=Path, required=True, help="Uploaded final V2.0 teaching ZIP")
+    parser.add_argument("--notebook", type=Path, required=True, help="Sanitized V2.0 student Notebook")
+    parser.add_argument("--output", type=Path, default=Path("E06-teaching-assets.zip"))
     args = parser.parse_args()
-    output = build(args)
-    print("E06 teaching asset package:", output)
-    print("Size:", f"{output.stat().st_size / (1024 * 1024):.2f} MB")
-    print("Upload this single ZIP to:")
-    print("scripts/course_labs/e06/E06-teaching-assets.zip")
+    build(args)
 
 
 if __name__ == "__main__":

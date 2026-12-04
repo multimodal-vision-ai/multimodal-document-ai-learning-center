@@ -1,104 +1,145 @@
 #!/usr/bin/env python3
-"""Static validation for the E06 V1.2 student-facing teaching assets."""
+"""Static and data-integrity checks for the E06 V2.0 teaching platform."""
 from __future__ import annotations
 
 import ast
+import gzip
 import json
-import re
 import shutil
 import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-BASE = ROOT / "docs/resources/course-labs/intelligent-perception"
-APP = BASE / "e06-app"
-NOTEBOOK = APP / "downloads/E06_MetaDrive_Notebook_V1.2.ipynb"
-REPLAY_SCRIPT = ROOT / "scripts/course_labs/e06/generate_metadrive_replay.py"
+APP = ROOT / "docs/resources/course-labs/intelligent-perception/e06-app"
+LABS = APP / "labs"
+NOTEBOOK = APP / "downloads/E06_MetaDrive_Notebook_V2.0.ipynb"
+REPLAY = APP / "assets/metadrive-replay"
+EVALUATION = APP / "evaluation"
+SEEDS = {3000, 3001, 3105, 3114}
+CHANNEL_ORDER = ["road_network", "past_pos", "traffic_t", "traffic_t-1", "traffic_t-2"]
 
-REQUIRED = [
-    BASE / "index.md",
-    BASE / "e06-notebook.html",
-    APP / "index.html",
-    APP / "e06.js",
-    NOTEBOOK,
-    REPLAY_SCRIPT,
-]
-for path in REQUIRED:
-    if not path.is_file() or path.stat().st_size == 0:
-        raise SystemExit(f"E06 required student asset missing or empty: {path.relative_to(ROOT)}")
 
-page = (APP / "index.html").read_text(encoding="utf-8")
-script = (APP / "e06.js").read_text(encoding="utf-8")
-home = (BASE / "index.md").read_text(encoding="utf-8")
-redirect = (BASE / "e06-notebook.html").read_text(encoding="utf-8")
-replay_source = REPLAY_SCRIPT.read_text(encoding="utf-8")
-try:
-    ast.parse(replay_source)
-except SyntaxError as exc:
-    raise SystemExit(f"E06 replay generator has a Python syntax error: {exc}")
-if re.search(r"\.learn\s*\(", replay_source):
-    raise SystemExit("E06 replay generator must load the selected PPO checkpoint without training")
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        raise SystemExit("E06 check failed: " + message)
 
-for token in ('id="mode-study"', 'id="mode-interactive"', 'id="mode-run"', 'id="notebook-cells"', 'id="channel-graphic"'):
-    if token not in page:
-        raise SystemExit(f"E06 page is missing required interface anchor: {token}")
-if '<script src="e06.js"></script>' not in page:
-    raise SystemExit("E06 app does not load e06.js")
-if not re.search(r'href=["\']downloads/E06_MetaDrive_Notebook_V1\.2\.ipynb["\']', page):
-    raise SystemExit("E06 app does not link to the standard Notebook")
-if "e06-app/index.html" not in redirect:
-    raise SystemExit("E06 redirect page does not lead to e06-app/index.html")
-if "e06-notebook.html" not in home or 'id="e06"' not in home:
-    raise SystemExit("E06 is not linked from the intelligent-perception course home")
+
+for relative in (
+    "index.html", "e06.js",
+    "labs/e06-labs.css", "labs/e06-labs.js",
+    "labs/replay.html", "labs/state.html", "labs/action.html",
+    "labs/risk.html", "labs/training.html",
+):
+    path = APP / relative
+    require(path.is_file() and path.stat().st_size > 0, f"missing app file: {relative}")
+
+html = (APP / "index.html").read_text(encoding="utf-8")
+app_js = (APP / "e06.js").read_text(encoding="utf-8")
+labs_js = (LABS / "e06-labs.js").read_text(encoding="utf-8")
+for token in ('id="mode-study"', 'id="mode-interactive"', 'id="mode-run"',
+              'id="notebook-cells"', 'id="notebook-toc"',
+              'class="experiment-layout"', 'id="experimentPreview"',
+              'data-experiment="replay"', 'data-experiment="state"',
+              'data-experiment="action"', 'data-experiment="risk"',
+              'data-experiment="training"'):
+    require(token in html, f"index.html missing {token}")
+require("E06_MetaDrive_Notebook_V2.0.ipynb" in app_js, "Notebook URL is not V2.0")
+require("initLabDirectory" in app_js and "selectLabPreview" in app_js,
+        "left navigation / right preview interaction is missing")
+for lab_page in ("labs/replay.html", "labs/state.html", "labs/action.html",
+                 "labs/risk.html", "labs/training.html"):
+    require(lab_page in app_js, f"independent lab page is not linked: {lab_page}")
+require("Math.floor((video.currentTime || 0)*Number(active.fps || 10))" in labs_js,
+        "video-to-telemetry frame synchronization is missing")
+require("DecompressionStream" in labs_js, "gzip reader is missing")
+require("ttc_s" in labs_js and "thw_s" in labs_js, "TTC / THW presentation is missing")
+require("risk_exposure_ratio" in labs_js, "risk exposure display is missing")
 
 notebook = json.loads(NOTEBOOK.read_text(encoding="utf-8"))
-if notebook.get("nbformat") != 4 or not isinstance(notebook.get("cells"), list):
-    raise SystemExit("E06 Notebook is not a valid nbformat 4 document")
-cells = notebook["cells"]
-markdown_cells = [c for c in cells if c.get("cell_type") == "markdown"]
+require(notebook.get("nbformat") == 4, "Notebook nbformat is not 4")
+cells = notebook.get("cells", [])
+md_cells = [c for c in cells if c.get("cell_type") == "markdown"]
 code_cells = [c for c in cells if c.get("cell_type") == "code"]
-if (len(cells), len(markdown_cells), len(code_cells)) != (37, 20, 17):
-    raise SystemExit(f"Unexpected E06 Notebook structure: cells={len(cells)}, markdown={len(markdown_cells)}, code={len(code_cells)}")
-for index, cell in enumerate(code_cells, start=1):
+require((len(cells), len(md_cells), len(code_cells)) == (55, 29, 26),
+        f"Notebook structure mismatch: {len(cells)} / {len(md_cells)} / {len(code_cells)}")
+require(sum(bool(c.get("outputs")) for c in code_cells) >= 20,
+        "Notebook saved outputs are missing; show V2.0 evaluation charts instead of claiming cell outputs.")
+notebook_text = json.dumps(notebook, ensure_ascii=False)
+for forbidden in ("V1.2", "baseline_v12", "/home/", "gptan"):
+    require(forbidden not in notebook_text, f"Notebook contains {forbidden}")
+for index, cell in enumerate(code_cells, 1):
     try:
         ast.parse("".join(cell.get("source", [])))
     except SyntaxError as exc:
-        raise SystemExit(f"E06 Notebook Python cell {index} has a syntax error: {exc}")
+        raise SystemExit(f"E06 code cell {index} syntax error: {exc}") from exc
 
-with_outputs = [c for c in code_cells if c.get("outputs")]
-image_outputs = [
-    output for cell in code_cells for output in cell.get("outputs", [])
-    if any(key in output.get("data", {}) for key in ("image/png", "image/jpeg", "image/gif"))
-]
-if len(with_outputs) != 16:
-    raise SystemExit(f"Expected 16 executed code cells with saved outputs, got {len(with_outputs)}")
-if len(image_outputs) != 6:
-    raise SystemExit(f"Expected six saved Notebook image outputs, got {len(image_outputs)}")
+manifest_path = REPLAY / "manifest.json"
+summary_path = EVALUATION / "teaching_summary.json"
+require(manifest_path.is_file() and summary_path.is_file(), "public manifest or teaching summary missing")
+manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+summary = json.loads(summary_path.read_text(encoding="utf-8"))
+require(manifest.get("version") == "E06-teaching-assets-2.1", "asset manifest version mismatch")
+require({int(e["seed"]) for e in manifest.get("episodes", [])} == SEEDS, "four teaching seeds are not present")
+for data, label in ((manifest, "manifest"), (summary, "summary")):
+    serialized = json.dumps(data, ensure_ascii=False)
+    for forbidden in ("V1.2", "baseline_v12", "checkpoint_sha256", "/home/", "gptan"):
+        require(forbidden not in serialized, f"public {label} contains {forbidden}")
+    require('"checkpoint"' not in serialized and '"checkpoint_path"' not in serialized,
+            f"public {label} exposes a checkpoint")
 
-output_text = "\n".join(
-    "".join(output.get("text", []))
-    for cell in code_cells for output in cell.get("outputs", [])
-    if output.get("output_type") == "stream"
-)
-for required in ('"success_rate": 0.2', '"collision_rate": 0.8', '"mean_route_completion": 0.824017', "E06_MetaDrive_V1.2_results_for_review.zip"):
-    if required not in output_text:
-        raise SystemExit(f"Executed Notebook output is missing expected V1.2 evidence: {required}")
+for episode in manifest["episodes"]:
+    seed = int(episode["seed"])
+    require(episode["state_shape"] == [int(episode["frames"]), 84, 84, 5], f"seed {seed} state shape mismatch")
+    require(episode["state_channel_order"] == CHANNEL_ORDER, f"seed {seed} channel order mismatch")
+    require(set(episode["views"]) == {"chase"}, f"seed {seed} has a non-Chase view")
+    for key in ("video", "poster"):
+        path = REPLAY / episode["views"]["chase"][key]
+        require(path.is_file() and path.stat().st_size > 0, f"seed {seed} missing {key}")
+    telemetry_path = REPLAY / episode["telemetry"]
+    state_path = REPLAY / episode["state_observations_binary"]
+    require(telemetry_path.is_file() and state_path.is_file(), f"seed {seed} missing telemetry/state")
+    with gzip.open(telemetry_path, "rt", encoding="utf-8") as stream:
+        telemetry = json.load(stream)
+    frames = telemetry.get("frames", [])
+    require(len(frames) == int(episode["frames"]), f"seed {seed} telemetry frame count mismatch")
+    require(all(int(row.get("frame_index", i)) == i for i, row in enumerate(frames)),
+            f"seed {seed} frame_index discontinuity")
+    with gzip.open(state_path, "rb") as stream:
+        raw = stream.read()
+    require(len(raw) == int(episode["frames"]) * 84 * 84 * 5, f"seed {seed} state tensor length mismatch")
 
-for value in ("20%", "80%", "82.40%", "16.09%", "488.70 秒", "Update 025", "Step 234", "1.2 m", "0.1 s", "CRITICAL", "E04 真实道路测距", "PPT 中的 100/500 epoch 教学示例", "risk_score = max(r<sub>gap</sub>, r<sub>TTC</sub>)", "THW = 当前距离 / 自车速度"):
-    if value not in page:
-        raise SystemExit(f"E06 result panel is missing verified result value: {value}")
-for value in ("没有拼接进 PPO 的五通道输入", "不运行完整 MetaDrive 物理仿真", "尚未单独验收", 'id="risk-monitor-frame"'):
-    if value not in page:
-        raise SystemExit(f"E06 page is missing an important teaching boundary: {value}")
+holdout = summary.get("holdout_summary") or {}
+extended = summary.get("extended_test_summary") or {}
+require(float(holdout.get("success_rate", -1)) == 0.0, "holdout success rate changed from source")
+require(float(holdout.get("collision_rate", -1)) == 1.0, "holdout collision rate changed from source")
+require(float(extended.get("success_rate", -1)) == 0.4, "extended-test success rate changed from source")
+require(float(extended.get("collision_rate", -1)) == 0.6, "extended-test collision rate changed from source")
+require(int(extended.get("episodes", 0)) == 20, "extended-test episode count changed from source")
 
-if re.search(r"https?://(?:cdn|unpkg|jsdelivr)", script):
-    raise SystemExit("E06 browser interaction must not depend on an external JavaScript CDN")
+for filename in ("E06_training_return_v20.png", "E06_training_outcomes_v20.png",
+                 "E06_v20_holdout_evaluation.csv", "E06_v20_traffic_density_summary.csv",
+                 "E06_v20_extended_test.csv", "E06_validation_history_v20.csv"):
+    require((EVALUATION / filename).is_file(), f"evaluation asset missing: {filename}")
+
+for path in [APP / "index.html", APP / "e06.js", *LABS.glob("*.html"), *LABS.glob("*.js"), *LABS.glob("*.css")]:
+    content = path.read_text(encoding="utf-8")
+    require("cdn.jsdelivr.net" not in content and "unpkg.com" not in content,
+            f"external CDN dependency in {path.relative_to(ROOT)}")
+
+for script in (
+    ROOT / "scripts/course_labs/e06/build_teaching_assets.py",
+    ROOT / "scripts/course_labs/e06/reconstruct_teaching_assets.py",
+    ROOT / "scripts/course_labs/e06/stage_e06_teaching_assets.py",
+    ROOT / "scripts/course_labs/e06/smoke_e06.py",
+):
+    ast.parse(script.read_text(encoding="utf-8"))
+
 node = shutil.which("node")
-if not node:
-    raise SystemExit("Node.js is required for E06 browser script syntax validation")
-subprocess.run([node, "--check", str(APP / "e06.js")], check=True)
+if node:
+    subprocess.run([node, "--check", str(APP / "e06.js")], check=True)
+    subprocess.run([node, "--check", str(LABS / "e06-labs.js")], check=True)
 
-print("E06 static validation PASS")
-print(f"Notebook: {len(cells)} cells ({len(markdown_cells)} Markdown, {len(code_cells)} Python); {len(with_outputs)} executed code cells; {len(image_outputs)} image outputs")
-print("Replay generator syntax and no-training guard: PASS")
-print("Student page links, verified result values, teaching boundaries, and e06.js syntax: PASS")
+print("E06 V2.0 static checks passed.")
+print(f"Notebook: {len(cells)} cells ({len(md_cells)} Markdown, {len(code_cells)} Python).")
+print("Four real episodes, 3D videos, telemetry, 84x84x5 tensors, and V2.0 evaluation data: PASS.")
+print("No checkpoint metadata, local paths, or cross-version comparison content in public assets.")

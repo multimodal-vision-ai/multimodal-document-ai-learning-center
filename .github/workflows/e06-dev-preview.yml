@@ -1,4 +1,4 @@
-name: E06 isolated DEV preview
+name: E06 V2.0 isolated DEV preview
 
 on:
   push:
@@ -6,30 +6,31 @@ on:
       - dev-e06-notebook-v1.2
     paths:
       - ".github/workflows/e06-dev-preview.yml"
-      - ".github/workflows/docs-quality.yml"
-      - ".github/workflows/deploy.yml"
-      - "docs/**"
+      - "docs/resources/course-labs/intelligent-perception/**"
       - "mkdocs.yml"
       - "requirements-docs.txt"
       - "scripts/course_labs/**"
 
 concurrency:
-  group: e06-dev-preview
+  group: e06-v2-dev-preview
   cancel-in-progress: true
 
 permissions:
   contents: write
 
 jobs:
-  build-and-publish:
-    name: Build, test, and publish isolated E06 preview
+  build-test-publish:
+    name: Build, verify, and publish E06 V2.0 DEV
     runs-on: ubuntu-24.04
     steps:
-      - name: Checkout dedicated E06 development branch
+      - name: Checkout the dedicated E06 development branch
         uses: actions/checkout@v4
         with:
           ref: dev-e06-notebook-v1.2
           persist-credentials: true
+
+      - name: Reconstruct and verify the teaching asset package
+        run: python scripts/course_labs/e06/reconstruct_teaching_assets.py
 
       - name: Set up Python
         uses: actions/setup-python@v6
@@ -38,13 +39,13 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-docs.txt
 
-      - name: Install documentation, Notebook, and browser-test dependencies
+      - name: Install documentation and browser-test dependencies
         run: |
           python -m pip install -r requirements-docs.txt
-          python -m pip install imageio-ffmpeg==0.6.0 nbclient==0.10.2 nbformat==5.10.4 ipykernel matplotlib opencv-python-headless playwright==1.56.0
-          python -m playwright install chromium
+          python -m pip install playwright==1.56.0
+          python -m playwright install --with-deps chromium
 
-      - name: Stage and validate existing course resources
+      - name: Stage course resources and verify E06 V2.0 assets
         run: |
           python scripts/course_labs/stage_resources.py
           python scripts/course_labs/check_student.py
@@ -54,11 +55,12 @@ jobs:
           python scripts/course_labs/e06/stage_e06_teaching_assets.py
           python scripts/course_labs/e06/check_e06.py
 
-      - name: Override preview base URL in the runner copy
+      - name: Set the isolated DEV preview site URL in the runner copy
         run: |
           python - <<'PY'
           from pathlib import Path
           import re
+
           path = Path("mkdocs.yml")
           text = path.read_text(encoding="utf-8")
           target = (
@@ -66,27 +68,28 @@ jobs:
               "multimodal-vision-ai/multimodal-document-ai-learning-center"
               "/dev-preview-e06/"
           )
-          new, count = re.subn(r"(?m)^site_url: .*$", target, text)
+          updated, count = re.subn(r"(?m)^site_url: .*$", target, text)
           if count != 1:
-              raise SystemExit("Could not locate exactly one MkDocs site_url")
-          path.write_text(new, encoding="utf-8")
+              raise SystemExit("Could not locate exactly one MkDocs site_url.")
+          path.write_text(updated, encoding="utf-8")
           PY
 
-      - name: Build complete site with strict link validation
+      - name: Build the complete Learning Center site
         run: |
           mkdocs build --strict --no-directory-urls --site-dir "$RUNNER_TEMP/e06-site"
 
-      - name: Mark every page as an isolated DEV preview
+      - name: Mark generated pages as DEV-only
         run: |
           python - <<'PY'
           import os
           from pathlib import Path
+
           root = Path(os.environ["RUNNER_TEMP"]) / "e06-site"
           banner = (
               '<div role="note" style="position:relative;z-index:10;'
               'padding:.4rem 1rem;text-align:center;background:#fef3c7;'
               'color:#713f12;font:600 14px/1.5 system-ui,sans-serif">'
-              'DEV 预览版 · E06 独立研发分支 · 非正式发布站点'
+              'DEV 预览版 · E06 V2.0 独立研发分支 · 非正式发布站点'
               '</div>'
           )
           count = 0
@@ -95,34 +98,36 @@ jobs:
               start = body.find("<body")
               if start < 0:
                   continue
-              insert = body.find(">", start)
-              if insert < 0:
+              end = body.find(">", start)
+              if end < 0:
                   continue
-              path.write_text(body[:insert + 1] + banner + body[insert + 1:], encoding="utf-8")
+              path.write_text(body[:end + 1] + banner + body[end + 1:], encoding="utf-8")
               count += 1
-          if not (root / "index.html").is_file() or count == 0:
-              raise SystemExit("MkDocs preview is missing HTML output")
-          print(f"Marked {count} HTML pages as DEV-only")
+          if count == 0 or not (root / "index.html").is_file():
+              raise SystemExit("MkDocs preview HTML output is missing.")
+          print(f"Marked {count} HTML pages as DEV-only.")
           PY
 
-      - name: Verify E06 Notebook, controls, download, and mobile layout in Chromium
-        run: python scripts/course_labs/e06/smoke_e06.py "$RUNNER_TEMP/e06-site/resources/course-labs/intelligent-perception/e06-app"
+      - name: Run Chromium tests for Notebook, five labs, data sync, and mobile
+        run: python scripts/course_labs/e06/smoke_e06.py
 
       - name: Publish only to the isolated dev-preview-e06 branch
         shell: bash
         run: |
           set -euo pipefail
-          test -f "$RUNNER_TEMP/e06-site/index.html"
+          test -s "$RUNNER_TEMP/e06-site/index.html"
           git reset --hard HEAD
           git clean -fdx
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
           if git ls-remote --exit-code --heads origin dev-preview-e06 >/dev/null 2>&1; then
             git fetch --no-tags origin dev-preview-e06
             git switch -C dev-preview-e06 FETCH_HEAD
           else
             git switch --orphan dev-preview-e06
           fi
+
           git rm -rf --ignore-unmatch . >/dev/null || true
           git clean -fdx >/dev/null
           cp -a "$RUNNER_TEMP/e06-site/." .
@@ -131,38 +136,63 @@ jobs:
           if git diff --cached --quiet; then
             echo "E06 DEV preview is already up to date."
           else
-            git commit -m "docs(preview): publish isolated E06 DEV site [skip ci]"
+            git commit -m "docs(preview): publish E06 V2.0 DEV site [skip ci]"
             git push origin HEAD:refs/heads/dev-preview-e06
           fi
 
-      - name: Verify public E06 preview HTML and assets
+      - name: Verify the public DEV preview and real teaching assets
         shell: bash
         run: |
           set -euo pipefail
           base="https://raw.githack.com/multimodal-vision-ai/multimodal-document-ai-learning-center/dev-preview-e06"
-          course_url="$base/resources/course-labs/intelligent-perception/index.html?preview_build=$GITHUB_SHA"
-          app_url="$base/resources/course-labs/intelligent-perception/e06-app/index.html?preview_build=$GITHUB_SHA"
-          script_url="$base/resources/course-labs/intelligent-perception/e06-app/e06.js?preview_build=$GITHUB_SHA"
-          notebook_url="$base/resources/course-labs/intelligent-perception/e06-app/downloads/E06_MetaDrive_Notebook_V1.2.ipynb?preview_build=$GITHUB_SHA"
+          app="$base/resources/course-labs/intelligent-perception/e06-app"
           for attempt in 1 2 3 4 5 6; do
-            echo "Checking E06 DEV preview (attempt $attempt/6)"
-            if curl --fail --location --silent --show-error --connect-timeout 15 --max-time 25 -D "$RUNNER_TEMP/e06-course.headers" "$course_url" -o "$RUNNER_TEMP/e06-course.html" \
-              && curl --fail --location --silent --show-error --connect-timeout 15 --max-time 25 -D "$RUNNER_TEMP/e06-app.headers" "$app_url" -o "$RUNNER_TEMP/e06-app.html" \
-              && curl --fail --location --silent --show-error --connect-timeout 15 --max-time 25 "$script_url" -o "$RUNNER_TEMP/e06.js" \
-              && curl --fail --location --silent --show-error --connect-timeout 15 --max-time 25 "$notebook_url" -o "$RUNNER_TEMP/E06_MetaDrive_Notebook_V1.2.ipynb" \
-              && grep -Eiq '^content-type:[[:space:]]*text/html([;[:space:]]|$)' "$RUNNER_TEMP/e06-course.headers" \
-              && grep -Eiq '^content-type:[[:space:]]*text/html([;[:space:]]|$)' "$RUNNER_TEMP/e06-app.headers" \
-              && grep -q "DEV 预览版" "$RUNNER_TEMP/e06-course.html" \
-              && grep -q "E06 · 自动驾驶决策与控制" "$RUNNER_TEMP/e06-course.html" \
-              && grep -q "CRITICAL" "$RUNNER_TEMP/e06-app.html" \
-              && grep -q "function renderNotebook" "$RUNNER_TEMP/e06.js" \
-              && test "$(wc -c < "$RUNNER_TEMP/E06_MetaDrive_Notebook_V1.2.ipynb")" -gt 800000; then
-              echo "E06 preview HTML, JavaScript, and Notebook assets are publicly accessible."
-              echo "Course page: $base/resources/course-labs/intelligent-perception/index.html"
-              echo "E06 lab:     $base/resources/course-labs/intelligent-perception/e06-app/index.html"
+            echo "Checking E06 V2.0 public preview (attempt $attempt/6)"
+            if curl --fail --location --silent --show-error "$app/index.html" -o "$RUNNER_TEMP/e06-index.html" \
+              && curl --fail --location --silent --show-error "$app/e06.js" -o "$RUNNER_TEMP/e06.js" \
+              && curl --fail --location --silent --show-error "$app/downloads/E06_MetaDrive_Notebook_V2.0.ipynb" -o "$RUNNER_TEMP/e06-notebook.ipynb" \
+              && curl --fail --location --silent --show-error "$app/assets/metadrive-replay/manifest.json" -o "$RUNNER_TEMP/e06-manifest.json" \
+              && curl --fail --location --silent --show-error "$app/evaluation/teaching_summary.json" -o "$RUNNER_TEMP/e06-summary.json" \
+              && grep -q "E06 V2.0" "$RUNNER_TEMP/e06-index.html" \
+              && grep -q "E06_MetaDrive_Notebook_V2.0.ipynb" "$RUNNER_TEMP/e06.js" \
+              && test "$(wc -c < "$RUNNER_TEMP/e06-notebook.ipynb")" -gt 500000; then
+              python - <<'PY'
+          import json
+          import os
+          import subprocess
+
+          base = "https://raw.githack.com/multimodal-vision-ai/multimodal-document-ai-learning-center/dev-preview-e06/resources/course-labs/intelligent-perception/e06-app"
+          temp = os.environ["RUNNER_TEMP"]
+          manifest = json.load(open(os.path.join(temp, "e06-manifest.json"), encoding="utf-8"))
+          summary = json.load(open(os.path.join(temp, "e06-summary.json"), encoding="utf-8"))
+          seeds = {int(ep["seed"]) for ep in manifest["episodes"]}
+          if seeds != {3000, 3001, 3105, 3114}:
+              raise SystemExit(f"Unexpected public teaching seeds: {seeds}")
+          if "checkpoint_sha256" in json.dumps(manifest) or '"checkpoint"' in json.dumps(manifest):
+              raise SystemExit("Public manifest exposes checkpoint metadata.")
+
+          paths = [
+              "labs/replay.html", "labs/state.html", "labs/action.html", "labs/risk.html", "labs/training.html",
+              "assets/metadrive-replay/episodes/seed-3000-chase.mp4",
+              "assets/metadrive-replay/episodes/seed-3105-chase.mp4",
+              "assets/metadrive-replay/telemetry/seed-3000.json.gz",
+              "assets/metadrive-replay/state/seed-3000.bin.gz",
+              "evaluation/E06_training_return_v20.png",
+              "evaluation/E06_training_outcomes_v20.png",
+          ]
+          for path in paths:
+              subprocess.run(
+                  ["curl", "--fail", "--location", "--silent", "--show-error",
+                   base + "/" + path, "-o", os.devnull],
+                  check=True,
+              )
+          print("Public E06 pages, Notebook, videos, telemetry, state tensors, and evaluation charts are accessible.")
+          PY
+              echo "E06 V2.0 DEV preview is publicly accessible."
+              echo "Preview: $app/index.html"
               exit 0
             fi
             sleep 15
           done
-          echo "::error::The isolated E06 DEV preview did not pass the public HTML/asset check."
+          echo "::error::E06 V2.0 public preview verification failed."
           exit 1

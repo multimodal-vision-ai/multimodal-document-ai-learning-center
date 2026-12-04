@@ -1,129 +1,161 @@
 #!/usr/bin/env python3
-"""Real Chromium smoke test for the E06 V1.2 student page and interactions."""
+"""Chromium end-to-end smoke tests for E06 V2.0."""
 from __future__ import annotations
 
+import http.server
 import os
-import socket
-import subprocess
-import sys
-import time
+import socketserver
+import threading
+import shutil
+import argparse
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-if len(sys.argv) != 2:
-    raise SystemExit("Usage: smoke_e06.py <site/resources/course-labs/intelligent-perception/e06-app>")
-app = Path(sys.argv[1]).resolve()
-if not (app / "index.html").is_file():
-    raise SystemExit(f"E06 app directory not found: {app}")
-site = app.parents[3]
+ROOT = Path(__file__).resolve().parents[3]
+DOCS = ROOT / "docs"
+APP = "/resources/course-labs/intelligent-perception/e06-app/index.html"
 
-with socket.socket() as sock:
-    sock.bind(("127.0.0.1", 0))
-    port = sock.getsockname()[1]
-server = subprocess.Popen(
-    [sys.executable, "-m", "http.server", str(port), "--bind", "127.0.0.1", "--directory", str(site)],
-    stdout=subprocess.DEVNULL,
-    stderr=subprocess.DEVNULL,
-)
-base = f"http://127.0.0.1:{port}/resources/course-labs/intelligent-perception"
-try:
-    time.sleep(1)
-    with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(headless=True, args=["--no-sandbox"])
-        page = browser.new_page(viewport={"width": 1440, "height": 1000})
-        errors: list[str] = []
-        page.on("pageerror", lambda error: errors.append(str(error)))
 
-        page.goto(f"{base}/e06-app/index.html", wait_until="domcontentloaded", timeout=30000)
-        page.wait_for_function(
-            'document.getElementById("notebook-status")?.textContent.includes("37 个单元格")',
-            timeout=45000,
-        )
-        status = page.locator("#notebook-status").inner_text()
-        assert "20 个 Markdown" in status and "17 个 Python" in status and "16 个代码单元格含输出" in status, status
-        assert page.locator(".nb-markdown-cell").count() == 20
-        assert page.locator(".nb-code-cell").count() == 17
-        assert page.locator("details.code-cell[open]").count() == 0, "Python source must be collapsed by default"
-        page.locator(".output img").evaluate_all("images => images.forEach(image => { image.loading = 'eager'; })")
-        page.wait_for_function(
-            'Array.from(document.querySelectorAll(".output img")).filter(i => i.complete && i.naturalWidth > 100).length === 6',
-            timeout=45000,
-        )
-        assert page.locator(".output img").count() == 6
-        assert page.locator(".nb-md table").count() >= 5, "Notebook Markdown tables did not render"
-        assert "独立测试成功率" in page.locator("#mode-study").inner_text()
-        assert "E04 的检测框和测距 CSV 没有直接接入 PPO" in page.locator("#mode-study").inner_text()
-        assert "PPT 中的 100/500 epoch 教学示例" in page.locator("#mode-study").inner_text()
-        risk_event = page.locator("#risk-monitor-frame")
-        assert risk_event.count() == 1
-        assert "CRITICAL" in risk_event.inner_text()
+class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *_args):
+        pass
 
-        page.locator("#toggle-codes").click()
-        assert page.locator("details.code-cell[open]").count() == 17
-        page.locator("#toggle-codes").click()
-        assert page.locator("details.code-cell[open]").count() == 0
 
-        page.locator('.mode-tab[data-mode="interactive"]').click()
-        assert page.locator("#mode-interactive").is_visible()
-        page.locator('.lab-tab[data-lab="state"]').click()
-        page.locator('.channel-button[data-channel="4"]').click()
-        assert "CHANNEL 4" in page.locator("#channel-index").inner_text()
-        assert page.locator("#channel-graphic svg").count() == 1
+def set_range(page, selector: str, value: int) -> None:
+    page.locator(selector).evaluate(
+        "(e, v) => { e.value = String(v); e.dispatchEvent(new Event('input', {bubbles:true})); }",
+        value,
+    )
 
-        page.locator('.lab-tab[data-lab="action"]').click()
-        page.locator("#steering").evaluate("e => { e.value = '-0.65'; e.dispatchEvent(new Event('input', {bubbles:true})); }")
-        page.locator("#throttle").evaluate("e => { e.value = '-0.40'; e.dispatchEvent(new Event('input', {bubbles:true})); }")
-        assert page.locator("#steering-label").inner_text() == "左转"
-        assert page.locator("#throttle-label").inner_text() == "制动"
-        assert "左转" in page.locator("#action-explanation").inner_text()
 
-        page.locator('.lab-tab[data-lab="reward"]').click()
-        assert "risk_score = max" in page.locator("#lab-reward").inner_text()
-        assert "THW" in page.locator("#lab-reward").inner_text()
-        page.locator("#risk-score").evaluate("e => { e.value = '1'; e.dispatchEvent(new Event('input', {bubbles:true})); }")
-        assert page.locator("#penalty-result").inner_text() == "0.80"
-        assert page.locator("#shaped-result").inner_text() == "-0.20"
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("app_dir", nargs="?", type=Path)
+    args = parser.parse_args()
+    if args.app_dir:
+        app_dir = args.app_dir.expanduser().resolve()
+        root = app_dir.parents[3]
+    else:
+        root = DOCS
+    os.chdir(root)
+    server = socketserver.TCPServer(("127.0.0.1", 0), QuietHandler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{server.server_address[1]}"
+    errors: list[str] = []
+    try:
+        with sync_playwright() as p:
+            launch_options = {"headless": True, "args": ["--no-sandbox", "--disable-dev-shm-usage"]}
+            system_chromium = shutil.which("chromium")
+            if system_chromium:
+                launch_options["executable_path"] = system_chromium
+            browser = p.chromium.launch(**launch_options)
+            page = browser.new_page(viewport={"width": 1440, "height": 1000})
+            page.on("pageerror", lambda error: errors.append(str(error)))
 
-        page.locator('.mode-tab[data-mode="run"]').click()
-        assert page.locator("#mode-run").is_visible()
-        download = page.locator('#mode-run a[href="downloads/E06_MetaDrive_Notebook_V1.2.ipynb"]')
-        assert download.count() == 1
-        download_result = page.evaluate(
-            """async (url) => {
-              const response = await fetch(url, {cache: 'no-store'});
-              if (!response.ok) return {ok:false, status:response.status};
-              const blob = await response.blob();
-              return {ok:true, size:blob.size, type:blob.type};
-            }""",
-            "downloads/E06_MetaDrive_Notebook_V1.2.ipynb",
-        )
-        assert download_result.get("ok") and download_result.get("size", 0) > 800000, download_result
+            page.goto(base + APP, wait_until="networkidle")
+            page.wait_for_function("() => document.querySelector('#notebook-status')?.textContent.includes('55 个单元格')", timeout=60000)
+            assert page.locator(".nb-markdown-cell").count() == 29
+            assert page.locator(".nb-code-cell").count() == 26
+            assert page.locator(".nb-code-cell details:not([open])").count() == 26
+            assert page.locator('a[download][href*="E06_MetaDrive_Notebook_V2.0.ipynb"]').count() == 1
 
-        page.goto(f"{base}/e06-notebook.html", wait_until="domcontentloaded", timeout=30000)
-        page.wait_for_url("**/e06-app/index.html", timeout=10000)
-        assert "自动驾驶决策与控制" in page.title()
+            page.locator('.mode-tab[data-mode="interactive"]').click()
+            assert page.locator(".experiment-nav-item").count() == 5
+            assert "MetaDrive 真实仿真回放" in page.locator("#experimentPreviewTitle").inner_text()
+            page.locator('.experiment-nav-item[data-experiment="state"]').click()
+            assert "84×84×5 状态空间" in page.locator("#experimentPreviewTitle").inner_text()
+            assert page.locator("#experimentPreviewOpen").get_attribute("href") == "labs/state.html"
+            assert page.locator("#experimentPreviewVisual .preview-state-cell").count() == 5
+            page.locator('.experiment-nav-item[data-experiment="risk"]').click()
+            assert "风险监测" in page.locator("#experimentPreviewTitle").inner_text()
+            assert page.locator("#experimentPreviewVisual .preview-risk-track span").count() == 4
+            page.locator('.experiment-nav-item[data-experiment="training"]').click()
+            assert page.locator("#experimentPreviewVisual img").get_attribute("src") == "evaluation/E06_training_return_v20.png"
+            page.locator('.experiment-nav-item[data-experiment="replay"]').click()
 
-        page.set_viewport_size({"width": 390, "height": 844})
-        page.goto(f"{base}/e06-app/index.html", wait_until="domcontentloaded", timeout=30000)
-        page.wait_for_function('document.getElementById("notebook-status")?.textContent.includes("37 个单元格")', timeout=45000)
-        overflow = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
-        if overflow > 4:
-            offenders = page.evaluate("""() => Array.from(document.querySelectorAll('body *')).map(el => {
-              const r = el.getBoundingClientRect();
-              return {tag:el.tagName,id:el.id,className:String(el.className || ''),left:Math.round(r.left),right:Math.round(r.right),width:Math.round(r.width),scrollWidth:el.scrollWidth,clientWidth:el.clientWidth,text:(el.innerText || '').slice(0,80)};
-            }).filter(x => x.right > innerWidth + 4 || x.left < -4 || x.scrollWidth > x.clientWidth + 20).sort((a,b) => (b.right-innerWidth)-(a.right-innerWidth)).slice(0,15)""")
-            print("Mobile overflow diagnostics:", offenders)
-            page.screenshot(path=str(Path(os.environ.get("RUNNER_TEMP", "/tmp")) / "e06-mobile-overflow.png"), full_page=True)
-        assert overflow <= 4, f"Mobile horizontal overflow: {overflow}px"
+            replay = base + "/resources/course-labs/intelligent-perception/e06-app/labs/replay.html"
+            page.goto(replay, wait_until="domcontentloaded")
+            page.wait_for_function("() => document.querySelector('#replay-load-status')?.textContent.includes('已加载')", timeout=60000)
+            page.wait_for_function("() => document.querySelector('#replay-video')?.readyState >= 1", timeout=30000)
+            assert page.locator("#episode-select option").count() == 4
+            assert float(page.locator("#replay-video").evaluate("(v) => v.duration")) > 0
+            set_range(page, "#replay-step", 35)
+            page.wait_for_function("() => document.querySelector('#replay-step-label')?.textContent.includes('Frame 35')", timeout=15000)
+            assert page.locator("#replay-events .event-button").count() >= 1
+            first_event = page.locator("#replay-events .event-button").first
+            event_frame = int(first_event.get_attribute("data-frame"))
+            first_event.click()
+            page.wait_for_function(f"() => Number(document.querySelector('#replay-step').value) === {event_frame}", timeout=15000)
+            page.locator("#episode-select").select_option("3105")
+            page.wait_for_function("() => document.querySelector('#replay-load-status')?.textContent.includes('Seed 3105')", timeout=15000)
 
-        if errors:
-            raise AssertionError("E06 JavaScript runtime errors: " + repr(errors))
-        screenshot_dir = Path(os.environ.get("RUNNER_TEMP", "/tmp"))
-        page.screenshot(path=str(screenshot_dir / "e06-student-mobile.png"), full_page=True)
-        browser.close()
-        print("E06 Chromium smoke PASS")
-        print("Notebook rendering, six real image outputs, collapsed code, three learning modes, state/action/reward controls, download, redirect, and mobile layout: PASS")
-finally:
-    server.terminate()
-    server.wait(timeout=15)
+            state = base + "/resources/course-labs/intelligent-perception/e06-app/labs/state.html"
+            page.goto(state, wait_until="domcontentloaded")
+            page.wait_for_function("() => document.querySelector('#state-load-status')?.textContent.includes('已加载')", timeout=60000)
+            assert page.locator("#state-channel-grid canvas").count() == 5
+            set_range(page, "#state-step", 10)
+            assert "Frame 10" in page.locator("#state-frame-label").inner_text()
+            page.locator(".state-tile").nth(2).click()
+            assert "当前交通流" in page.locator("#state-channel-title").inner_text()
+
+            action = base + "/resources/course-labs/intelligent-perception/e06-app/labs/action.html"
+            page.goto(action, wait_until="domcontentloaded")
+            page.wait_for_function("() => document.querySelector('#action-load-status')?.textContent.includes('已加载')", timeout=60000)
+            assert page.locator("#steering-chart path").count() == 1
+            assert page.locator("#throttle-chart path").count() == 1
+            assert page.locator("#speed-chart path").count() == 1
+            set_range(page, "#action-step", 20)
+            assert "Step 21" in page.locator("#action-frame-label").inner_text()
+            assert "seed=3000" in page.locator("#action-open-replay").get_attribute("href")
+
+            risk = base + "/resources/course-labs/intelligent-perception/e06-app/labs/risk.html"
+            page.goto(risk, wait_until="domcontentloaded")
+            page.wait_for_function("() => document.querySelector('#risk-load-status')?.textContent.includes('已加载')", timeout=60000)
+            assert page.locator("#gap-chart path").count() == 1
+            assert page.locator("#ttc-chart path").count() == 1
+            assert page.locator("#thw-chart path").count() == 1
+            assert page.locator("#risk-strip span").count() >= 1
+            risk_event = page.locator("#risk-events .event-button").first
+            risk_frame = int(risk_event.get_attribute("data-frame"))
+            risk_event.click()
+            page.wait_for_function(
+                f"() => location.pathname.endsWith('/labs/replay.html') && new URLSearchParams(location.search).get('seed') === '3000' && new URLSearchParams(location.search).get('frame') === '{risk_frame}'",
+                timeout=15000,
+            )
+            page.wait_for_function("() => document.querySelector('#replay-load-status')?.textContent.includes('已加载')", timeout=60000)
+
+            training = base + "/resources/course-labs/intelligent-perception/e06-app/labs/training.html"
+            page.goto(training, wait_until="domcontentloaded")
+            page.wait_for_function("() => document.querySelectorAll('#training-kpis .kpi').length === 8", timeout=30000)
+            page.wait_for_function("() => document.querySelectorAll('#holdout-table tbody tr').length === 5", timeout=15000)
+            assert page.locator("#density-table tbody tr").count() == 3
+            assert page.locator("#validation-table tbody tr").count() == 4
+            assert page.locator("#extended-summary .kpi").count() == 4
+            page.wait_for_function("() => document.querySelector('#training-return-image')?.complete && document.querySelector('#training-return-image')?.naturalWidth > 0", timeout=15000)
+            page.wait_for_function("() => document.querySelector('#training-outcomes-image')?.complete && document.querySelector('#training-outcomes-image')?.naturalWidth > 0", timeout=15000)
+
+            page.set_viewport_size({"width": 390, "height": 844})
+            for path in (
+                APP,
+                "/resources/course-labs/intelligent-perception/e06-app/labs/replay.html",
+                "/resources/course-labs/intelligent-perception/e06-app/labs/state.html",
+                "/resources/course-labs/intelligent-perception/e06-app/labs/action.html",
+                "/resources/course-labs/intelligent-perception/e06-app/labs/risk.html",
+                "/resources/course-labs/intelligent-perception/e06-app/labs/training.html",
+            ):
+                page.goto(base + path, wait_until="domcontentloaded")
+                page.wait_for_timeout(250)
+                overflow = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
+                assert overflow <= 2, f"mobile horizontal overflow on {path}: {overflow}px"
+
+            assert not errors, "JavaScript page errors: " + "; ".join(errors)
+            browser.close()
+    finally:
+        server.shutdown()
+        server.server_close()
+    print("E06 Chromium smoke tests passed: Notebook, 5 independent labs, synchronized replay, state tensors, charts, mobile layout.")
+
+
+if __name__ == "__main__":
+    main()
