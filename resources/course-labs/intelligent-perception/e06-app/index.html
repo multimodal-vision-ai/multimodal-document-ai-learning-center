@@ -116,6 +116,66 @@ footer{margin-top:32px;text-align:center;font-size:11px;color:#8493a0}
 @media(max-width:850px){.experiment-layout{grid-template-columns:1fr}.experiment-sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.experiment-nav-item{min-height:64px}.experiment-preview{grid-template-columns:1fr}.experiment-preview-media img{max-height:250px}}
 @media(max-width:480px){.experiment-sidebar{grid-template-columns:1fr}.experiment-preview{padding:15px}.experiment-preview-copy h3{font-size:18px}}
 
+
+/* E06 V2.0.3 · align Notebook study and local/Kaggle layout with the accepted E05 V1.3 pattern */
+.study-intro{margin-bottom:16px}
+.study-intro .section-head{align-items:center;margin-bottom:8px}
+.study-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+#notebook-status{font-size:11px;color:#687d8e;margin:10px 2px 0}
+.lesson-list{display:grid;gap:16px;min-width:0}
+.lesson-card{min-width:0;max-width:100%;background:#fff;border:1px solid var(--line);border-radius:13px;padding:24px;margin:0;scroll-margin-top:14px;overflow:hidden}
+.lesson-card-header{margin-bottom:14px}
+.lesson-kicker{font-size:11px;font-weight:800;letter-spacing:.04em;color:var(--blue);margin:0 0 5px}
+.lesson-card-header h2{font-size:21px;line-height:1.4;margin:0 0 7px}
+.lesson-summary{font-size:13px;color:#526a7d;line-height:1.75;margin:0}
+.lesson-content{min-width:0;max-width:100%}
+.lesson-card .nb-cell{min-width:0;max-width:100%;background:transparent;border:0;border-radius:0;margin:0 0 10px;overflow:visible}
+.lesson-card .nb-markdown-cell{padding:0}
+.lesson-card .nb-markdown-cell .nb-md{padding:0;font-size:13px;line-height:1.85}
+.lesson-card .nb-markdown-cell .nb-md h1{font-size:22px}
+.lesson-card .nb-markdown-cell .nb-md h2{font-size:18px;margin:14px 0 7px}
+.lesson-card .nb-markdown-cell .nb-md h3{font-size:15px;margin:12px 0 6px}
+.lesson-card .nb-markdown-cell .nb-md p{margin:7px 0 10px}
+.lesson-card .nb-markdown-cell .nb-md table{max-width:100%}
+.lesson-card .nb-code-cell{border:1px solid #dfe7ed;border-radius:8px;background:#fafbfd;margin:12px 0;overflow:hidden}
+.lesson-card .code-cell{margin:0;border:0;background:transparent}
+.lesson-card .code-cell summary{cursor:pointer;padding:11px 14px;font-size:12px;color:#315d7b;font-weight:750}
+.lesson-card .code-cell pre{margin:0;padding:14px 16px;max-height:620px;overflow:auto;background:#f1f5f8;border-top:1px solid #e2eaf0;font-size:11px;line-height:1.65;tab-size:4;white-space:pre;max-width:100%}
+.lesson-card .output{padding:12px 15px;border-top:1px solid #e8edf1;background:#fff;min-width:0;max-width:100%;overflow:auto}
+.lesson-card .output img{max-width:100%;height:auto;display:block;margin:5px auto;border:1px solid #e6ebef;border-radius:6px}
+.lesson-extra{margin:14px 0 16px;min-width:0}
+.lesson-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:12px 0}
+.lesson-metric{min-width:0;background:#f1f6fa;border:1px solid #e2ebf1;border-radius:7px;padding:10px 12px}
+.lesson-metric strong{display:block;color:#145c95;font-size:20px;font-variant-numeric:tabular-nums}
+.lesson-metric span{display:block;color:#607585;font-size:11px;line-height:1.45}
+.lesson-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:12px 0}
+.lesson-results figure{min-width:0;border:1px solid #dfe7ed;border-radius:8px;padding:10px;background:#fff}
+.lesson-results img{display:block;width:100%;height:auto;max-width:100%;border:1px solid #e7edf2;border-radius:6px}
+.lesson-results figcaption,.lesson-poster figcaption{font-size:11px;color:#607585;margin-top:7px}
+.lesson-poster{max-width:620px;margin:12px 0}
+.lesson-poster img{display:block;width:100%;height:auto;max-width:100%;border:1px solid #dfe7ed;border-radius:8px}
+.lesson-task{margin:14px 0 10px}
+.lesson-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.lesson-links .btn{font-size:12px}
+.run-section{min-width:0}
+.run-section-head{align-items:flex-end;margin-bottom:10px}
+.run-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px;align-items:start;margin-top:14px;min-width:0}
+.run-mode{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.run-mode h3{font-size:19px;line-height:1.4;margin:0 0 8px}
+.run-mode>.sub{font-size:13px;line-height:1.7;margin:0 0 14px}
+.run-steps{min-width:0;max-width:100%}
+.run-step{min-width:0;max-width:100%;margin:0 0 14px;padding:0 0 13px;border-bottom:1px solid #e6edf2}
+.run-step:last-child{border-bottom:0;margin-bottom:8px}
+.run-step-title{font-size:14px;font-weight:800;color:#23465f;margin:0 0 7px}
+.run-step-number{display:inline-grid;place-items:center;width:27px;height:27px;margin-right:7px;border-radius:6px;background:#eaf3fa;color:var(--blue);font-size:12px;font-weight:900}
+.run-step>p:not(.run-step-title){font-size:12px;line-height:1.7;color:#5d7284;margin:6px 0 0;overflow-wrap:anywhere}
+.run-step pre.command{display:block;width:100%;max-width:100%;min-width:0;margin:7px 0 5px;padding:13px 14px;border-radius:7px;background:#f1f5f8;color:#20394c;border:1px solid #e2eaf0;font-size:12px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;overflow:auto}
+.run-mode .btn{margin:7px 0 4px}
+.run-warning{margin-top:12px}
+.run-footer-note{margin-top:20px}
+@media(max-width:850px){.lesson-card{padding:18px}.lesson-results{grid-template-columns:1fr}.run-modes{grid-template-columns:1fr;gap:22px}}
+@media(max-width:620px){.study-actions{justify-content:flex-start;width:100%}.study-actions .btn{flex:1}.lesson-card{padding:14px}.lesson-card-header h2{font-size:18px}.lesson-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.run-section-head{align-items:flex-start}.run-section-head>.btn{width:100%}}
+
 </style>
 </head>
 <body><div role="note" style="position:relative;z-index:10;padding:.4rem 1rem;text-align:center;background:#fef3c7;color:#713f12;font:600 14px/1.5 system-ui,sans-serif">DEV 预览版 · E06 V2.0 独立研发分支 · 非正式发布站点</div>
@@ -138,22 +198,16 @@ footer{margin-top:32px;text-align:center;font-size:11px;color:#8493a0}
 </nav>
 <main>
 <section class="mode active" id="mode-study">
-<div class="section-head"><div><h2>01 · 在线学习 Notebook</h2><p class="sub">V2.0.2 标准教学版。Python 代码默认折叠，已保存的运行输出直接展示。</p></div>
-<div><button class="btn" id="toggle-codes">展开全部 Python 代码</button> <a class="btn primary" href="downloads/E06_MetaDrive_Notebook_V2.0.ipynb" download>下载标准 Notebook</a></div></div>
-<div class="notice">在线页面用于阅读 Notebook、理解实验设计和查看真实运行结果。完整 MetaDrive 仿真需要下载 Notebook，在本地或 Kaggle 环境中运行。浏览器交互实验播放预先录制的真实仿真素材，不会在网页中启动 PPO 训练。</div>
-<div class="metrics">
-<div class="metric"><strong>0 / 5</strong><span>Holdout 成功到达 · 5 次均碰撞</span></div>
-<div class="metric"><strong>40%</strong><span>20 个扩展测试场景的成功率</span></div>
-<div class="metric"><strong>4 组</strong><span>真实仿真教学案例</span></div>
-<div class="metric"><strong>10 FPS</strong><span>视频与遥测逐帧同步</span></div>
+<article class="card study-intro">
+<div class="section-head">
+<div><h2>01 · 在线学习 Notebook</h2><p class="sub">按照 E05 V1.3 的教学卡片方式组织内容。V2.0 标准 Notebook 分为六个学习单元，保留全部 55 个单元格、真实运行输出与可折叠 Python 源码。</p></div>
+<div class="study-actions"><button class="btn" id="toggle-codes" type="button">展开全部 Python 代码</button><a class="btn primary" href="downloads/E06_MetaDrive_Notebook_V2.0.ipynb" download>下载标准 Notebook</a></div>
 </div>
-<div class="notice warning"><strong>请注意两组测试的区别：</strong>五组 holdout 测试与 20 组扩展测试是不同测试集。Seed 3105 和 3114 是扩展测试中的补充教学案例，不属于原始五组 holdout。成功到达也不等于全程没有风险；所有碰撞与风险案例均保留用于教学分析。</div>
-<div class="result-charts">
-<div class="card"><h3>V2.0 训练回报曲线</h3><img src="evaluation/E06_training_return_v20.png" alt="E06 V2.0 PPO training return curve"></div>
-<div class="card"><h3>V2.0 训练 episode 结果</h3><img src="evaluation/E06_training_outcomes_v20.png" alt="E06 V2.0 training outcomes"></div>
-</div>
-<div class="section-head" style="margin-top:24px"><div><h2>完整 Notebook 内容</h2><p class="sub">原始 Markdown、Python 源码与已保存输出；代码默认折叠。</p></div><span id="notebook-status">正在读取 V2.0 Notebook…</span></div>
-<div class="notebook-layout"><aside class="toc" id="notebook-toc"><h3>NOTEBOOK 章节</h3><p class="sub">加载后显示章节索引</p></aside><div id="notebook-cells"></div></div><div id="notebook-error"></div>
+<div class="notice">先理解本节目标，再阅读真实运行结果，最后按需展开 Python 源码。完整 MetaDrive 仿真和 PPO 训练由下载的 Notebook 在本地或 Kaggle 环境执行；浏览器实验使用预先生成的真实仿真素材，不会在网页中启动训练。</div>
+<p id="notebook-status" class="sub" aria-live="polite">正在读取 V2.0 教学版 Notebook…</p>
+</article>
+<div id="notebook-error"></div>
+<div id="notebook-lessons" class="lesson-list" aria-live="polite"><div class="card"><p class="sub">正在读取六个教学单元…</p></div></div>
 </section>
 <section class="mode" id="mode-interactive">
 <div class="section-head"><div><h2>02 · 浏览器交互实验</h2><p class="sub">五个独立实验页面。所有曲线、动作和风险数据均来自真实 MetaDrive episode。</p></div></div>
@@ -182,23 +236,35 @@ footer{margin-top:32px;text-align:center;font-size:11px;color:#8493a0}
 </div>
 </section>
 <section class="mode" id="mode-run">
-<div class="section-head"><div><h2>03 · 本地 / Kaggle 运行</h2><p class="sub">完整仿真由 Notebook 执行。课堂浏览器交互不要求安装 Python。</p></div><a class="btn primary" href="downloads/E06_MetaDrive_Notebook_V2.0.ipynb" download>下载 V2.0 Notebook</a></div>
-<div class="two-col">
-<div class="card"><h3>本地 WSL / VS Code</h3><p class="sub">建议使用已经验收的 Python 3.11 与 metadrive 环境。</p>
-<div class="steps" style="margin-top:14px">
-<div class="step"><strong>激活已有环境</strong><pre class="command">source ~/.venvs/metadrive/bin/activate</pre><p>使用已验证的 metadrive 环境，不要随意升级依赖。</p></div>
-<div class="step"><strong>进入实验目录</strong><pre class="command">cd ~/projects/metadrive/notebooks/E06_Distance_Demo/</pre><p>将下载的 Notebook 放入该目录，输出默认写入独立的 outputs_e06_v20 目录。</p></div>
-<div class="step"><strong>启动 Jupyter</strong><pre class="command">jupyter lab</pre><p>选择 Python 3.11 / metadrive Kernel，打开 Notebook 后按顺序运行。</p></div>
-</div></div>
-<div class="card"><h3>Kaggle Notebook</h3><p class="sub">可上传同一份 .ipynb 进行实验；完整 MetaDrive 无头环境需先做兼容性检查。</p>
-<div class="steps" style="margin-top:14px">
-<div class="step"><strong>上传 Notebook</strong><p>在 Kaggle 新建 Notebook，导入下载的 E06 V2.0 文件。</p></div>
-<div class="step"><strong>核对依赖版本</strong><pre class="command">!pip install metadrive-simulator==0.4.3 gymnasium==0.29.1 stable-baselines3==2.9.2</pre><p>若当前环境版本已经匹配，不必重复安装；依赖安装后按 Kaggle 提示重启 Session。</p></div>
-<div class="step"><strong>先做环境冒烟测试</strong><p>先运行环境与依赖检查、MetaDrive reset 和一步 step，再运行训练部分。</p></div>
-<div class="step"><strong>控制运行规模</strong><p>首次可将 RUN_PROFILE 设为 quick；标准配置为 800 次 PPO update、204,800 个环境步。</p></div>
-</div><div class="notice warning">Kaggle 的 MetaDrive 无头渲染兼容性尚未单独验收。不要把“Notebook 可上传”理解为“完整训练已在 Kaggle 验证通过”。</div></div>
+<article class="card run-section">
+<div class="section-head run-section-head">
+<div><h2>03 · 本地 / Kaggle 运行</h2><p class="sub">完整仿真由同一份 V2.0 Notebook 执行。课堂浏览器交互不要求安装 Python。</p></div>
+<a class="btn primary" href="downloads/E06_MetaDrive_Notebook_V2.0.ipynb" download>下载 V2.0 Notebook</a>
 </div>
-<div class="notice">训练与评价使用 MetaDrive 仿真器内部状态。E04 的真实道路检测框和单目测距 CSV 不会拼接进 PPO 的 84×84×5 输入。若仅学习网页交互模块，无需运行训练 Notebook。</div>
+<div class="run-modes">
+<section class="run-mode" aria-labelledby="run-local-title">
+<h3 id="run-local-title">本地 WSL / VS Code</h3>
+<p class="sub">建议使用已经验收的 Python 3.11 与 metadrive 环境。</p>
+<div class="run-steps">
+<div class="run-step"><p class="run-step-title"><span class="run-step-number">01</span> 激活已验收环境</p><pre class="command">source ~/.venvs/metadrive/bin/activate</pre><p>使用已经验证的 metadrive 环境，不要随意升级依赖。</p></div>
+<div class="run-step"><p class="run-step-title"><span class="run-step-number">02</span> 进入实验目录</p><pre class="command">cd ~/projects/metadrive/notebooks/E06_Distance_Demo/</pre><p>将下载的 Notebook 放入该目录，输出默认写入独立的 <code>outputs_e06_v20</code> 目录。</p></div>
+<div class="run-step"><p class="run-step-title"><span class="run-step-number">03</span> 启动 Jupyter</p><pre class="command">jupyter lab</pre><p>选择 Python 3.11 / metadrive Kernel，打开 Notebook 后按顺序运行。</p></div>
+</div>
+</section>
+<section class="run-mode" aria-labelledby="run-kaggle-title">
+<h3 id="run-kaggle-title">Kaggle Notebook</h3>
+<p class="sub">可上传同一份 .ipynb 进行实验；完整 MetaDrive 无头环境需先做兼容性检查。</p>
+<div class="run-steps">
+<div class="run-step"><p class="run-step-title"><span class="run-step-number">01</span> 上传 Notebook</p><p>在 Kaggle 新建 Notebook，导入下载的 E06 V2.0 文件。</p></div>
+<div class="run-step"><p class="run-step-title"><span class="run-step-number">02</span> 核对依赖版本</p><pre class="command">!pip install metadrive-simulator==0.4.3 gymnasium==0.29.1 stable-baselines3==2.9.2</pre><p>若当前环境版本已经匹配，不必重复安装；依赖安装后按 Kaggle 提示重启 Session。</p></div>
+<div class="run-step"><p class="run-step-title"><span class="run-step-number">03</span> 先做环境冒烟测试</p><p>先运行环境与依赖检查、MetaDrive reset 和一步 step，再运行训练部分。</p></div>
+<div class="run-step"><p class="run-step-title"><span class="run-step-number">04</span> 控制运行规模</p><p>首次可将 <code>RUN_PROFILE</code> 设为 <code>quick</code>；标准配置为 800 次 PPO update、204,800 个环境步。</p></div>
+</div>
+<div class="notice warning run-warning">Kaggle 的 MetaDrive 无头渲染兼容性尚未单独验收。不要把“Notebook 可上传”理解为“完整训练已在 Kaggle 验证通过”。</div>
+</section>
+</div>
+<div class="notice run-footer-note">训练与评价使用 MetaDrive 仿真器内部状态。E04 的真实道路检测框和单目测距 CSV 不会拼接进 PPO 的 84×84×5 输入。若仅学习网页交互模块，无需运行训练 Notebook。</div>
+</article>
 </section>
 <footer>MVAI Learning Center · E06 V2.0 自动驾驶决策与控制 · 学生学习页面</footer>
 </main>
