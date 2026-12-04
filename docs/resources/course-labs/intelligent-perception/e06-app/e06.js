@@ -234,7 +234,7 @@
     function selectLesson(index) {
       var selected = Math.max(0, Math.min(LESSON_GROUPS.length - 1, Number(index) || 0));
       var lesson = LESSON_GROUPS[selected];
-      $('.lesson-nav-item', nav).forEach(function (button) {
+      $$('.lesson-nav-item', nav).forEach(function (button) {
         var active = Number(button.dataset.lessonIndex) === selected;
         button.classList.toggle('active', active);
         button.setAttribute('aria-selected', String(active));
@@ -243,7 +243,7 @@
       preview.setAttribute('aria-labelledby', 'lesson-tab-' + lesson.id);
       var section = $('details.lesson-notebook-details', preview);
       if (section) section.addEventListener('toggle', updateToggleLabel);
-      $('details.code-cell', preview).forEach(function (detail) {
+      $$('details.code-cell', preview).forEach(function (detail) {
         detail.addEventListener('toggle', updateToggleLabel);
       });
       updateToggleLabel();
@@ -260,7 +260,7 @@
         + '<span>' + String(index + 1).padStart(2, '0') + '</span><strong>' + esc(lesson.navTitle) + '</strong>'
         + '<small>' + esc(lesson.navHint) + '</small></button>';
     }).join('');
-    $('.lesson-nav-item', nav).forEach(function (button) {
+    $$('.lesson-nav-item', nav).forEach(function (button) {
       button.addEventListener('click', function () {
         selectLesson(button.dataset.lessonIndex);
       });
