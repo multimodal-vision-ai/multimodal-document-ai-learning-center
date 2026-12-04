@@ -197,7 +197,7 @@ jobs:
               body=path.read_text(encoding="utf-8")
               if 'id="mvai-dev-banner"' in body:
                   continue
-              updated,count=re.subn(r"(<body\\b[^>]*>)",lambda m:m.group(1)+banner,body,count=1,flags=re.I)
+              updated,count=re.subn(r"(<body\b[^>]*>)",lambda m:m.group(1)+banner,body,count=1,flags=re.I)
               if count!=1:
                   raise SystemExit(f"Could not add DEV marker to {name}")
               path.write_text(updated,encoding="utf-8")

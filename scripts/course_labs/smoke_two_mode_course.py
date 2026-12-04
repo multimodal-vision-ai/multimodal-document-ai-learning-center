@@ -77,7 +77,7 @@ def main() -> None:
         page = course_root / f"{lesson}.html"
         assert page.is_file(), f"Missing new course entry page: {page}"
         body = page.read_text(encoding="utf-8")
-        assert len(re.findall(r'class="mode-tab(?:\\s|")', body)) == 2, f"{lesson} must expose exactly two learning tabs"
+        assert len(re.findall(r'class="mode-tab(?:\s|")', body)) == 2, f"{lesson} must expose exactly two learning tabs"
         assert "在线实验探索" in body and "Notebook 下载与运行" in body
         assert "在线学习 Notebook" not in body and "三种学习方式" not in body
         assert "mode-study" not in body and "notebook-cells" not in body
