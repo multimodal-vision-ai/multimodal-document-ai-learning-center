@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>E04 · YOLO 道路目标检测 | MVAI Learning Center</title>
+<link rel="stylesheet" href="course-two-mode.css">
+<script src="course-two-mode.js" defer></script></head>
+<body><div id="mvai-dev-banner" role="note" style="position:relative;z-index:2;padding:7px 14px;background:#fff2cc;border-bottom:1px solid #e5c46b;color:#6b4b00;text-align:center;font:700 12px/1.5 system-ui">DEV 预览版 · E01–E06 两种学习载体界面改造 · 非正式发布网站</div>
+<header class="site-header"><a href="../../../index.html">MVAI Learning Center / 智能感知与自动驾驶技术</a><a href="index.html">返回课程首页</a></header>
+<section class="hero"><div class="hero-inner"><div class="hero-copy"><p class="eyebrow">E04 · COURSE EXPERIMENT</p><h1>E04 · YOLO 道路目标检测</h1><p>通过真实道路图像和连续视频，探索 YOLO 目标检测、置信度、IoU/NMS、输入尺寸与模型规模。浏览器实验使用真实预训练模型推理。</p></div><img src="covers/e04.webp" alt="E04 · YOLO 道路目标检测 教学封面" loading="eager"></div></section>
+<nav class="mode-tabs" aria-label="学习方式">
+<button type="button" class="mode-tab active" data-mode="explore" aria-controls="mode-explore" aria-selected="true">01 · 在线实验探索</button>
+<button type="button" class="mode-tab" data-mode="download" aria-controls="mode-download" aria-selected="false">02 · Notebook 下载与运行</button>
+</nav>
+<main><section class="mode-panel active" id="mode-explore"><div class="section-head"><div><p class="eyebrow">01 · BROWSER EXPERIMENT</p><h2>在线实验探索</h2><p>在浏览器中直接调整参数，观察算法过程和实验结果。无需下载 Notebook。</p></div><a class="button" href="e04-app/interactive/e04.html" target="_blank" rel="noopener">新窗口打开实验</a></div><iframe id="experiment-frame" class="experiment-frame" title="E04 · YOLO 道路目标检测 · 在线实验探索" src="e04-app/interactive/e04.html" loading="eager" allow="fullscreen"></iframe></section><section class="mode-panel" id="mode-download" hidden>
+ <div class="section-head"><div><p class="eyebrow">02 · NOTEBOOK DOWNLOAD & RUN</p><h2>Notebook 下载与运行</h2><p>Notebook 保留原有代码、实验内容和运行结果；下载后在本地或 Kaggle 运行。</p></div></div>
+ <div class="download-intro">网页不再在线展开 Notebook 全文。这里提供标准 .ipynb 文件、配套素材包和运行说明。请优先使用完整实验包，保持 Notebook 与素材目录的相对位置。</div>
+ <div class="download-grid">
+  <article class="download-card"><p class="download-kicker">01 · STANDARD NOTEBOOK</p><h3>标准 Notebook</h3><p>E04_YOLO_Object_Detection_V1.0.ipynb。包含本实验的完整教学单元、Python 代码和实验说明。</p><a class="button primary" href="e04-app/downloads/E04_YOLO_Object_Detection_V1.0.ipynb" download>下载标准 Notebook (.ipynb)</a></article>
+  <article class="download-card"><p class="download-kicker">02 · TEACHING PACKAGE</p><h3>配套素材与运行文件</h3><p>MVAI_E04_V1.0_student.zip。包含本实验运行所需的素材、数据或辅助文件。</p><a class="button primary" href="e04-app/downloads/MVAI_E04_V1.0_student.zip" download>下载完整实验包 (.zip)</a></article>
+ </div>
+ <div class="run-grid">
+  <section class="run-card"><p class="download-kicker">LOCAL · PYTHON / VS CODE</p><h3>方式 A · 本地运行</h3><ol><li>下载完整学生实验包并解压。</li><li>按照包内 requirements.txt 检查并安装依赖，使用 Jupyter 或 VS Code 打开 Notebook。</li><li>模型为预训练模型；按 Notebook 说明选择 CPU/CUDA 设备，不需要重新训练。</li></ol><a class="button" href="e04-app/downloads/E04_YOLO_Object_Detection_V1.0.ipynb" download>下载 Notebook</a> <a class="button" href="e04-app/downloads/MVAI_E04_V1.0_student.zip" download>下载素材包</a></section>
+  <section class="run-card"><p class="download-kicker">CLOUD · KAGGLE</p><h3>方式 B · Kaggle 运行</h3><ol><li>将完整学生实验包上传为 Kaggle Dataset。</li><li>导入 Notebook，并把素材与权重 Dataset 添加到 Input。</li><li>按 Notebook 中的路径说明运行；如需加速推理，可选择可用 GPU。</li></ol><a class="button" href="https://www.kaggle.com/code" target="_blank" rel="noopener">打开 Kaggle</a></section>
+ </div>
+ <div class="run-note"><strong>运行提示：</strong>模型推理在浏览器或 Notebook 运行环境本地执行，不会把上传的本地图片或视频发送到课程网站。 具体依赖版本、素材路径和运行顺序以 Notebook 首部说明及实验包 README 为准。</div>
+ </section></main>
+<footer>标准 Notebook 文件及其教学内容保持不变；本页面仅调整学习入口与网页呈现方式。</footer>
+</body></html>

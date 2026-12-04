@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>84×84×5 状态空间 | E06 V2.0</title>
+<link rel="stylesheet" href="e06-labs.css"></head>
+<body data-lab="state">
+<header class="topbar"><a href="../index.html?mode=interactive">← 返回 E06 实验首页</a><span>MVAI Learning Center · E06 V2.0</span></header>
+<div class="page-wrap">
+<div class="page-head"><div><div class="eyebrow">E06 · BROWSER LAB · MODULE 02</div><h1>84×84×5 状态空间</h1><p class="sub">逐帧查看 PPO 实际接收的五个空间通道，理解道路结构、历史位置与交通流。</p></div><a class="btn" href="../index.html?mode=interactive">全部实验</a></div>
+<div class="lab-layout"><nav class="lab-nav"><h3>实验导航</h3><a href="replay.html" class="">01 · 真实仿真回放</a><a href="state.html" class="active">02 · 84×84×5 状态空间</a><a href="action.html" class="">03 · 连续动作与控制</a><a href="risk.html" class="">04 · TTC 与风险监测</a><a href="training.html" class="">05 · PPO 训练与评价</a></nav><main class="lab-main">
+<div class="card">
+  <div class="control-row">
+    <label for="state-episode">选择案例</label><select id="state-episode"></select>
+    <span id="state-load-status" class="sub">正在加载五通道状态数据…</span>
+  </div>
+  <div class="notice">以下图像直接来自 PPO 实际接收的 84×84×5 状态张量，不是 RGB 摄像头画面。五个通道按原始 HWC 顺序逐帧读取。</div>
+  <div class="range-line"><label for="state-step">仿真 Step</label><input id="state-step" type="range" min="0" max="0" step="1" value="0"><span class="value-chip" id="state-frame-label">Frame 0</span></div>
+  <div class="state-grid" id="state-channel-grid">
+    <button type="button" class="state-tile" aria-pressed="true"><strong>0 · Road network</strong><canvas width="84" height="84" aria-hidden="true"></canvas></button>
+    <button type="button" class="state-tile" aria-pressed="false"><strong>1 · Ego past position</strong><canvas width="84" height="84" aria-hidden="true"></canvas></button>
+    <button type="button" class="state-tile" aria-pressed="false"><strong>2 · Traffic t</strong><canvas width="84" height="84" aria-hidden="true"></canvas></button>
+    <button type="button" class="state-tile" aria-pressed="false"><strong>3 · Traffic t−1</strong><canvas width="84" height="84" aria-hidden="true"></canvas></button>
+    <button type="button" class="state-tile" aria-pressed="false"><strong>4 · Traffic t−2</strong><canvas width="84" height="84" aria-hidden="true"></canvas></button>
+  </div>
+</div>
+<div class="card">
+  <div class="state-detail">
+    <canvas id="state-large-canvas" width="84" height="84"></canvas>
+    <div><div class="eyebrow" id="state-channel-name">CHANNEL 0</div><h2 id="state-channel-title">道路网络</h2>
+    <p id="state-channel-description" class="sub"></p>
+    <p class="sub" style="margin-top:10px">点击上方任意通道卡片，可以放大查看。当前 Step、速度和风险信息来自同一帧 telemetry。</p>
+    <div class="metric-grid" style="margin-top:12px">
+      <div class="metric"><strong id="state-speed">—</strong><span>车速 m/s</span></div>
+      <div class="metric"><strong id="state-gap">—</strong><span>净间距 m</span></div>
+      <div class="metric"><strong id="state-risk">—</strong><span>风险等级</span></div>
+      <div class="metric"><strong id="state-route">—</strong><span>路线完成度</span></div>
+    </div></div>
+  </div>
+</div>
+<footer>真实仿真素材 · V2.0 PPO 策略 · 不在浏览器中运行 MetaDrive</footer></main></div>
+</div>
+<script src="e06-labs.js"></script>
+</body></html>

@@ -1,0 +1,201 @@
+{
+  "schema_version": "E06-teaching-summary-2.1",
+  "simulator": "MetaDrive 0.4.3",
+  "training": {
+    "run_profile": "standard",
+    "requested_updates": 800,
+    "steps_per_update": 256,
+    "requested_timesteps": 204800,
+    "actual_model_timesteps": 204800,
+    "training_wall_time_seconds": 1740.154474856,
+    "training_num_scenarios": 1000,
+    "curriculum_enabled": true,
+    "curriculum_densities": [
+      0.05,
+      0.1,
+      0.15
+    ],
+    "reward_profile": "safety_plus",
+    "safety_penalty_max": 1.0,
+    "learning_rate": 0.0001,
+    "batch_size": 64,
+    "n_steps": 256,
+    "n_epochs": 4,
+    "gamma": 0.99,
+    "gae_lambda": 0.95,
+    "clip_range": 0.1,
+    "target_kl": 0.03,
+    "ent_coef": 0.005,
+    "cnn_features_dim": 256
+  },
+  "holdout_summary": {
+    "model": "V2.0 selected",
+    "episodes": 5,
+    "success_rate": 0.0,
+    "collision_rate": 1.0,
+    "any_collision_rate": 1.0,
+    "out_of_road_rate": 0.0,
+    "mean_route_completion": 0.7110440374524273,
+    "mean_return": 123.02072102670277,
+    "mean_risk_exposure_ratio": 0.2203097831279694,
+    "mean_min_gap_m": 0.010182446481045559,
+    "mean_min_ttc_s": 0.04858310938293089,
+    "mean_speed_mps": 8.581848935725711
+  },
+  "density_test_summary": [
+    {
+      "config_traffic_density": 0.1,
+      "episodes": 3,
+      "success_rate": 0.3333333333333333,
+      "collision_rate": 0.6666666666666666,
+      "any_collision_rate": 0.6666666666666666,
+      "out_of_road_rate": 0.0,
+      "mean_route_completion": 0.8474009339196824,
+      "mean_risk_exposure_ratio": 0.17176986724859064
+    },
+    {
+      "config_traffic_density": 0.2,
+      "episodes": 3,
+      "success_rate": 0.0,
+      "collision_rate": 1.0,
+      "any_collision_rate": 1.0,
+      "out_of_road_rate": 0.0,
+      "mean_route_completion": 0.36779771766613445,
+      "mean_risk_exposure_ratio": 0.24679948105635816
+    },
+    {
+      "config_traffic_density": 0.3,
+      "episodes": 3,
+      "success_rate": 0.0,
+      "collision_rate": 1.0,
+      "any_collision_rate": 1.0,
+      "out_of_road_rate": 0.0,
+      "mean_route_completion": 0.2533389853340336,
+      "mean_risk_exposure_ratio": 0.29300382842699974
+    }
+  ],
+  "extended_test_summary": {
+    "model": "V2.0 extended",
+    "episodes": 20,
+    "success_rate": 0.4,
+    "collision_rate": 0.6,
+    "any_collision_rate": 0.6,
+    "out_of_road_rate": 0.0,
+    "mean_route_completion": 0.7842010162036659,
+    "mean_return": 173.81618474894063,
+    "mean_risk_exposure_ratio": 0.15827784113777182,
+    "mean_min_gap_m": 3.2700906388880937,
+    "mean_min_ttc_s": 1.4153022287514403,
+    "mean_speed_mps": 8.522552956131964
+  },
+  "validation_history": [
+    {
+      "model": "E06_ppo_update_0200",
+      "episodes": "5",
+      "success_rate": "0.0",
+      "collision_rate": "1.0",
+      "any_collision_rate": "1.0",
+      "out_of_road_rate": "0.0",
+      "mean_route_completion": "0.5900304392668216",
+      "mean_return": "118.87062274415621",
+      "mean_risk_exposure_ratio": "0.1661085778125159",
+      "mean_min_gap_m": "0.04529421754716303",
+      "mean_min_ttc_s": "0.040376242236163665",
+      "mean_speed_mps": "9.382284090545165",
+      "checkpoint_update": "200",
+      "became_best_so_far": "True"
+    },
+    {
+      "model": "E06_ppo_update_0400",
+      "episodes": "5",
+      "success_rate": "0.0",
+      "collision_rate": "1.0",
+      "any_collision_rate": "1.0",
+      "out_of_road_rate": "0.0",
+      "mean_route_completion": "0.5580365626996302",
+      "mean_return": "94.47540168567177",
+      "mean_risk_exposure_ratio": "0.15725142468620143",
+      "mean_min_gap_m": "2.253538325350699",
+      "mean_min_ttc_s": "0.19856657053546695",
+      "mean_speed_mps": "10.24839486746324",
+      "checkpoint_update": "400",
+      "became_best_so_far": "False"
+    },
+    {
+      "model": "E06_ppo_update_0600",
+      "episodes": "5",
+      "success_rate": "0.6",
+      "collision_rate": "0.4",
+      "any_collision_rate": "0.4",
+      "out_of_road_rate": "0.0",
+      "mean_route_completion": "0.8390589845180736",
+      "mean_return": "219.9734621967084",
+      "mean_risk_exposure_ratio": "0.13080214479716612",
+      "mean_min_gap_m": "5.961171388920465",
+      "mean_min_ttc_s": "2.8572156012848646",
+      "mean_speed_mps": "8.691466740411764",
+      "checkpoint_update": "600",
+      "became_best_so_far": "True"
+    },
+    {
+      "model": "E06_ppo_final_v20",
+      "episodes": "5",
+      "success_rate": "0.0",
+      "collision_rate": "1.0",
+      "any_collision_rate": "1.0",
+      "out_of_road_rate": "0.0",
+      "mean_route_completion": "0.5906575479041762",
+      "mean_return": "125.38921779172222",
+      "mean_risk_exposure_ratio": "0.1680656661936992",
+      "mean_min_gap_m": "0.06935224109778097",
+      "mean_min_ttc_s": "0.044169369699079",
+      "mean_speed_mps": "9.624709960475908",
+      "checkpoint_update": "800",
+      "became_best_so_far": "False"
+    }
+  ],
+  "episodes": [
+    {
+      "seed": 3000,
+      "outcome": "collision",
+      "teaching_role": "collision_case",
+      "frames": 256,
+      "route_completion": 0.8319203644864749,
+      "risk_exposure_ratio": 0.1640625
+    },
+    {
+      "seed": 3001,
+      "outcome": "collision",
+      "teaching_role": "supplementary_collision_case",
+      "frames": 174,
+      "route_completion": 0.6618922521574887,
+      "risk_exposure_ratio": 0.3103448275862069
+    },
+    {
+      "seed": 3105,
+      "outcome": "arrived",
+      "teaching_role": "safe_arrival_case",
+      "frames": 349,
+      "route_completion": 0.985686018433562,
+      "risk_exposure_ratio": 0.0
+    },
+    {
+      "seed": 3114,
+      "outcome": "arrived",
+      "teaching_role": "risky_arrival_case",
+      "frames": 394,
+      "route_completion": 0.9852683622015662,
+      "risk_exposure_ratio": 0.2817258883248731
+    }
+  ],
+  "teaching_notes": [
+    "PPO policy input is MetaDrive 84x84x5 observation, not RGB camera frames.",
+    "E04 monocular road-distance estimates are not concatenated into the PPO observation.",
+    "Risk monitoring uses MetaDrive simulator state ground truth.",
+    "TTC is a longitudinal constant-relative-speed estimate, not collision probability.",
+    "THW is net gap divided by ego speed and is distinct from TTC.",
+    "Risk exposure ratio is not collision probability.",
+    "Replay videos are pre-recorded local MetaDrive simulations, not live browser simulations.",
+    "The five-episode holdout result and four curated teaching episodes are different groups."
+  ]
+}

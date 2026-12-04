@@ -1,0 +1,288 @@
+{
+  "version": "E05-video-compare-1.0",
+  "generated_at_utc": "2026-12-01T07:29:36Z",
+  "device": "CPU",
+  "confidence_threshold": 0.25,
+  "class_filter": [
+    "bicycle",
+    "bus",
+    "car",
+    "motorcycle",
+    "person",
+    "stop sign",
+    "traffic light",
+    "truck"
+  ],
+  "input_policy": "All 300 frames from each exact approved 12-second E04 A/B/C clip; no frame skipping or detection interpolation.",
+  "preprocessing_note": "Each model uses its normal pretrained processor/inference API. DETR-R50 uses the pinned Hugging Face processor; RT-DETR-l and YOLO26n/s use Ultralytics imgsz=640. Original frames and timestamps are identical; internal resizing/letterboxing differs by model.",
+  "software_versions": {
+    "torch": "2.15.0+cpu",
+    "transformers": "4.50.0",
+    "ultralytics": "8.4.219",
+    "opencv": "5.1.0"
+  },
+  "models": [
+    {
+      "id": "detr-r50",
+      "label": "DETR-R50",
+      "weights": "facebook/detr-resnet-50@1d5f47bd3bdd2c4bbfa585418ffe6da5028b4c0b"
+    },
+    {
+      "id": "rtdetr-l",
+      "label": "RT-DETR-l",
+      "weights": "rtdetr-l.pt"
+    },
+    {
+      "id": "yolo26n",
+      "label": "YOLO26n",
+      "weights": "yolo26n.pt"
+    },
+    {
+      "id": "yolo26s",
+      "label": "YOLO26s",
+      "weights": "yolo26s.pt"
+    }
+  ],
+  "scenes": {
+    "A": {
+      "title": "晴天高速公路",
+      "description": "晴天高速交通",
+      "source": "source_A.mp4",
+      "composite": "A_four-models.mp4",
+      "poster": "poster_A.jpg",
+      "duration_s": 12.0,
+      "frames": 300,
+      "fps": 25.0,
+      "width": 1280,
+      "height": 720,
+      "source_sha256": "2dfa0a07dc5792f81f9b5356f2a53423e9d873313a3b2bb10300de7897adf0b8",
+      "outputs": {
+        "detr-r50": "A_detr-r50.mp4",
+        "rtdetr-l": "A_rtdetr-l.mp4",
+        "yolo26n": "A_yolo26n.mp4",
+        "yolo26s": "A_yolo26s.mp4"
+      },
+      "metrics": {
+        "detr-r50": {
+          "mean_ms": 1477.47,
+          "median_ms": 1493.85,
+          "p95_ms": 1603.62,
+          "fps": 0.68,
+          "detections_per_frame_mean": 14.083,
+          "detections_total": 4225,
+          "class_counts": {
+            "car": 4159,
+            "person": 11,
+            "stop sign": 6,
+            "traffic light": 2,
+            "truck": 47
+          }
+        },
+        "rtdetr-l": {
+          "mean_ms": 448.09,
+          "median_ms": 447.74,
+          "p95_ms": 459.84,
+          "fps": 2.23,
+          "detections_per_frame_mean": 6.743,
+          "detections_total": 2023,
+          "class_counts": {
+            "car": 1941,
+            "person": 1,
+            "stop sign": 13,
+            "truck": 68
+          }
+        },
+        "yolo26n": {
+          "mean_ms": 30.19,
+          "median_ms": 30.57,
+          "p95_ms": 31.6,
+          "fps": 33.13,
+          "detections_per_frame_mean": 2.07,
+          "detections_total": 621,
+          "class_counts": {
+            "car": 621
+          }
+        },
+        "yolo26s": {
+          "mean_ms": 69.25,
+          "median_ms": 69.51,
+          "p95_ms": 71.85,
+          "fps": 14.44,
+          "detections_per_frame_mean": 2.54,
+          "detections_total": 762,
+          "class_counts": {
+            "car": 760,
+            "stop sign": 2
+          }
+        }
+      }
+    },
+    "B": {
+      "title": "城市复杂交通",
+      "description": "城市车辆、行人与遮挡",
+      "source": "source_B.mp4",
+      "composite": "B_four-models.mp4",
+      "poster": "poster_B.jpg",
+      "duration_s": 12.0,
+      "frames": 300,
+      "fps": 25.0,
+      "width": 1280,
+      "height": 720,
+      "source_sha256": "45b020254916ce80cd729a3089126d774752c01108e9ecef6399ed08c03706b2",
+      "outputs": {
+        "detr-r50": "B_detr-r50.mp4",
+        "rtdetr-l": "B_rtdetr-l.mp4",
+        "yolo26n": "B_yolo26n.mp4",
+        "yolo26s": "B_yolo26s.mp4"
+      },
+      "metrics": {
+        "detr-r50": {
+          "mean_ms": 1459.17,
+          "median_ms": 1458.43,
+          "p95_ms": 1524.35,
+          "fps": 0.69,
+          "detections_per_frame_mean": 32.833,
+          "detections_total": 9850,
+          "class_counts": {
+            "bicycle": 47,
+            "bus": 49,
+            "car": 3791,
+            "motorcycle": 57,
+            "person": 5369,
+            "stop sign": 69,
+            "traffic light": 214,
+            "truck": 254
+          }
+        },
+        "rtdetr-l": {
+          "mean_ms": 439.04,
+          "median_ms": 438.58,
+          "p95_ms": 450.87,
+          "fps": 2.28,
+          "detections_per_frame_mean": 18.107,
+          "detections_total": 5432,
+          "class_counts": {
+            "bicycle": 41,
+            "bus": 96,
+            "car": 2735,
+            "motorcycle": 38,
+            "person": 1959,
+            "stop sign": 49,
+            "traffic light": 210,
+            "truck": 304
+          }
+        },
+        "yolo26n": {
+          "mean_ms": 29.74,
+          "median_ms": 30.09,
+          "p95_ms": 31.43,
+          "fps": 33.62,
+          "detections_per_frame_mean": 7.937,
+          "detections_total": 2381,
+          "class_counts": {
+            "bus": 58,
+            "car": 1608,
+            "motorcycle": 4,
+            "person": 684,
+            "stop sign": 2,
+            "traffic light": 9,
+            "truck": 16
+          }
+        },
+        "yolo26s": {
+          "mean_ms": 67.68,
+          "median_ms": 68.02,
+          "p95_ms": 70.12,
+          "fps": 14.78,
+          "detections_per_frame_mean": 10.43,
+          "detections_total": 3129,
+          "class_counts": {
+            "bicycle": 1,
+            "bus": 65,
+            "car": 1955,
+            "motorcycle": 1,
+            "person": 1045,
+            "traffic light": 26,
+            "truck": 36
+          }
+        }
+      }
+    },
+    "C": {
+      "title": "夜间 / 低能见度道路",
+      "description": "低照度与低能见度",
+      "source": "source_C.mp4",
+      "composite": "C_four-models.mp4",
+      "poster": "poster_C.jpg",
+      "duration_s": 12.0,
+      "frames": 300,
+      "fps": 25.0,
+      "width": 1280,
+      "height": 720,
+      "source_sha256": "ce18ea1da3508931b563982b05c81ff5d8c296176ac0176db0fec38d4547a411",
+      "outputs": {
+        "detr-r50": "C_detr-r50.mp4",
+        "rtdetr-l": "C_rtdetr-l.mp4",
+        "yolo26n": "C_yolo26n.mp4",
+        "yolo26s": "C_yolo26s.mp4"
+      },
+      "metrics": {
+        "detr-r50": {
+          "mean_ms": 1495.93,
+          "median_ms": 1464.44,
+          "p95_ms": 1635.74,
+          "fps": 0.67,
+          "detections_per_frame_mean": 1.537,
+          "detections_total": 461,
+          "class_counts": {
+            "car": 191,
+            "person": 134,
+            "traffic light": 61,
+            "truck": 75
+          }
+        },
+        "rtdetr-l": {
+          "mean_ms": 451.37,
+          "median_ms": 451.01,
+          "p95_ms": 467.85,
+          "fps": 2.22,
+          "detections_per_frame_mean": 3.853,
+          "detections_total": 1156,
+          "class_counts": {
+            "bus": 15,
+            "car": 763,
+            "person": 5,
+            "traffic light": 297,
+            "truck": 76
+          }
+        },
+        "yolo26n": {
+          "mean_ms": 29.6,
+          "median_ms": 30.06,
+          "p95_ms": 31.48,
+          "fps": 33.79,
+          "detections_per_frame_mean": 0.637,
+          "detections_total": 191,
+          "class_counts": {
+            "car": 31,
+            "person": 131,
+            "traffic light": 29
+          }
+        },
+        "yolo26s": {
+          "mean_ms": 69.87,
+          "median_ms": 70.18,
+          "p95_ms": 73.31,
+          "fps": 14.31,
+          "detections_per_frame_mean": 1.297,
+          "detections_total": 389,
+          "class_counts": {
+            "car": 219,
+            "person": 26,
+            "traffic light": 144
+          }
+        }
+      }
+    }
+  }
+}
