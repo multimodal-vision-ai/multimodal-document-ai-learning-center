@@ -249,6 +249,9 @@ video{width:100%;display:block;background:#111;border-radius:8px}
   }catch(e){if(token===loadToken){imageData=null;maskData=null;warpedMask=null;fail(e.message);console.error(e);}}
  }
  document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{const a=b.dataset.tab;document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));panels.forEach(p=>C(p).classList.toggle("hidden",p!==a));}));
+ const requestedTab=new URLSearchParams(location.search).get("tab")||location.hash.slice(1);
+ const requestedButton=[...document.querySelectorAll("[data-tab]")].find(button=>button.dataset.tab===requestedTab);
+ if(requestedButton)requestedButton.click();
  scene.addEventListener("change",loadScene);
  function range(id,fn,out,suffix){C(id).addEventListener("input",()=>{if(out)C(out).textContent=C(id).value+(suffix||"");try{fn();}catch(e){fail(e.message);console.error(e);}});}
  range("light",threshold,"lval");range("grad",threshold,"gval");["top","topwidth","bottom"].forEach(id=>range(id,()=>{quad();perspective();},id==="top"?"topval":id==="topwidth"?"widthval":"bottomval","%"));range("nwin",windows,"nval");range("margin",windows,"mval");range("k1",radial,"kval");
