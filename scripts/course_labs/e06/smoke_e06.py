@@ -144,7 +144,7 @@ def main() -> None:
             for selector in ("#lesson-evaluation .lesson-results img", "#lesson-replay .lesson-poster img"):
                 page.wait_for_function(
                     "(selector) => { const imgs = [...document.querySelectorAll(selector)]; return imgs.length > 0 && imgs.every(img => img.complete && img.naturalWidth > 0); }",
-                    selector, timeout=20000,
+                    arg=selector, timeout=20000,
                 )
             desktop_overflow = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
             assert desktop_overflow <= 2, f"desktop Notebook layout has horizontal overflow: {desktop_overflow}px"
