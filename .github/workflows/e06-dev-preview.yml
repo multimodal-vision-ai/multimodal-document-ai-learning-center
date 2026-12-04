@@ -9,6 +9,7 @@ on:
       - "docs/resources/course-labs/intelligent-perception/**"
       - "mkdocs.yml"
       - "requirements-docs.txt"
+      - "requirements-e06-ci.txt"
       - "scripts/course_labs/**"
 
 concurrency:
@@ -22,6 +23,11 @@ jobs:
   build-test-publish:
     name: Build, verify, and publish E06 V2.0 DEV
     runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    env:
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+      PIP_DEFAULT_TIMEOUT: "30"
+      PIP_RETRIES: "3"
     steps:
       - name: Checkout the dedicated E06 development branch
         uses: actions/checkout@v4
@@ -37,13 +43,37 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
-          cache-dependency-path: requirements-docs.txt
+          cache-dependency-path: |
+            requirements-docs.txt
+            requirements-e06-ci.txt
 
-      - name: Install documentation and browser-test dependencies
+      - name: Install lightweight documentation and browser-test dependencies
+        timeout-minutes: 18
         run: |
-          python -m pip install -r requirements-docs.txt
-          python -m pip install imageio-ffmpeg==0.6.0 nbclient==0.10.2 nbformat==5.10.4 ipykernel matplotlib opencv-python-headless playwright==1.56.0
-          python -m playwright install --with-deps chrome
+          set -euxo pipefail
+          python -m pip install --prefer-binary -r requirements-docs.txt -r requirements-e06-ci.txt
+          python - <<'PY'
+          import cv2
+          import imageio_ffmpeg
+          import mkdocs
+          import nbformat
+          import numpy
+          import playwright
+          print("MkDocs:", mkdocs.__version__)
+          print("NumPy:", numpy.__version__)
+          print("OpenCV:", cv2.__version__)
+          print("nbformat:", nbformat.__version__)
+          print("FFmpeg:", imageio_ffmpeg.get_ffmpeg_exe())
+          print("Playwright:", playwright.__file__)
+          PY
+          if command -v google-chrome >/dev/null 2>&1; then
+            google-chrome --version
+          elif command -v google-chrome-stable >/dev/null 2>&1; then
+            google-chrome-stable --version
+          else
+            echo "System Chrome is unavailable; install the Playwright Chrome channel without apt dependency installation."
+            python -m playwright install chrome
+          fi
 
       - name: Stage course resources and verify E06 V2.0 assets
         run: |
@@ -109,6 +139,7 @@ jobs:
           PY
 
       - name: Run Chromium tests for Notebook, five labs, data sync, and mobile
+        timeout-minutes: 20
         run: python scripts/course_labs/e06/smoke_e06.py
 
       - name: Publish only to the isolated dev-preview-e06 branch
