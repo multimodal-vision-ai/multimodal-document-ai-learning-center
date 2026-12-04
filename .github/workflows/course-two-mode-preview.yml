@@ -1,0 +1,270 @@
+name: Course two learning modes - isolated DEV preview
+
+on:
+  push:
+    branches:
+      - dev-course-two-learning-modes-v2
+    paths:
+      - ".github/workflows/course-two-mode-preview.yml"
+      - "docs/resources/course-labs/intelligent-perception/**"
+      - "scripts/course_labs/**"
+      - "requirements-docs.txt"
+      - "requirements-e06-ci.txt"
+      - "mkdocs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: course-two-learning-modes-dev-preview
+  cancel-in-progress: true
+
+jobs:
+  build-test-publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    permissions:
+      contents: write
+    env:
+      PREVIEW_BRANCH: dev-preview-course-two-modes
+      SITE_DIR: ${{ runner.temp }}/course-two-modes-site
+    steps:
+      - name: Checkout the isolated course development branch
+        uses: actions/checkout@v4
+        with:
+          ref: dev-course-two-learning-modes-v2
+          fetch-depth: 0
+
+      - name: Set up Python and Node
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            requirements-docs.txt
+            requirements-e06-ci.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install course build and browser test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-docs.txt -r requirements-e06-ci.txt
+          python -m pip install imageio-ffmpeg==0.6.0 nbclient==0.10.2 nbformat==5.10.4 ipykernel matplotlib opencv-python-headless
+
+      - name: Stage and verify E01/E02 Notebook assets
+        run: |
+          python scripts/course_labs/stage_resources.py
+          python scripts/course_labs/check_student.py
+
+      - name: Stage and verify E03 V2.0 videos and teaching assets
+        run: |
+          python scripts/course_labs/e03/stage_e03_dev.py
+          python scripts/course_labs/e03/check_e03.py
+
+      - name: Stage the approved E05 six-module browser application
+        run: python scripts/course_labs/e05/stage_e05_preview.py
+
+      - name: Reconstruct and stage the approved E06 teaching assets
+        run: |
+          python scripts/course_labs/e06/reconstruct_teaching_assets.py
+          python scripts/course_labs/e06/stage_e06_teaching_assets.py
+          python scripts/course_labs/e06/check_e06.py
+
+      - name: Restore previously verified E05 four-model video outputs
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/e05-video-cache
+          key: e05-video-compare-v1-${{ hashFiles('scripts/course_labs/e05/video_compare.py', 'scripts/course_labs/e04/E04-material-review.zip') }}
+
+      - name: Set the isolated preview base URL and build MkDocs
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          path = Path("mkdocs.yml")
+          text = path.read_text(encoding="utf-8")
+          target = (
+              "site_url: https://raw.githack.com/"
+              "multimodal-vision-ai/multimodal-document-ai-learning-center"
+              "/dev-preview-course-two-modes/"
+          )
+          updated, count = re.subn(r"(?m)^site_url: .*$", target, text)
+          if count != 1:
+              raise SystemExit("Could not locate exactly one MkDocs site_url")
+          path.write_text(updated, encoding="utf-8")
+          PY
+          mkdocs build --strict --no-directory-urls --site-dir "$SITE_DIR"
+
+      - name: Stage E04 WebGPU/WASM application and verify real browser inference
+        shell: bash
+        env:
+          YOLO_AUTOINSTALL: "False"
+          OMP_NUM_THREADS: "2"
+          E04_SOURCE_REF: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/e04-env"
+          P="$RUNNER_TEMP/e04-env/bin/python"
+          "$P" -m pip install --upgrade pip
+          "$P" -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          "$P" -m pip install ultralytics==8.4.219 onnx onnxruntime pillow nbclient nbformat ipykernel playwright==1.65.2
+          "$P" -m playwright install chromium
+          E04="$SITE_DIR/resources/course-labs/intelligent-perception/e04-app"
+          "$P" scripts/course_labs/e04/stage_e04_preview.py "$E04" "$RUNNER_TEMP/e04-stage" "$E04_SOURCE_REF"
+          "$P" scripts/course_labs/e04/browser_smoke.py "$E04"
+
+      - name: Generate or restore E05 full-video model comparison assets
+        shell: bash
+        env:
+          YOLO_AUTOINSTALL: "False"
+          OMP_NUM_THREADS: "2"
+        run: |
+          set -euo pipefail
+          E05="$SITE_DIR/resources/course-labs/intelligent-perception/e05-app"
+          CACHE="$RUNNER_TEMP/e05-video-cache"
+          MEDIA="$RUNNER_TEMP/e05-video-media"
+          mkdir -p "$E05/assets/video-comparison" "$CACHE"
+          if [ -s "$CACHE/index.json" ]; then
+            echo "Restoring verified E05 four-model video outputs from Actions cache."
+            cp -a "$CACHE/." "$E05/assets/video-comparison/"
+          else
+            echo "Cache miss: generate the approved E05 CPU video comparison."
+            python scripts/course_labs/e04/stage_media.py scripts/course_labs/e04/E04-material-review.zip "$MEDIA"
+            python -m venv "$RUNNER_TEMP/e05-env"
+            P="$RUNNER_TEMP/e05-env/bin/python"
+            "$P" -m pip install --upgrade pip
+            "$P" -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+            "$P" -m pip install ultralytics==8.4.219 opencv-python-headless pillow transformers==4.50.0 timm==1.0.15 safetensors imageio-ffmpeg==0.6.0
+            "$P" scripts/course_labs/e05/video_compare.py --media "$MEDIA" --output "$E05/assets/video-comparison" --device cpu --confidence 0.25
+            cp -a "$E05/assets/video-comparison/." "$CACHE/"
+          fi
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root=Path("$SITE_DIR/resources/course-labs/intelligent-perception/e05-app/assets/video-comparison")
+          manifest=json.loads((root/"index.json").read_text(encoding="utf-8"))
+          assert manifest["version"] == "E05-video-compare-1.0"
+          assert set(manifest["scenes"]) == {"A","B","C"}
+          assert len(manifest["models"]) == 4
+          assert len(list(root.glob("*.mp4"))) == 18
+          for scene in manifest["scenes"].values():
+              assert scene["frames"] == 300 and abs(scene["duration_s"]-12.0)<0.05
+          print("E05 three scenes × four pretrained models: verified.")
+          PY
+
+      - name: Save verified E05 video outputs for later preview builds
+        if: success()
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/e05-video-cache
+          key: e05-video-compare-v1-${{ hashFiles('scripts/course_labs/e05/video_compare.py', 'scripts/course_labs/e04/E04-material-review.zip') }}
+
+      - name: Install Chromium and run all six course browser regressions
+        timeout-minutes: 45
+        run: |
+          python -m playwright install chromium
+          ln -s "$SITE_DIR" "$RUNNER_TEMP/dev-site"
+          python scripts/course_labs/smoke_browser.py
+          python scripts/course_labs/e05/smoke_e05.py "$SITE_DIR/resources/course-labs/intelligent-perception/e05-app"
+          python scripts/course_labs/e06/smoke_e06.py "$SITE_DIR/resources/course-labs/intelligent-perception/e06-app"
+          python scripts/course_labs/smoke_two_mode_course.py "$SITE_DIR"
+
+      - name: Mark the six course entry pages as DEV-only
+        env:
+          SITE_DIR: ${{ runner.temp }}/course-two-modes-site
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          root=Path(os.environ["SITE_DIR"])/"resources/course-labs/intelligent-perception"
+          banner=(
+              '<div id="mvai-dev-banner" role="note" style="position:sticky;top:0;z-index:99999;'
+              'padding:7px 14px;background:#fff2cc;border-bottom:1px solid #e5c46b;'
+              'color:#6b4b00;text-align:center;font:700 12px/1.5 system-ui">'
+              'DEV 预览版 · E01–E06 两种学习载体界面改造 · 非正式发布网站</div>'
+          )
+          pages=["index.html","e01.html","e02.html","e03.html","e04.html","e05.html","e06.html"]
+          for name in pages:
+              path=root/name
+              if not path.is_file():
+                  raise SystemExit(f"Missing course entry page: {name}")
+              body=path.read_text(encoding="utf-8")
+              if 'id="mvai-dev-banner"' in body:
+                  continue
+              updated,count=__import__("re").subn(r"(<body\\b[^>]*>)",lambda m:m.group(1)+banner,body,count=1,flags=__import__("re").I)
+              if count!=1:
+                  raise SystemExit(f"Could not add DEV marker to {name}")
+              path.write_text(updated,encoding="utf-8")
+          print("Seven course entry pages marked DEV-only.")
+          PY
+
+      - name: Publish the fixed-version DEV site to its isolated preview branch
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITE_DIR: ${{ runner.temp }}/course-two-modes-site
+          PREVIEW_BRANCH: dev-preview-course-two-modes
+        run: |
+          set -euo pipefail
+          PUBLISH_DIR="$RUNNER_TEMP/course-two-modes-preview-publish"
+          mkdir -p "$PUBLISH_DIR"
+          cd "$PUBLISH_DIR"
+          git init
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git"
+          if git fetch origin "$PREVIEW_BRANCH"; then
+            git checkout -B "$PREVIEW_BRANCH" FETCH_HEAD
+          else
+            git checkout --orphan "$PREVIEW_BRANCH"
+          fi
+          git rm -rf . >/dev/null 2>&1 || true
+          git clean -fdx >/dev/null
+          cp -a "$SITE_DIR/." .
+          touch .nojekyll
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Course two-mode DEV preview is already current."
+          else
+            git commit -m "docs(preview): publish E01-E06 two-mode course UI [skip ci]"
+            git push origin "HEAD:refs/heads/$PREVIEW_BRANCH" --force
+          fi
+
+      - name: Verify the public course preview and Notebook downloads
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://raw.githack.com/$GITHUB_REPOSITORY/$PREVIEW_BRANCH/resources/course-labs/intelligent-perception"
+          for page in index.html e01.html e02.html e03.html e04.html e05.html e06.html; do
+            ok=0
+            for attempt in 1 2 3 4 5 6; do
+              if curl --fail --location --silent --show-error "$base/$page" -o "$RUNNER_TEMP/$page" \
+                && grep -q "DEV 预览版" "$RUNNER_TEMP/$page" \
+                && grep -q "Notebook 下载与运行" "$RUNNER_TEMP/$page"; then
+                ok=1
+                break
+              fi
+              sleep 10
+            done
+            if [ "$ok" -ne 1 ]; then
+              echo "Public DEV page check failed: $page"
+              exit 1
+            fi
+          done
+          for resource in \
+            downloads/E01_Image_Processing_V2.0.ipynb downloads/MVAI_E01_Lab.zip \
+            downloads/E02_Lane_Detection_V2.0.ipynb downloads/MVAI_E02_Lab.zip \
+            downloads/E03_Advanced_Lane_Finding_V2.0.ipynb downloads/MVAI_E03_Advanced_Lane_Finding_V2.0.zip \
+            e04-app/downloads/E04_YOLO_Object_Detection_V1.0.ipynb e04-app/downloads/MVAI_E04_V1.0_student.zip \
+            e05-app/downloads/E05_Visual_Transformer_Exploration.ipynb e05-app/downloads/E05_Notebook_Package.zip \
+            e06-app/downloads/E06_MetaDrive_Notebook_V2.0.ipynb e06-app/downloads/E06_MetaDrive_Teaching_Assets.zip; do
+            curl --fail --location --silent --show-error "$base/$resource" -o /dev/null
+          done
+          preview_sha="$(git ls-remote origin "refs/heads/$PREVIEW_BRANCH" | awk '{print $1}')"
+          echo "DEV preview branch: $PREVIEW_BRANCH"
+          echo "DEV preview SHA: $preview_sha"
+          echo "Course home: $base/index.html"
+          for page in e01 e02 e03 e04 e05 e06; do echo "$page: $base/$page.html"; done

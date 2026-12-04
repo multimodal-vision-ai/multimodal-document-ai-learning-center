@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>E05 · 视觉 Transformer 原理与目标检测探索 | MVAI Learning Center</title>
+<link rel="stylesheet" href="course-two-mode.css">
+<script src="course-two-mode.js" defer></script></head>
+<body>
+<header class="site-header"><a href="../../../index.html">MVAI Learning Center / 智能感知与自动驾驶技术</a><a href="index.html">返回课程首页</a></header>
+<section class="hero"><div class="hero-inner"><div class="hero-copy"><p class="eyebrow">E05 · COURSE EXPERIMENT</p><h1>E05 · 视觉 Transformer 原理与目标检测探索</h1><p>从 Patch/Token、Attention 和 DETR Object Query 出发，进一步探索遮挡车辆检测、YOLO/DETR 对比及完整道路视频中的四模型表现。每个模块独立打开。</p></div><img src="covers/e05-attention.jpg" alt="E05 · 视觉 Transformer 原理与目标检测探索 教学封面" loading="eager"></div></section>
+<nav class="mode-tabs" aria-label="学习方式">
+<button type="button" class="mode-tab active" data-mode="explore" aria-controls="mode-explore" aria-selected="true">01 · 在线实验探索</button>
+<button type="button" class="mode-tab" data-mode="download" aria-controls="mode-download" aria-selected="false">02 · Notebook 下载与运行</button>
+</nav>
+<main><section class="mode-panel active" id="mode-explore"><div class="section-head"><div><p class="eyebrow">01 · BROWSER EXPERIMENTS</p><h2>在线实验探索</h2><p>选择一个模块进入独立浏览器实验页面。各模块分别展示算法、交互过程和实验结果。</p></div></div><div class="lab-grid"><a class="lab-card" href="e05-app/interactive/01-token.html"><img src="e05-app/assets/vit_grid.jpg" alt="图像、Patch 与 Token" loading="lazy"><div class="lab-card-copy"><p class="lab-number">实验 01</p><h3>图像、Patch 与 Token</h3><p>调整 Patch Size，观察图像切块数量、Token 序列与 ViT 特征。</p><span class="lab-enter">进入独立实验页面 →</span></div></a>
+<a class="lab-card" href="e05-app/interactive/02-attention.html"><img src="e05-app/assets/vit_attention.jpg" alt="Attention 信息交互" loading="lazy"><div class="lab-card-copy"><p class="lab-number">实验 02</p><h3>Attention 信息交互</h3><p>切换 Query、Attention Head 和 Softmax 温度，观察注意力权重分布。</p><span class="lab-enter">进入独立实验页面 →</span></div></a>
+<a class="lab-card" href="e05-app/interactive/03-object-query.html"><img src="e05-app/assets/detr_result.jpg" alt="DETR 与 Object Query" loading="lazy"><div class="lab-card-copy"><p class="lab-number">实验 03</p><h3>DETR 与 Object Query</h3><p>观察预测槽位、类别分数和 Cross-Attention 与图像区域的关联。</p><span class="lab-enter">进入独立实验页面 →</span></div></a>
+<a class="lab-card" href="e05-app/interactive/04-occlusion.html"><img src="e05-app/assets/two_queries.jpg" alt="遮挡车辆检测优化" loading="lazy"><div class="lab-card-copy"><p class="lab-number">实验 04</p><h3>遮挡车辆检测优化</h3><p>比较整图、局部裁剪、输入分辨率和被遮挡车辆候选。</p><span class="lab-enter">进入独立实验页面 →</span></div></a>
+<a class="lab-card" href="e05-app/interactive/05-model-compare.html"><img src="e05-app/assets/comparison.jpg" alt="YOLO 与 DETR 对比" loading="lazy"><div class="lab-card-copy"><p class="lab-number">实验 05</p><h3>YOLO 与 DETR 对比</h3><p>在相同道路图像和区域下比较两类检测模型的输出。</p><span class="lab-enter">进入独立实验页面 →</span></div></a>
+<a class="lab-card" href="e05-app/interactive/06-video-compare.html"><img src="e05-app/assets/video-comparison/poster_B.jpg" alt="完整道路视频四模型对比" loading="lazy"><div class="lab-card-copy"><p class="lab-number">实验 06</p><h3>完整道路视频四模型对比</h3><p>切换三种道路场景，查看四种预训练模型的逐帧推理结果。</p><span class="lab-enter">进入独立实验页面 →</span></div></a></div></section><section class="mode-panel" id="mode-download" hidden>
+ <div class="section-head"><div><p class="eyebrow">02 · NOTEBOOK DOWNLOAD & RUN</p><h2>Notebook 下载与运行</h2><p>Notebook 保留原有代码、实验内容和运行结果；下载后在本地或 Kaggle 运行。</p></div></div>
+ <div class="download-intro">网页不再在线展开 Notebook 全文。这里提供标准 .ipynb 文件、配套素材包和运行说明。请优先使用完整实验包，保持 Notebook 与素材目录的相对位置。</div>
+ <div class="download-grid">
+  <article class="download-card"><p class="download-kicker">01 · STANDARD NOTEBOOK</p><h3>标准 Notebook</h3><p>E05_Visual_Transformer_Exploration.ipynb。包含本实验的完整教学单元、Python 代码和实验说明。</p><a class="button primary" href="e05-app/downloads/E05_Visual_Transformer_Exploration.ipynb" download>下载标准 Notebook (.ipynb)</a></article>
+  <article class="download-card"><p class="download-kicker">02 · TEACHING PACKAGE</p><h3>配套素材与运行文件</h3><p>E05_Notebook_Package.zip。包含本实验运行所需的素材、数据或辅助文件。</p><a class="button primary" href="e05-app/downloads/E05_Notebook_Package.zip" download>下载完整实验包 (.zip)</a></article>
+ </div>
+ <div class="run-grid">
+  <section class="run-card"><p class="download-kicker">LOCAL · PYTHON / VS CODE</p><h3>方式 A · 本地运行</h3><ol><li>下载 E05 标准 Notebook 和完整素材包。</li><li>解压素材包，按包内说明安装 Python 依赖。</li><li>使用 JupyterLab 或 VS Code 打开 Notebook，按单元顺序运行。</li></ol><a class="button" href="e05-app/downloads/E05_Visual_Transformer_Exploration.ipynb" download>下载 Notebook</a> <a class="button" href="e05-app/downloads/E05_Notebook_Package.zip" download>下载素材包</a></section>
+  <section class="run-card"><p class="download-kicker">CLOUD · KAGGLE</p><h3>方式 B · Kaggle 运行</h3><ol><li>将完整素材包上传为 Kaggle Dataset。</li><li>导入标准 Notebook，并添加素材 Dataset。</li><li>按 Notebook 说明准备模型与素材；涉及模型推理时建议选择 GPU 并开启 Internet。</li></ol><a class="button" href="https://www.kaggle.com/code" target="_blank" rel="noopener">打开 Kaggle</a></section>
+ </div>
+ <div class="run-note"><strong>运行提示：</strong>E05 的六个浏览器实验分别打开独立页面；Notebook 仅提供下载，不在网页中展开源码或运行输出。 具体依赖版本、素材路径和运行顺序以 Notebook 首部说明及实验包 README 为准。</div>
+ </section></main>
+<footer>标准 Notebook 文件及其教学内容保持不变；本页面仅调整学习入口与网页呈现方式。</footer>
+</body></html>
