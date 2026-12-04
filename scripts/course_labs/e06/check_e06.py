@@ -60,7 +60,7 @@ require("lesson-card" in app_js and "lessonVisualHtml" in app_js and "lesson-not
         "curated E05-style teaching cards and expandable complete Notebook sections are missing")
 require('class="run-modes"' in html and 'class="run-mode run-mode-local"' in html and 'class="run-mode run-mode-kaggle"' in html,
         "local and Kaggle must be separate E05-style run cards")
-require(html.count('run-mode-download') == 2 and "GENERATE_REPLAY = False" in html,
+require(html.count('class="btn primary run-mode-download"') == 2 and "GENERATE_REPLAY = False" in html,
         "separate local/Kaggle Notebook downloads or Kaggle headless-render guidance are missing")
 require("initLabDirectory" in app_js and "selectLabPreview" in app_js,
         "left navigation / right preview interaction is missing")
