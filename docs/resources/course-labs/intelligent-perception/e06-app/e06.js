@@ -305,7 +305,7 @@
     });
   }
   function setMode(name) {
-    var selected = ['study','interactive','run'].indexOf(name) >= 0 ? name : 'study';
+    var selected = ['interactive','run'].indexOf(name) >= 0 ? name : 'interactive';
     $$('.mode-tab').forEach(function (b) {
       var on = b.dataset.mode === selected;
       b.classList.toggle('active', on); b.setAttribute('aria-selected', String(on));
@@ -390,7 +390,7 @@
     var q = new URLSearchParams(location.search);
     if (q.has('mode')) setMode(q.get('mode'));
     initLabDirectory();
-    loadNotebook();
+    // Notebook is downloadable; the online Notebook reader is no longer initialized.
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, {once:true}); else init();
 })();

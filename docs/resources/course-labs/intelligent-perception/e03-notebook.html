@@ -9,7 +9,7 @@ header a{text-decoration:none;font-size:13px;font-weight:700}.hero{padding:30px 
 main{max-width:1320px;margin:24px auto;padding:0 18px 60px}.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px;align-items:start}.toc,.chapter{background:var(--panel);border:1px solid var(--line);border-radius:12px}.toc{padding:16px;position:sticky;top:14px}.toc h3{font-size:12px;color:var(--sub);margin:0 0 10px}.toc a{display:block;text-decoration:none;padding:9px 8px;border-radius:7px;color:#476580;font-size:13px;font-weight:700}.toc a:hover{background:var(--soft)}.chapter{padding:24px clamp(18px,2.5vw,36px);margin-bottom:16px;scroll-margin-top:18px}.chapter h2{font-size:21px;margin:0 0 10px}.chapter h3{font-size:15px;margin:20px 0 8px}.chapter p,.chapter li{font-size:14px;line-height:1.85;color:#45617c}.chapter ul{padding-left:22px}.muted{color:var(--sub);font-size:12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.figure{margin:0;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#fff}.figure img{width:100%;height:auto;display:block}.figure figcaption{font-size:12px;padding:9px 11px;color:var(--sub);font-weight:700}.scene-btn,.btn{border:1px solid #d6e2ed;border-radius:8px;background:#fff;padding:9px 14px;color:#42627e;font-weight:750;cursor:pointer;text-decoration:none;font-size:13px}.scene-btn.active,.btn.primary{background:var(--blue);color:white;border-color:var(--blue)}.video-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.video-grid video{width:100%;display:block;background:#101820;border-radius:8px;aspect-ratio:16/9}.video-label{font-size:12px;font-weight:800;color:#526e88;margin:8px 0}.note{background:#f0f5fa;border-left:3px solid #6e95bf;border-radius:5px;padding:12px 14px;font-size:13px;line-height:1.8;color:#49657f;margin:14px 0}.status{font-size:12px;color:var(--sub);margin-top:10px}
 @media(max-width:850px){.layout{grid-template-columns:1fr}.toc{position:static}.video-grid,.grid{grid-template-columns:1fr}.chapter{padding:18px}}
 
-.learning-tabs{background:#fff;border-bottom:1px solid var(--line);padding:0 max(18px,calc((100% - 1280px)/2));display:flex;gap:6px;flex-wrap:wrap;position:sticky;top:0;z-index:50}
+.learning-tabs{background:#fff;border-bottom:1px solid var(--line);padding:0 max(18px,calc((100% - 1380px)/2 + 18px));display:flex;gap:6px;flex-wrap:wrap;position:sticky;top:0;z-index:50}
 .learning-tabs a{text-decoration:none;color:#59728b;font-size:13px;font-weight:800;padding:18px 20px;border-bottom:3px solid transparent}
 .learning-tabs a.active{color:#1769ac;border-color:#1769ac;background:#f6fafe}
 .hero-inner{max-width:1280px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:35px;align-items:center}
@@ -31,9 +31,9 @@ main{max-width:1380px;margin:0 auto;padding:26px clamp(18px,3vw,46px) 65px}
 @media(max-width:900px){.hero-inner{grid-template-columns:1fr}.hero-img{max-width:560px}.practice-grid{grid-template-columns:1fr}}
 </style><link rel="stylesheet" href="course-experiment-ui.css"></head><body class="course-ui">
 <header><strong>MVAI Learning Center / 智能感知与自动驾驶技术</strong><a href="index.html">返回课程首页</a></header>
-<section class="hero"><div class="hero-inner"><div><div class="eyebrow">ONE NOTEBOOK · THREE LEARNING WAYS <span class="edition-label">正式教学版</span></div><h1>E03 · 高级车道线检测</h1><p>通过直道、弯道与复杂 S 弯视频，学习相机标定、颜色与梯度阈值、透视变换、滑动窗口和二次曲线拟合。</p><a class="button primary" id="hero-cta" href="#interactive" data-open-mode="interactive">进入浏览器交互实验</a></div><img class="hero-img" src="covers/e03.jpg" alt="E03 高级车道线检测：真实弯道车道区域拟合结果"></div></section>
-<nav class="learning-tabs" aria-label="三种学习方式"><a class="active" href="#notebook" data-mode="study">01 · 在线学习 Notebook</a><a href="#interactive" data-mode="interactive">02 · 浏览器交互实验</a><a href="#practice" data-mode="practice">03 · 本地 / Kaggle 运行</a></nav>
-<main><section class="mode-section active" id="mode-study">
+<section class="hero"><div class="hero-inner"><div><div class="eyebrow">ONE NOTEBOOK · TWO LEARNING WAYS <span class="edition-label">正式教学版</span></div><h1>E03 · 高级车道线检测</h1><p>通过直道、弯道与复杂 S 弯视频，学习相机标定、颜色与梯度阈值、透视变换、滑动窗口和二次曲线拟合。</p><a class="button primary" id="hero-cta" href="#interactive" data-open-mode="interactive">进入浏览器交互实验</a></div><img class="hero-img" src="covers/e03.jpg" alt="E03 高级车道线检测：真实弯道车道区域拟合结果"></div></section>
+<nav class="learning-tabs" aria-label="两种学习方式"><a class="active" href="#interactive" data-mode="interactive">01 · 在线实验探索</a><a href="#practice" data-mode="practice">02 · Notebook 下载与运行</a></nav>
+<main><section class="mode-section" id="mode-study">
 <div class="mvai-study-page">
   <article class="mvai-study-intro">
     <div class="mvai-section-head">
@@ -75,10 +75,10 @@ main{max-width:1380px;margin:0 auto;padding:26px clamp(18px,3vw,46px) 65px}
   </div>
 </div>
 </section>
-<section class="mode-section" id="mode-interactive">
+<section class="mode-section active" id="mode-interactive">
 <div class="mvai-study-page">
   <article class="mvai-study-intro">
-    <div class="mvai-section-head"><div><p class="eyebrow">02 · BROWSER INTERACTIVE LABS</p><h2>浏览器交互实验</h2><p>五个独立教学模块。选择任务查看示意图和探索重点，再进入原有交互实验调整参数。</p></div></div>
+    <div class="mvai-section-head"><div><p class="eyebrow">01 · BROWSER INTERACTIVE LABS</p><h2>浏览器交互实验</h2><p>五个独立教学模块。选择任务查看示意图和探索重点，再进入原有交互实验调整参数。</p></div></div>
     <div class="mvai-notice">原有浏览器端图像处理、参数控制和三段道路场景均保持不变。浏览器实验用于理解算法原理，与 Python/OpenCV 不保证逐像素一致。</div>
   </article>
   <div class="mvai-experiment-layout" data-mvai-preview-group>
@@ -102,7 +102,7 @@ main{max-width:1380px;margin:0 auto;padding:26px clamp(18px,3vw,46px) 65px}
   </div>
 </div>
 </section>
-<section class="mode-section" id="mode-practice"><div class="chapter"><h2>03 · 本地 / Kaggle 运行</h2><p>下载同一份标准 Notebook 和完整素材包。学生可以在本地 Jupyter / VS Code 或 Kaggle 中重复运行五个实验。</p><div class="practice-grid"><article class="practice-card"><h2>方式 A · 本地 Python / VS Code</h2><p>解压实验包，保持 Notebook、代码和 data/e03 目录结构不变，然后在已有 Python 环境中打开 Notebook。</p><a class="practice-btn" href="downloads/E03_Advanced_Lane_Finding_V2.0.ipynb" download>下载标准 Notebook</a><pre>unzip MVAI_E03_Advanced_Lane_Finding_V2.0.zip
+<section class="mode-section" id="mode-practice"><div class="chapter"><h2>02 · Notebook 下载与运行</h2><p>下载同一份标准 Notebook 和完整素材包。学生可以在本地 Jupyter / VS Code 或 Kaggle 中重复运行五个实验。</p><div class="practice-grid"><article class="practice-card"><h2>方式 A · 本地 Python / VS Code</h2><p>解压实验包，保持 Notebook、代码和 data/e03 目录结构不变，然后在已有 Python 环境中打开 Notebook。</p><a class="practice-btn" href="downloads/E03_Advanced_Lane_Finding_V2.0.ipynb" download>下载标准 Notebook</a><pre>unzip MVAI_E03_Advanced_Lane_Finding_V2.0.zip
 cd MVAI_E03_Advanced_Lane_Finding_V2.0
 pip install -r requirements.txt
 jupyter lab</pre></article><article class="practice-card"><h2>方式 B · Kaggle Notebook</h2><p>上传完整实验包作为 Kaggle Dataset，导入同一份 Notebook 并添加数据集。默认处理三段视频的短片段；需要完整处理时再修改配置。</p><a class="practice-btn" href="downloads/MVAI_E03_Advanced_Lane_Finding_V2.0.zip" download>下载完整素材包 ZIP</a><ol><li>在 Kaggle 创建 Dataset 并上传实验包。</li><li>新建 Notebook，导入 E03 标准 ipynb。</li><li>添加数据集后运行全部单元格。</li><li>观察三段视频结果，完成探索任务。</li></ol></article></div><div class="note"><strong>运行说明：</strong>CPU 即可运行，不要求 GPU。浏览器交互版用于直观理解算法原理，与 Python/OpenCV 结果不保证逐像素一致。</div></div></section>
@@ -117,12 +117,12 @@ document.querySelectorAll(".scene-btn").forEach(btn=>btn.addEventListener("click
  status.textContent="当前："+map[key][1]+"场景；每段默认展示约 8 秒。复杂弯道失败现象保留为课后探索。";
 }));
 const tabs=[...document.querySelectorAll(".learning-tabs a")];
-const modes={study:"mode-study",interactive:"mode-interactive",practice:"mode-practice"};
+const modes={interactive:"mode-interactive",practice:"mode-practice"};
 function selectMode(mode){Object.entries(modes).forEach(([k,id])=>document.getElementById(id).classList.toggle("active",k===mode));tabs.forEach(t=>t.classList.toggle("active",t.dataset.mode===mode));}
-tabs.forEach(t=>t.addEventListener("click",e=>{e.preventDefault();selectMode(t.dataset.mode);}));
+tabs.forEach(t=>t.addEventListener("click",e=>{e.preventDefault();selectMode(t.dataset.mode);}));if(location.hash==="#practice")selectMode("practice");else selectMode("interactive");
 const nbName="E03_Advanced_Lane_Finding_V2.0.ipynb";
 const chapterMap=[["E03-01","e031"],["E03-02","e032"],["E03-03","e033"],["E03-04","e034"],["E03-05","e035"]];
-fetch("downloads/"+nbName,{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json()}).then(nb=>{
+if(location.hash==="#notebook-preview")fetch("downloads/"+nbName,{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json()}).then(nb=>{
  let current="e031",n=0;
  for(const cell of nb.cells||[]){
   if(cell.cell_type==="markdown"){

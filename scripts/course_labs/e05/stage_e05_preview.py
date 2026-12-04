@@ -166,7 +166,7 @@ def organize_experiment_pages(root: Path) -> None:
     end = html.index("</section>", start) + len("</section>")
     local_section = (
         '<section id="local" class="tab" hidden><article>'
-        '<h2>03 · 本地 / Kaggle 运行</h2>'
+        '<h2>02 · Notebook 下载与运行</h2>'
         '<div class="run-modes">'
         '<div class="run-mode">'
         '<h3>方式 A · 本地 Jupyter / VS Code</h3>'
@@ -184,6 +184,35 @@ def organize_experiment_pages(root: Path) -> None:
         '</article></section>'
     )
     html = html[:start] + local_section + html[end:]
+    # Keep the original Notebook section and files, but remove it from the visible learning navigation.
+    learn_open = '<section id="learn" class="tab">'
+    if html.count(learn_open) != 1:
+        raise SystemExit("E05 Notebook section marker missing or duplicated")
+    html = html.replace(learn_open, '<section id="learn" class="tab" hidden>', 1)
+    interactive_open = '<section id="interactive" class="tab" hidden>'
+    if html.count(interactive_open) != 1:
+        raise SystemExit("E05 browser experiment section marker missing or duplicated")
+    html = html.replace(interactive_open, '<section id="interactive" class="tab">', 1)
+
+    def patch_tab(match, label=None, hide=False):
+        opening, inner, closing = match.group(1), match.group(2), match.group(3)
+        if hide and 'hidden' not in opening:
+            opening = opening[:-1] + ' hidden>'
+        if label is not None:
+            inner = label
+        return opening + inner + closing
+
+    import re
+    for tab_id, label, hide in (
+        ("learn", None, True),
+        ("interactive", "01 · 在线实验探索", False),
+        ("local", "02 · Notebook 下载与运行", False),
+    ):
+        pattern = re.compile(r'(<button\\b(?=[^>]*data-tab=["\\\']' + tab_id + r'["\\\'])[^>]*>)(.*?)(</button>)', re.S)
+        html, count = pattern.subn(lambda m: patch_tab(m, label, hide), html, count=1)
+        if count != 1:
+            raise SystemExit(f"E05 two-mode tab missing or duplicated: {tab_id}")
+    html = html.replace("ONE NOTEBOOK · THREE LEARNING WAYS", "ONE NOTEBOOK · TWO LEARNING WAYS", 1)
     if 'href="downloads/E05_teacher_guide.pdf"' in html or "教师课堂讲解与探索手册" in html:
         raise SystemExit("E05 student-facing page still exposes the teacher guide.")
     # Replace both source-preview labels before cloning the six experiment pages.
@@ -212,7 +241,7 @@ def organize_experiment_pages(root: Path) -> None:
     css = root / "style.css"
     style = css.read_text(encoding="utf-8")
     style += r"""
-/* E05 V1.3: left experiment navigation, right preview, and E04-style run columns */
+/* E05 V1.3: left experiment navigation, right preview, and E04-style run columns */\nnav:has([data-tab="interactive"]){padding-left:max(18px,calc((100% - 1320px)/2 + 18px));padding-right:max(18px,calc((100% - 1320px)/2 + 18px))}\n@media(max-width:700px){nav:has([data-tab="interactive"]){overflow-x:auto;flex-wrap:nowrap}}
 img{max-width:100%;height:auto}
 #cropHistory,#cropFocusHistory{display:block;width:100%;max-width:100%;height:auto;object-fit:contain}
 .experiment-layout{display:grid;grid-template-columns:minmax(235px,280px) minmax(0,1fr);gap:16px;align-items:stretch;margin:16px 0}
@@ -261,7 +290,7 @@ const modulePage=document.body.dataset.module||'';
 const moduleIds=['exp1','exp2','exp3','exp4','exp5','exp6'];
 for(const id of moduleIds)$(id).hidden=modulePage!==id;
 $('experimentDirectory').hidden=!!modulePage;
-if(modulePage)tab('interactive');else if(location.hash==='#interactive')tab('interactive');
+if(modulePage)tab('interactive');else if(location.hash==='#local')tab('local');else tab('interactive');
 const experimentPreviewData={
 exp1:{number:'01',title:'01 · 图像、Patch 与 Token',description:'从真实道路图像出发，观察图像如何被切分为 Patch，并转换成 ViT 可以处理的 Token 序列。',focus:'调整 Patch Size 和 Token 编号，观察图像块数量、序列长度及真实 ViT 特征。',image:'assets/vit_grid.jpg',alt:'ViT 图像切块与 Token 网格',page:'01-token.html'},
 exp2:{number:'02',title:'02 · Attention 信息交互',description:'观察 Query 如何与 Key 计算相关性，并通过 Softmax 得到注意力权重。',focus:'切换 Query、Attention Head 和温度，观察权重分布如何变化。',image:'assets/vit_attention.jpg',alt:'ViT Attention 注意力权重可视化',page:'02-attention.html'},

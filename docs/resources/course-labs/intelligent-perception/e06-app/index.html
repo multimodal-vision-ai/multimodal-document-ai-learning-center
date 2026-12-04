@@ -461,7 +461,7 @@ main{
 <section class="hero">
   <div class="hero-inner">
     <div class="hero-copy">
-      <div class="eyebrow">ONE NOTEBOOK · THREE LEARNING WAYS <span class="edition-label">正式教学版</span></div>
+      <div class="eyebrow">ONE NOTEBOOK · TWO LEARNING WAYS <span class="edition-label">正式教学版</span></div>
       <h1>E06 · 自动驾驶决策与控制</h1>
       <p>基于 MetaDrive 与 PPO 强化学习算法，学习车辆自主驾驶决策，探索转向、加速、制动与安全控制。</p>
       <a class="hero-cta" href="?mode=interactive">进入浏览器交互实验</a>
@@ -471,14 +471,13 @@ main{
     </figure>
   </div>
 </section>
-<nav class="mode-tabs" aria-label="学习方式">
-<button class="mode-tab active" data-mode="study" aria-selected="true">01 · 在线学习 Notebook</button>
-<button class="mode-tab" data-mode="interactive" aria-selected="false">02 · 浏览器交互实验</button>
-<button class="mode-tab" data-mode="run" aria-selected="false">03 · 本地 / Kaggle 运行</button>
+<nav class="mode-tabs" aria-label="两种学习方式">
+<button class="mode-tab active" data-mode="interactive" aria-selected="true">01 · 在线实验探索</button>
+<button class="mode-tab" data-mode="run" aria-selected="false">02 · Notebook 下载与运行</button>
 </nav>
 <main>
 
-<section class="mode active" id="mode-study">
+<section class="mode" id="mode-study">
   <div class="study-page">
     <article class="card study-intro">
       <div class="section-head">
@@ -508,7 +507,7 @@ main{
     </div>
   </div>
 </section>
-<section class="mode" id="mode-interactive">
+<section class="mode active" id="mode-interactive">
 <div class="section-head"><div><h2>02 · 浏览器交互实验</h2><p class="sub">五个独立实验页面。所有曲线、动作和风险数据均来自真实 MetaDrive episode。</p></div></div>
 <div class="notice">点击实验卡片进入独立页面。视频、逐帧遥测和 84×84×5 状态张量来自同一个真实 episode；浏览器不运行 MetaDrive 物理仿真，也不重新推理 PPO 模型。</div>
 <div class="experiment-layout" aria-label="五个独立浏览器交互实验">
@@ -537,8 +536,8 @@ main{
 
 <section class="mode" id="mode-run">
   <article class="run-card">
-    <p class="eyebrow">03 · LOCAL / KAGGLE</p>
-    <h2>本地 / Kaggle 运行</h2>
+    <p class="eyebrow">02 · NOTEBOOK DOWNLOAD & RUN</p>
+    <h2>Notebook 下载与运行</h2>
     <p class="sub">同一份 V2.0 标准 Notebook，提供本地 Jupyter / VS Code 与 Kaggle 两种运行方式。按现有环境选择入口，不需要维护两套实验代码。</p>
     <div class="run-modes">
       <section class="run-mode run-mode-local">

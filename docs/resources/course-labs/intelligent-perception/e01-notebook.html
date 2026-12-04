@@ -7,7 +7,7 @@
 *{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:var(--ink);font-family:system-ui,-apple-system,"Microsoft Yahei",sans-serif}
 header{padding:16px 4vw;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
 a{color:#4264dd}header a{text-decoration:none;font-size:13px;font-weight:700}
-main{max-width:1030px;margin:25px auto;padding:0 16px 70px}
+main{max-width:1320px;margin:25px auto;padding:0 18px 70px}
 h1{font-size:28px}h2{font-size:20px}h3{font-size:16px}
 .intro{background:#eef3ff;padding:14px 18px;border-radius:9px;color:#44617f;font-size:13px;line-height:1.9;margin-bottom:20px}
 .cell{background:white;border:1px solid var(--line);border-radius:12px;margin:16px 0;overflow:hidden}
@@ -21,7 +21,7 @@ pre{margin:0;padding:20px;overflow:auto;background:#fbfcfe;font-size:12px;line-h
 .hero{background:linear-gradient(115deg,#edf5fd,#fafcff);padding:27px max(18px,calc((100% - 1160px)/2));border-bottom:1px solid var(--line)}
 .hero h1{font-size:28px;margin:5px 0 8px}.hero .eyebrow{letter-spacing:1.7px;font-size:10px;color:#1769ae;font-weight:900}
 .hero p{font-size:13px;line-height:1.8;color:#5f778e}
-.tabs{background:white;border-bottom:1px solid var(--line);padding:0 max(18px,calc((100% - 1160px)/2));display:flex;gap:8px;flex-wrap:wrap}
+.tabs{background:white;border-bottom:1px solid var(--line);padding:0 max(18px,calc((100% - 1320px)/2 + 18px));display:flex;gap:8px;flex-wrap:wrap}
 .tabs a{text-decoration:none;color:#59728b;font-size:13px;font-weight:800;padding:16px 14px;border-bottom:3px solid transparent}
 .tabs a.active{color:#1769ae;border-color:#1769ae}
 .book-layout{display:grid;grid-template-columns:210px minmax(0,1fr);gap:18px;align-items:start}
@@ -123,10 +123,10 @@ main{max-width:1380px;margin:0 auto;padding:26px clamp(18px,3vw,46px) 65px}
 </style></head>
 <body>
 <header><strong>MVAI Learning Center / 智能感知与自动驾驶技术</strong><a href="./index.html">返回课程首页</a></header>
-<section class="hero"><div class="hero-inner"><div><div class="eyebrow">ONE NOTEBOOK · THREE LEARNING WAYS</div><h1 id="title">Notebook 在线学习</h1><p id="hero-desc">阅读实验讲解、Python 源码和真实运行结果；修改参数时可使用浏览器演示，也可下载同一份 Notebook 在本地或 Kaggle 运行。</p></div><img class="hero-img" id="hero-img" src="images/01_solidWhiteRight_straight_white.jpg" alt="真实道路视频截图"></div></section>
-<nav class="tabs" aria-label="三种学习方式"><a class="active" href="#notebook">01 · 在线学习 Notebook</a><a id="interactTab" href="interactive/index.html?lab=e02">02 · 浏览器交互实验</a><a id="downloadTab" href="downloads/MVAI_E01_E02_Labs.zip">03 · 本地 / Kaggle 运行</a></nav>
+<section class="hero"><div class="hero-inner"><div><div class="eyebrow">ONE NOTEBOOK · TWO LEARNING WAYS</div><h1 id="title">Notebook 在线学习</h1><p id="hero-desc">阅读实验讲解、Python 源码和真实运行结果；修改参数时可使用浏览器演示，也可下载同一份 Notebook 在本地或 Kaggle 运行。</p></div><img class="hero-img" id="hero-img" src="images/01_solidWhiteRight_straight_white.jpg" alt="真实道路视频截图"></div></section>
+<nav class="tabs" aria-label="两种学习方式"><a id="interactTab" class="active" href="#interactive">01 · 在线实验探索</a><a id="downloadTab" href="#practice">02 · Notebook 下载与运行</a></nav>
 <main id="notebook">
-<section class="mode-section active" id="mode-study">
+<section class="mode-section" id="mode-study">
 <div class="bar">
 <div class="meta-info" id="meta-info">
   <button type="button" class="meta-btn" id="meta-toggle" aria-label="查看 Notebook 信息" aria-haspopup="true" aria-expanded="false" title="查看实验说明与运行统计">i</button>
@@ -140,13 +140,13 @@ main{max-width:1380px;margin:0 auto;padding:26px clamp(18px,3vw,46px) 65px}
 
 <div class="book-layout"><aside class="book-toc"><h3>NOTEBOOK 章节</h3><div id="toc"></div></aside><div id="cells"></div></div>
 </section>
-<section class="mode-section" id="mode-interactive">
+<section class="mode-section active" id="mode-interactive">
 <div class="lab-actions"><div><h2>E01 · 道路图像处理 · 浏览器交互实验</h2><p>修改参数后直接观察道路图像与中间结果，无需安装 Python。</p></div><a class="button" href="interactive/index.html?lab=e01&amp;single=1" target="_blank" rel="noopener">新窗口打开交互实验</a></div>
 <iframe class="lab-frame" id="lab-frame" data-lab="e01" title="E01 · 道路图像处理 参数交互实验" loading="lazy" src="interactive/index.html?lab=e01&amp;single=1&amp;embed=1"></iframe>
 </section>
 <section class="mode-section" id="mode-practice">
 <div class="way-sub">下载标准 Notebook · 本地与云端使用同一份文件</div>
-<h2 class="way-head">本地运行或 Kaggle 云端运行</h2>
+<h2 class="way-head">Notebook 下载与运行</h2>
 <div class="number-tags"><span>1 份 E01 标准 Notebook</span><span>9 张 JPEG 截图</span><span>不依赖 GPU</span></div>
 <div class="waycards">
 <article class="way"><h2>方式 A · 本地 Python / VS Code</h2>
@@ -179,7 +179,7 @@ jupyter lab</pre>
 const lab="e01";
 const name=lab==="e01"?"E01_Image_Processing_V2.0.ipynb":"E02_Lane_Detection_V2.0.ipynb";
 const title=lab==="e01"?"E01 · 道路图像处理":"E02 · 传统车道线检测";
-document.getElementById("title").textContent=lab==="e01"?"道路图像处理 · 一份 Notebook，三种学习方式":"传统车道线检测 · 一份 Notebook，三种学习方式";
+document.getElementById("title").textContent=lab==="e01"?"E01 · 道路图像处理":"E02 · 传统车道线检测";
 document.getElementById("hero-img").src=lab==="e01"?"images/02_solidYellowLeft_yellow_white.jpg":"images/01_solidWhiteRight_straight_white.jpg";
 document.getElementById("hero-desc").textContent=lab==="e01"?"通过真实道路素材学习颜色空间、阈值、滤波、形态学和透视变换。先读 Python 代码，再观察真实输出。":"从真实行车视频出发，逐步理解 Canny、ROI、Hough、线段筛选及复杂道路泛化。";
 document.getElementById("download").href="downloads/"+name;
@@ -196,14 +196,13 @@ embeddedLessonFrame.addEventListener("load",()=>{
     if(typeof ResizeObserver!=="undefined")new ResizeObserver(resize).observe(doc.body);
   }catch(e){console.warn("Embedded lab autosize unavailable",e);}
 });
-const tabStudy=document.querySelector(".tabs a.active");
-const modes={study:"mode-study",interactive:"mode-interactive",practice:"mode-practice"};
+const modes={interactive:"mode-interactive",practice:"mode-practice"};
 function selectMode(mode){
  for(const [key,id] of Object.entries(modes))document.getElementById(id).classList.toggle("active",key===mode);
- for(const [key,node] of Object.entries({study:tabStudy,interactive:document.getElementById("interactTab"),practice:document.getElementById("downloadTab")}))node.classList.toggle("active",key===mode);
+ for(const [key,node] of Object.entries({interactive:document.getElementById("interactTab"),practice:document.getElementById("downloadTab")}))node.classList.toggle("active",key===mode);
 }
-for(const [node,mode] of [[tabStudy,"study"],[document.getElementById("interactTab"),"interactive"],[document.getElementById("downloadTab"),"practice"]])node.addEventListener("click",e=>{e.preventDefault();selectMode(mode);});
-if(location.hash==="#practice")selectMode("practice");else if(location.hash==="#interactive")selectMode("interactive");
+for(const [node,mode] of [[document.getElementById("interactTab"),"interactive"],[document.getElementById("downloadTab"),"practice"]])node.addEventListener("click",e=>{e.preventDefault();selectMode(mode);});
+if(location.hash==="#practice")selectMode("practice");else selectMode("interactive");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function markdown(s){
  return s.split(/\r?\n/).map(line=>{
@@ -274,7 +273,7 @@ document.getElementById("toggle-codes").onclick=function(){
   const list=[...document.querySelectorAll("details.code-cell")],expand=list.some(d=>!d.open);
   list.forEach(d=>d.open=expand);this.textContent=expand?"收起全部代码":"展开全部代码";
 };
-fetch("downloads/"+name+"?online_reader=v2-20261122",{cache:"no-store"})
+if(location.hash==="#notebook-preview")fetch("downloads/"+name+"?online_reader=v2-20261122",{cache:"no-store"})
 .then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json()})
 .then(nb=>{
   if(!Array.isArray(nb.cells))throw Error("Notebook 文件格式不正确");
