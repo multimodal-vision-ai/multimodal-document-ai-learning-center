@@ -130,10 +130,11 @@ try:
    assert page.locator("details.code-cell[open]").count()==1,"Source expand failed"
    page.locator("details.code-cell summary").first.click()
    assert page.locator("details.code-cell[open]").count()==0,"Source collapse failed"
+   active_code_count=page.locator("#cells > .chapter.active details.code-cell").count()
    page.locator("#toggle-codes").click()
-   assert page.locator("details.code-cell[open]").count()==collapsed.count(),"Expand all failed"
+   assert page.locator("#cells > .chapter.active details.code-cell[open]").count()==active_code_count,"Expand current Notebook unit failed"
    page.locator("#toggle-codes").click()
-   assert page.locator("details.code-cell[open]").count()==0,"Collapse all failed"
+   assert page.locator("#cells > .chapter.active details.code-cell[open]").count()==0,"Collapse current Notebook unit failed"
    assert page.locator("#meta-toggle").is_visible(),"Notebook information icon missing"
    assert not page.locator("#meta-pop").is_visible(),"Run statistics are exposed by default"
    assert page.locator(".intro").count()==0,"Technical explanation still displayed"
@@ -172,18 +173,26 @@ try:
    assert page.locator(f'#mode-practice a[href="downloads/MVAI_{lab.upper()}_Lab.zip"]').count()==2
    assert page.locator(f'#mode-practice a[href="downloads/{"E01_Image_Processing_V2.0.ipynb" if lab=="e01" else "E02_Lane_Detection_V2.0.ipynb"}"]').count()==1
    page.locator("#interactTab").click()
-   assert page.locator("#mode-interactive").is_visible(),"Embedded interactive mode missing"
-   assert page.locator("#lab-frame").get_attribute("data-lab")==lab,"Mixed E01/E02 resources"
-   # The nested teaching app must not repeat a full site header, another
-   # E01/E02 switcher, a duplicate experiment selector or the DEV banner.
-   frame=page.frame_locator("#lab-frame")
+   assert page.locator("#mode-interactive").is_visible(),"Browser interactive mode missing"
+   if lab=="e01":
+    assert page.locator("#lab-frame").get_attribute("data-lab")==lab,"Mixed E01/E02 resources"
+    frame=page.frame_locator("#lab-frame")
+   else:
+    assert page.locator("#lab-frame").count()==0,"E02 should use the compact lesson-preview entry, not a full-page iframe"
+    page.locator('[data-mvai-preview-id="roi"]').click()
+    assert "exp=roi" in page.locator("[data-preview-link]").get_attribute("href"),"E02 ROI preview did not update its entry link"
+    page.locator('[data-mvai-preview-id="canny"]').click()
+    assert "exp=canny" in page.locator("[data-preview-link]").get_attribute("href"),"E02 Canny preview did not update its entry link"
+    frame=browser.new_page(viewport={"width":1280,"height":900})
+    frame.on("pageerror",lambda e:errors.append(str(e)))
+    frame.goto(base + "/interactive/index.html?lab=e02&single=1&exp=canny",wait_until="domcontentloaded",timeout=30000)
    frame.locator("#original").wait_for(state="visible",timeout=40000)
    frame.locator("#sceneThumb").wait_for(state="visible",timeout=40000)
    assert frame.locator("#tab-e01").count()==0 and frame.locator("#tab-e02").count()==0, "Cross-lesson navigation still embedded"
    assert not frame.locator("header").is_visible(), "Repeated site header inside course page"
    assert not frame.locator(".hero").is_visible(), "Repeated course hero inside course page"
    assert not frame.locator(".experiment-select-duplicate").is_visible(), "Duplicate experiment selector still visible"
-   assert frame.locator("#lessonButtons .lesson").count()==5, "Wrong lesson catalog inside iframe"
+   assert frame.locator("#lessonButtons .lesson").count()==5, "Wrong lesson catalog inside interactive app"
    assert frame.locator(".lesson.active").count()==1, "No active experiment"
    selected=frame.locator("#experiment").input_value()
    expected=("color" if lab=="e01" else "canny")
@@ -191,9 +200,9 @@ try:
    assert frame.locator("#sceneThumb").evaluate("(im)=>im.complete && im.naturalWidth>100"), "Road image missing"
    assert frame.locator("#original").evaluate(
       "(c)=>{const a=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<a.length;i+=160)if(a[i]||a[i+1]||a[i+2])n++;return n>500}"
-   ), "Embedded road image canvas is empty"
+   ), "Interactive road image canvas is empty"
    other=("E02 · 车道线检测" if lab=="e01" else "E01 · 图像处理")
-   assert other not in frame.locator("body").inner_text(), "Other Notebook's experiment appeared inside this page"
+   assert other not in frame.locator("body").inner_text(), "Other Notebook's experiment appeared inside this app"
    assert page.locator('#mode-interactive a[href*="single=1"]').count()==1, "Standalone single-lesson link missing"
    print("Single-lesson embedded lab passed:",lab,"no mixed E01/E02 controls")
 
@@ -201,7 +210,8 @@ try:
    print("Independent approved notebook:",lab,"real plots",count,"exploratory Cells",task_count,"03 local/Kaggle OK")
   # E03 V2.0: verify the real teaching page, all image/video assets and downloads.
   page.goto(f"{base}/e03-notebook.html",wait_until="domcontentloaded",timeout=30000)
-  page.wait_for_selector("#video-lab",timeout=30000)
+  page.locator("#video-lab").wait_for(state="attached",timeout=30000)
+  page.locator('[data-mvai-lesson-target="video-lab"]').click()
   imgs=page.locator(".figure img")
   assert imgs.count()>=8,("E03 teaching images missing",imgs.count())
   page.wait_for_function('Array.from(document.querySelectorAll(".figure img")).every(i=>i.complete&&i.naturalWidth>100)',timeout=60000)
@@ -227,12 +237,15 @@ try:
   assert page.locator("#notebook-status").inner_text().startswith("E03 标准 Notebook"),"E03 Notebook metadata missing"
   page.locator('.learning-tabs a[data-mode="interactive"]').click()
   assert page.locator("#mode-interactive").is_visible(),"E03 browser interaction mode missing"
-  frame=page.frame_locator("#e03-lab-frame")
+  page.locator('[data-mvai-preview-id="perspective"]').click()
+  assert "tab=perspective" in page.locator("[data-preview-link]").get_attribute("href"),"E03 browser preview did not link to the selected experiment"
+  frame=browser.new_page(viewport={"width":1440,"height":1000})
+  frame.on("pageerror",lambda e:errors.append(str(e)))
+  frame.goto(base + "/interactive/e03.html?embed=1&tab=calibration&v=20261124c",wait_until="domcontentloaded",timeout=30000)
   frame.locator("#scene").wait_for(state="visible",timeout=30000)
   frame.locator("#loadStats").wait_for(state="visible",timeout=30000)
-  page.wait_for_function("""() => {
-   const f=document.querySelector("#e03-lab-frame");if(!f||!f.contentDocument)return false;
-   const d=f.contentDocument,s=d.querySelector("#loadStats"),cs=Array.from(d.querySelectorAll("canvas"));
+  frame.wait_for_function("""() => {
+   const s=document.querySelector("#loadStats"),cs=Array.from(document.querySelectorAll("canvas"));
    return !!s&&s.textContent.includes("8 个图像区域已完成渲染")&&cs.length===8&&cs.every(c=>c.dataset.ready==="true");
   }""",timeout=45000)
   initial_canvases=frame.locator("canvas").evaluate_all("""cs=>cs.map(c=>{
@@ -241,8 +254,8 @@ try:
    return {id:c.id,visible};
   })""")
   assert all(x["visible"]>1000 for x in initial_canvases),("One or more E03 image canvases are blank",initial_canvases)
-  page.wait_for_function("""() => { const f=document.querySelector("#e03-lab-frame"); if(!f||!f.contentDocument)return false; const c=f.contentDocument.querySelector("#source"); if(!c)return false; const a=c.getContext("2d").getImageData(0,0,c.width,c.height).data; let n=0; for(let i=0;i<a.length;i+=160)if(a[i]||a[i+1]||a[i+2])n++; return n>500; }""",timeout=40000)
-  assert not frame.locator("header").is_visible(),"Repeated E03 interactive header inside iframe"
+  frame.wait_for_function("""() => { const c=document.querySelector("#source"); if(!c)return false; const a=c.getContext("2d").getImageData(0,0,c.width,c.height).data; let n=0; for(let i=0;i<a.length;i+=160)if(a[i]||a[i+1]||a[i+2])n++; return n>500; }""",timeout=40000)
+  assert not frame.locator("header").is_visible(),"Repeated E03 interactive header in embedded direct preview"
   # Verify the causal chain, not just whether a canvas was repainted.
   window=frame.locator("#windowCanvas")
   assert window.get_attribute("data-input")=="warped-binary","E03 search must use the perspective-warped binary"
