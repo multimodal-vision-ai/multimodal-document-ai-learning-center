@@ -136,7 +136,7 @@ def main() -> None:
             assert page.locator(".nb-markdown-cell").count() == 29
             assert page.locator(".nb-code-cell").count() == 26
             assert page.locator(".nb-cell").count() == 55
-            code_state = page.locator(".nb-code-cell details").evaluate_all("(els) => els.map(el => ({open:el.open,hasOpen:el.hasAttribute('open')}))")
+            code_state = page.locator(".nb-code-cell details.code-cell").evaluate_all("(els) => els.map(el => ({open:el.open,hasOpen:el.hasAttribute('open')}))")
             assert len(code_state) == 26 and all(not item["open"] and not item["hasOpen"] for item in code_state), f"Python cells must start collapsed: {code_state}"
             assert page.locator(".lesson-notebook-details").count() == 0, "Notebook markdown and saved outputs should be visible without a second outer accordion"
             assert page.locator(".output-details").count() >= 1, "Very long saved logs should be collapsed separately"
@@ -170,7 +170,7 @@ def main() -> None:
             assert desktop_overflow <= 2, f"desktop Notebook layout has horizontal overflow: {desktop_overflow}px"
             assert page.locator('a[download][href*="E06_MetaDrive_Notebook_V2.0.ipynb"]').count() == 3, "Online, local, and Kaggle entry points must download the same V2.0 Notebook"
             page.locator("#toggle-codes").click()
-            assert page.locator(".nb-code-cell details[open]").count() == 26
+            assert page.locator(".nb-code-cell details.code-cell[open]").count() == 26
             page.locator("#toggle-codes").click()
             assert page.locator(".lesson-notebook-details:not([open])").count() == 6
             assert page.locator(".nb-code-cell details:not([open])").count() == 26
