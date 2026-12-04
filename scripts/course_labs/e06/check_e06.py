@@ -40,7 +40,7 @@ labs_js = (LABS / "e06-labs.js").read_text(encoding="utf-8")
 for token in ('id="mode-study"', 'id="mode-interactive"', 'id="mode-run"',
               'id="notebook-lessons"', 'id="notebook-error"',
               'class="run-modes"', 'class="run-mode run-mode-local"', 'class="run-mode run-mode-kaggle"',
-              'run-mode-download', 'class="run-profile-grid"',
+              'run-mode-download', 'class="run-card"', 'class="run-bottom-note"',
               'class="experiment-layout"', 'id="experimentPreview"',
               'data-experiment="replay"', 'data-experiment="state"',
               'data-experiment="action"', 'data-experiment="risk"',
@@ -56,10 +56,11 @@ require(lesson_ranges == [(0, 6), (7, 14), (15, 24), (25, 34), (35, 47), (48, 54
         f"Notebook lesson groups must cover all 55 cells in order: {lesson_ranges}")
 require('id="notebook-toc"' not in html and 'class="notebook-layout"' not in html,
         "legacy long Notebook TOC markup should not be present")
-require("lesson-card" in app_js and "lessonVisualHtml" in app_js and "lesson-notebook-details" in app_js,
-        "curated E05-style teaching cards and expandable complete Notebook sections are missing")
+require("lesson-card" in app_js and "lessonVisualHtml" in app_js and "lesson-content" in app_js
+        and "output-details" in app_js and "details.code-cell" in app_js,
+        "compact E05-style Notebook cards, visible lesson content, or collapsed Python/log details are missing")
 require('class="run-modes"' in html and 'class="run-mode run-mode-local"' in html and 'class="run-mode run-mode-kaggle"' in html,
-        "local and Kaggle must be separate E05-style run cards")
+        "local and Kaggle must be separate columns inside the E05-style run card")
 require(html.count('class="btn primary run-mode-download"') == 2 and "GENERATE_REPLAY = False" in html,
         "separate local/Kaggle Notebook downloads or Kaggle headless-render guidance are missing")
 require("initLabDirectory" in app_js and "selectLabPreview" in app_js,
