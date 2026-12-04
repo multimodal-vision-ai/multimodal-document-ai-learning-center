@@ -184,13 +184,16 @@ jobs:
               && curl --fail --location --silent --show-error "$app/downloads/E06_MetaDrive_Notebook_V2.0.ipynb" -o "$RUNNER_TEMP/e06-notebook.ipynb" \
               && curl --fail --location --silent --show-error "$app/assets/metadrive-replay/manifest.json" -o "$RUNNER_TEMP/e06-manifest.json" \
               && curl --fail --location --silent --show-error "$app/evaluation/teaching_summary.json" -o "$RUNNER_TEMP/e06-summary.json" \
+              && curl --fail --location --silent --show-error "$app/downloads/E06_MetaDrive_Teaching_Assets.zip" -o "$RUNNER_TEMP/e06-teaching-package.zip" \
               && grep -q "E06 V2.0" "$RUNNER_TEMP/e06-index.html" \
               && grep -q "E06_MetaDrive_Notebook_V2.0.ipynb" "$RUNNER_TEMP/e06.js" \
-              && test "$(wc -c < "$RUNNER_TEMP/e06-notebook.ipynb")" -gt 500000; then
+              && test "$(wc -c < "$RUNNER_TEMP/e06-notebook.ipynb")" -gt 500000 \
+              && test "$(wc -c < "$RUNNER_TEMP/e06-teaching-package.zip")" -gt 500000; then
               python - <<'PY'
           import json
           import os
           import subprocess
+          import zipfile
 
           base = "https://raw.githack.com/multimodal-vision-ai/multimodal-document-ai-learning-center/dev-preview-e06/resources/course-labs/intelligent-perception/e06-app"
           temp = os.environ["RUNNER_TEMP"]
@@ -201,6 +204,21 @@ jobs:
               raise SystemExit(f"Unexpected public teaching seeds: {seeds}")
           if "checkpoint_sha256" in json.dumps(manifest) or '"checkpoint"' in json.dumps(manifest):
               raise SystemExit("Public manifest exposes checkpoint metadata.")
+
+          package_path = os.path.join(temp, "e06-teaching-package.zip")
+          with zipfile.ZipFile(package_path) as archive:
+              package_names = set(archive.namelist())
+              required_package = {
+                  "asset_manifest.json",
+                  "downloads/E06_MetaDrive_Notebook_V2.0.ipynb",
+                  "assets/metadrive-replay/manifest.json",
+                  "evaluation/teaching_summary.json",
+              }
+              missing_package = sorted(required_package - package_names)
+              if missing_package:
+                  raise SystemExit(f"Public teaching ZIP is missing: {missing_package}")
+              if any(name.lower().endswith(".zip") or "checkpoint" in name.lower() for name in package_names):
+                  raise SystemExit("Public teaching ZIP contains a nested ZIP or PPO checkpoint.")
 
           paths = [
               "labs/replay.html", "labs/state.html", "labs/action.html", "labs/risk.html", "labs/training.html",

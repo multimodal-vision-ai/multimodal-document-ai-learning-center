@@ -132,68 +132,124 @@ def main() -> None:
                 print("E06 Notebook error:", page.locator("#notebook-error").inner_text())
                 print("E06 browser errors:", errors)
                 raise
-            assert page.locator(".lesson-card").count() == 6
-            assert page.locator(".nb-markdown-cell").count() == 29
-            assert page.locator(".nb-code-cell").count() == 26
-            assert page.locator(".nb-cell").count() == 55
-            code_state = page.locator(".nb-code-cell details.code-cell").evaluate_all("(els) => els.map(el => ({open:el.open,hasOpen:el.hasAttribute('open')}))")
-            assert len(code_state) == 26 and all(not item["open"] and not item["hasOpen"] for item in code_state), f"Python cells must start collapsed: {code_state}"
-            assert page.locator(".lesson-notebook-details").count() == 0, "Notebook markdown and saved outputs should be visible without a second outer accordion"
-            assert page.locator(".output-details").count() >= 1, "Very long saved logs should be collapsed separately"
-            assert page.locator(".output-details:not([open])").count() >= 1
-            assert any("13,221 行" in item for item in page.locator(".output-details summary").all_inner_texts()), "long training log should report its real line count"
-            assert page.locator("#lesson-state-action .lesson-channel-cell").count() == 5
-            assert page.locator("#lesson-evaluation .lesson-evaluation-metric").count() == 3
-            assert page.locator("#lesson-delivery .lesson-asset-item").count() == 4
-            assert page.locator("#lesson-setup .nb-cell").count() == 7
-            cell_indices = page.locator(".nb-cell").evaluate_all("(els) => els.map(el => Number(el.dataset.cell))")
-            assert sorted(cell_indices) == list(range(55)), f"Notebook cells must appear exactly once and in full: {cell_indices}"
-            study_bounds = page.locator("#mode-study .study-page").evaluate("(el) => { const r=el.getBoundingClientRect(); return {width:r.width,left:r.left,right:r.right}; }")
-            assert study_bounds["width"] <= 780, f"E06 Notebook should use a centered E05-style narrow column: {study_bounds}"
-            assert abs(study_bounds["left"] - (1440-study_bounds["width"])/2) <= 3, f"E06 Notebook column should be centered: {study_bounds}"
-            assert page.locator("#notebook-toc").count() == 0, "E05-style lesson cards should not retain the long sticky TOC column"
-            for card in page.locator(".lesson-card").all():
-                assert card.locator(".code-cell").count() >= 1, "Each lesson card must expose its relevant Python source"
-                assert card.locator(".lesson-task").count() == 1, "Each lesson card must include its exploration task"
-                assert card.locator(".lesson-links a").count() >= 1, "Each lesson card must link to the related browser experiment"
-            assert page.locator("#lesson-training .lesson-training-chart img").count() == 1
-            assert page.locator("#lesson-evaluation .lesson-evaluation-chart img").count() == 1
-            assert page.locator("#lesson-replay .lesson-poster-grid img").count() == 4
-            for selector in ("#lesson-training .lesson-training-chart img", "#lesson-evaluation .lesson-evaluation-chart img", "#lesson-replay .lesson-poster-grid img"):
-                images = page.locator(selector).all()
-                assert images, f"expected teaching images for {selector}"
-                for image in images:
+
+            nav = page.locator("#notebookLessonNav .lesson-nav-item")
+            assert nav.count() == 6, "Notebook must present six compact navigation items"
+            assert page.locator("#notebookLessonPreview .lesson-card").count() == 1, "Only the selected lesson should be rendered"
+            assert page.locator("#lesson-setup .lesson-flow-node").count() == 4
+            assert page.locator("#lesson-setup .lesson-teaching-focus").count() == 1
+            assert page.locator("#lesson-setup .lesson-task").count() == 1
+            assert page.locator("#lesson-setup .lesson-links a").count() >= 1
+            assert page.locator("#lesson-setup .lesson-notebook-details:not([open])").count() == 1
+            assert page.locator("#lesson-setup .nb-cell").count() == 0, "full Notebook cells should be collapsed by default"
+            assert sum(int(b.get_attribute("data-cell-count")) for b in nav.all()) == 55
+            assert sum(int(b.get_attribute("data-markdown-count")) for b in nav.all()) == 29
+            assert sum(int(b.get_attribute("data-code-count")) for b in nav.all()) == 26
+            assert page.locator("#notebookLessonNav .lesson-nav-item.active").count() == 1
+
+            desktop_lesson_layout = page.locator("#notebookLessonLayout").evaluate("(el) => getComputedStyle(el).gridTemplateColumns.split(' ').length")
+            assert desktop_lesson_layout == 2, f"Notebook should use a left navigation and right preview on desktop, got {desktop_lesson_layout}"
+            lesson_bounds = page.locator("#notebookLessonLayout").evaluate("""el => {
+                const nav = el.querySelector('#notebookLessonNav').getBoundingClientRect();
+                const preview = el.querySelector('#notebookLessonPreview').getBoundingClientRect();
+                const parent = el.getBoundingClientRect();
+                return {navRight:nav.right,previewLeft:preview.left,previewRight:preview.right,parentRight:parent.right,
+                        navWidth:nav.width,previewWidth:preview.width};
+            }""")
+            assert lesson_bounds["navRight"] < lesson_bounds["previewLeft"], f"Notebook navigation and preview overlap: {lesson_bounds}"
+            assert lesson_bounds["previewRight"] <= lesson_bounds["parentRight"] + 2, f"Notebook preview overflows: {lesson_bounds}"
+            assert lesson_bounds["navWidth"] >= 220 and lesson_bounds["previewWidth"] >= 650, f"Notebook desktop proportions are too narrow: {lesson_bounds}"
+            study_width = page.locator("#mode-study .study-page").evaluate("(el) => el.getBoundingClientRect().width")
+            assert study_width >= 1000, f"Notebook page should use the available desktop width: {study_width}px"
+
+            observed_indices = []
+            log_summaries = []
+            for button in nav.all():
+                lesson_id = button.get_attribute("data-lesson-id")
+                cell_count = int(button.get_attribute("data-cell-count"))
+                markdown_count = int(button.get_attribute("data-markdown-count"))
+                code_count = int(button.get_attribute("data-code-count"))
+                button.click()
+                lesson = page.locator("#notebookLessonPreview .lesson-card")
+                assert lesson.count() == 1 and lesson.get_attribute("id") == "lesson-" + lesson_id
+                assert page.locator("#notebookLessonPreview .lesson-teaching-focus").count() == 1
+                assert page.locator("#notebookLessonPreview .lesson-task").count() == 1
+                assert page.locator("#notebookLessonPreview details.lesson-notebook-details:not([open])").count() == 1
+                page.locator("#notebookLessonPreview details.lesson-notebook-details > summary").click()
+                assert page.locator("#notebookLessonPreview .nb-cell").count() == cell_count, f"{lesson_id} cell count mismatch"
+                assert page.locator("#notebookLessonPreview .nb-markdown-cell").count() == markdown_count, f"{lesson_id} Markdown count mismatch"
+                assert page.locator("#notebookLessonPreview .nb-code-cell").count() == code_count, f"{lesson_id} Python cell count mismatch"
+                assert page.locator("#notebookLessonPreview .nb-code-cell details:not([open])").count() == code_count, f"{lesson_id} code should remain collapsed"
+                observed_indices.extend(page.locator("#notebookLessonPreview .nb-cell").evaluate_all("(els) => els.map(el => Number(el.dataset.cell))"))
+                log_summaries.extend(page.locator("#notebookLessonPreview .output-details summary").all_inner_texts())
+                if lesson_id == "state-action":
+                    assert page.locator("#lesson-state-action .lesson-channel-cell").count() == 5
+                if lesson_id == "evaluation":
+                    assert page.locator("#lesson-evaluation .lesson-evaluation-metric").count() == 3
+                    image = page.locator("#lesson-evaluation .lesson-evaluation-chart img")
                     image.scroll_into_view_if_needed()
                     image.evaluate("(img) => img.decode()")
-                    assert image.evaluate("(img) => img.complete && img.naturalWidth > 0"), f"teaching image failed to decode: {selector}"
+                    assert image.evaluate("(img) => img.complete && img.naturalWidth > 0")
+                if lesson_id == "training":
+                    image = page.locator("#lesson-training .lesson-training-chart img")
+                    image.scroll_into_view_if_needed()
+                    image.evaluate("(img) => img.decode()")
+                    assert image.evaluate("(img) => img.complete && img.naturalWidth > 0")
+                if lesson_id == "replay":
+                    images = page.locator("#lesson-replay .lesson-poster-grid img").all()
+                    assert len(images) == 4
+                    for image in images:
+                        image.scroll_into_view_if_needed()
+                        image.evaluate("(img) => img.decode()")
+                        assert image.evaluate("(img) => img.complete && img.naturalWidth > 0")
+                if lesson_id == "delivery":
+                    assert page.locator("#lesson-delivery .lesson-asset-item").count() == 4
+                page.locator("#notebookLessonPreview details.lesson-notebook-details > summary").click()
+                assert page.locator("#notebookLessonPreview .nb-cell").count() == 0, "closing a lesson should hide its full Notebook source"
+            assert sorted(observed_indices) == list(range(55)), f"all 55 Notebook cells must appear exactly once across the six units: {observed_indices}"
+            assert any("13,221 行" in item for item in log_summaries), f"long saved training log was not preserved: {log_summaries}"
+
+            page.locator("#notebookLessonNav .lesson-nav-item[data-lesson-id='setup']").click()
+            page.locator("#toggle-codes").click()
+            assert page.locator("#notebookLessonPreview details.lesson-notebook-details[open]").count() == 1
+            setup_code_count = int(page.locator("#notebookLessonNav .lesson-nav-item[data-lesson-id='setup']").get_attribute("data-code-count"))
+            assert page.locator("#notebookLessonPreview .nb-code-cell details[open]").count() == setup_code_count
+            page.locator("#toggle-codes").click()
+            assert page.locator("#notebookLessonPreview details.lesson-notebook-details:not([open])").count() == 1
+            assert page.locator("#notebookLessonPreview .nb-cell").count() == 0
             desktop_overflow = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
             assert desktop_overflow <= 2, f"desktop Notebook layout has horizontal overflow: {desktop_overflow}px"
-            assert page.locator('a[download][href*="E06_MetaDrive_Notebook_V2.0.ipynb"]').count() == 3, "Online, local, and Kaggle entry points must download the same V2.0 Notebook"
-            page.locator("#toggle-codes").click()
-            assert page.locator(".nb-code-cell details.code-cell[open]").count() == 26
-            page.locator("#toggle-codes").click()
-            assert page.locator(".nb-code-cell details.code-cell:not([open])").count() == 26
 
             page.locator('.mode-tab[data-mode="run"]').click()
+            assert page.locator("#mode-run .run-card").count() == 1
             assert page.locator("#mode-run .run-modes .run-mode").count() == 2
             layout = page.locator("#mode-run .run-modes").evaluate("(el) => getComputedStyle(el).gridTemplateColumns.split(' ').length")
             assert layout == 2, f"E05-style local/Kaggle layout should be two columns on desktop, got {layout}"
             bounds = page.locator("#mode-run .run-modes").evaluate("""el => {
                 const a = el.querySelectorAll('.run-mode');
                 const x = a[0].getBoundingClientRect(), y = a[1].getBoundingClientRect(), p = el.getBoundingClientRect();
-                return {left:x.left,right:y.right,parentRight:p.right,leftWidth:x.width,rightWidth:y.width,ordered:y.left>x.left};
+                return {left:x.left,right:y.right,parentRight:p.right,leftWidth:x.width,rightWidth:y.width,
+                        ordered:y.left>x.left,leftBorder:getComputedStyle(a[0]).borderTopWidth,
+                        leftPadding:getComputedStyle(a[0]).paddingTop};
             }""")
             assert bounds["ordered"] and bounds["right"] <= bounds["parentRight"] + 2, f"local/Kaggle columns overlap or overflow: {bounds}"
             assert abs(bounds["leftWidth"] - bounds["rightWidth"]) <= 2, f"local/Kaggle columns should have equal width: {bounds}"
-            assert page.locator("#mode-run pre.command").count() == 2
+            assert bounds["leftBorder"] == "0px" and bounds["leftPadding"] == "0px", f"run modes should remain lightweight text columns: {bounds}"
+            assert page.locator("#mode-run pre.command").count() == 1
             assert page.locator("#mode-run .run-mode-download").count() == 2
-            run_downloads = page.locator("#mode-run .run-mode-download").evaluate_all("(els) => els.map(el => el.getAttribute('href'))")
-            assert len(set(run_downloads)) == 1, f"local and Kaggle must use the same Notebook: {run_downloads}"
+            local_download = page.locator("#mode-run .run-mode-local .run-mode-download").get_attribute("href")
+            kaggle_download = page.locator("#mode-run .run-mode-kaggle .run-mode-download").get_attribute("href")
+            assert local_download.endswith("E06_MetaDrive_Teaching_Assets.zip"), f"local mode must download the full package: {local_download}"
+            assert kaggle_download.endswith("E06_MetaDrive_Notebook_V2.0.ipynb"), f"Kaggle mode must download the standard Notebook: {kaggle_download}"
+            assert page.locator("#mode-run .run-mode-secondary").count() == 1
+            assert page.locator("#mode-run .run-mode-resource-link").count() == 1
+            assert page.locator("#mode-run .run-hint").count() == 2
             assert page.locator("#mode-run .run-step").count() == 0
             assert page.locator("#mode-run .run-profile-panel").count() == 0
             assert page.locator("#mode-run .run-bottom-note").is_visible()
-            assert "GENERATE_REPLAY = False" in page.locator("#mode-run").inner_text()
-
+            run_text = page.locator("#mode-run").inner_text()
+            for phrase in ("quick", "standard", "deep", "GENERATE_REPLAY = False", "CAPTURE_3D", "CAPTURE_TOPDOWN"):
+                assert phrase in run_text, f"run guidance is missing: {phrase}"
             page.locator('.mode-tab[data-mode="interactive"]').click()
             assert page.locator(".experiment-nav-item").count() == 5
             assert "MetaDrive 真实仿真回放" in page.locator("#experimentPreviewTitle").inner_text()
@@ -276,6 +332,8 @@ def main() -> None:
             mobile_columns = page.locator("#mode-run .run-modes").evaluate("(el) => getComputedStyle(el).gridTemplateColumns.split(' ').length")
             assert mobile_columns == 1, f"local/Kaggle columns should stack on narrow screens, got {mobile_columns}"
             study_mobile_width = page.locator("#mode-study .study-page").evaluate("(el) => el.getBoundingClientRect().width")
+            nav_mobile_columns = page.locator("#notebookLessonNav").evaluate("(el) => getComputedStyle(el).gridTemplateColumns.split(' ').length")
+            assert nav_mobile_columns == 1, f"Notebook lesson navigation should stack on mobile, got {nav_mobile_columns}"
             assert study_mobile_width <= 390, f"Notebook column should fit the mobile viewport, got {study_mobile_width}px"
             mobile_overflow = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
             assert mobile_overflow <= 2, f"mobile horizontal overflow in local/Kaggle section: {mobile_overflow}px"
@@ -297,7 +355,7 @@ def main() -> None:
     finally:
         server.shutdown()
         server.server_close()
-    print("E06 Chromium smoke tests passed: centered compact Notebook cards, visible Markdown/results, collapsed Python and long logs, concise Local/Kaggle two-column cards, 5 independent labs, synchronized replay, state tensors, charts, mobile layout.")
+    print("E06 Chromium smoke tests passed: compact six-unit Notebook navigation, single active lesson, expandable complete Notebook source, preserved collapsed long logs and Python cells, E05-style two-column Local/Kaggle guide, five independent labs, synchronized replay, state tensors, charts, and mobile layout.")
 
 
 if __name__ == "__main__":

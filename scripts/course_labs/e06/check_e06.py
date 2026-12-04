@@ -8,6 +8,7 @@ import json
 import re
 import shutil
 import subprocess
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -38,7 +39,7 @@ html = (APP / "index.html").read_text(encoding="utf-8")
 app_js = (APP / "e06.js").read_text(encoding="utf-8")
 labs_js = (LABS / "e06-labs.js").read_text(encoding="utf-8")
 for token in ('id="mode-study"', 'id="mode-interactive"', 'id="mode-run"',
-              'id="notebook-lessons"', 'id="notebook-error"',
+              'id="notebookLessonNav"', 'id="notebookLessonPreview"', 'id="toggle-codes"',
               'class="run-modes"', 'class="run-mode run-mode-local"', 'class="run-mode run-mode-kaggle"',
               'run-mode-download', 'class="run-card"', 'class="run-bottom-note"',
               'class="experiment-layout"', 'id="experimentPreview"',
@@ -47,24 +48,25 @@ for token in ('id="mode-study"', 'id="mode-interactive"', 'id="mode-run"',
               'data-experiment="training"'):
     require(token in html, f"index.html missing {token}")
 require("E06_MetaDrive_Notebook_V2.0.ipynb" in app_js, "Notebook URL is not V2.0")
-require("LESSON_GROUPS" in app_js and "renderNotebookLessons" in app_js,
-        "E05-style grouped Notebook lessons are missing")
+require("LESSON_GROUPS" in app_js and "renderNotebookLessons" in app_js and "lessonHtml" in app_js and "selectLesson" in app_js,
+        "six-unit E05-style Notebook navigator is missing")
 lesson_ranges = [(int(a), int(b)) for a, b in re.findall(
-    r"\{id:'[^']+',title:'[^']+',start:(\d+),end:(\d+),summary:", app_js
+    r"\{id:'[^']+',navTitle:'[^']+',navHint:'[^']+',title:'[^']+',start:(\d+),end:(\d+),summary:",
+    app_js
 )]
 require(lesson_ranges == [(0, 6), (7, 14), (15, 24), (25, 34), (35, 47), (48, 54)],
         f"Notebook lesson groups must cover all 55 cells in order: {lesson_ranges}")
-require('id="notebook-toc"' not in html and 'class="notebook-layout"' not in html,
-        "legacy long Notebook TOC markup should not be present")
-require("lesson-card" in app_js and "lessonVisualHtml" in app_js and "lesson-content" in app_js
-        and "output-details" in app_js and "details.code-cell" in app_js,
-        "compact E05-style Notebook cards, visible lesson content, or collapsed Python/log details are missing")
-require('class="run-modes"' in html and 'class="run-mode run-mode-local"' in html and 'class="run-mode run-mode-kaggle"' in html,
-        "local and Kaggle must be separate columns inside the E05-style run card")
-require(html.count('class="btn primary run-mode-download"') == 2 and "GENERATE_REPLAY = False" in html,
-        "separate local/Kaggle Notebook downloads or Kaggle headless-render guidance are missing")
+require("lesson-teaching-focus" in app_js and "lesson-task" in app_js and "lesson-notebook-details" in app_js,
+        "teaching focus, exploration task, and expandable Notebook source are missing")
+require("output-details" in app_js and "details.code-cell" in app_js,
+        "collapsible long logs and Python source controls are missing")
+require('downloads/E06_MetaDrive_Teaching_Assets.zip' in html and
+        'downloads/E06_MetaDrive_Notebook_V2.0.ipynb' in html,
+        "full teaching ZIP and standalone Notebook download links are missing")
+require("GENERATE_REPLAY = False" in html and "CAPTURE_3D" in html and "CAPTURE_TOPDOWN" in html,
+        "Kaggle headless-render guidance is missing")
 require("initLabDirectory" in app_js and "selectLabPreview" in app_js,
-        "left navigation / right preview interaction is missing")
+        "independent interactive experiment navigation is missing")
 for lab_page in ("labs/replay.html", "labs/state.html", "labs/action.html",
                  "labs/risk.html", "labs/training.html"):
     require(lab_page in app_js, f"independent lab page is not linked: {lab_page}")
@@ -91,6 +93,19 @@ for index, cell in enumerate(code_cells, 1):
         ast.parse("".join(cell.get("source", [])))
     except SyntaxError as exc:
         raise SystemExit(f"E06 code cell {index} syntax error: {exc}") from exc
+
+
+package_download = APP / "downloads/E06_MetaDrive_Teaching_Assets.zip"
+require(package_download.is_file() and package_download.stat().st_size > 500_000,
+        "complete E06 teaching ZIP is missing or unexpectedly small")
+with zipfile.ZipFile(package_download) as archive:
+    package_names = set(archive.namelist())
+    for required in ("asset_manifest.json", "downloads/E06_MetaDrive_Notebook_V2.0.ipynb",
+                     "assets/metadrive-replay/manifest.json", "evaluation/teaching_summary.json"):
+        require(required in package_names, f"downloadable teaching ZIP missing: {required}")
+    require(not any(name.lower().endswith(".zip") or "checkpoint" in name.lower()
+                    for name in package_names),
+            "downloadable teaching ZIP contains nested ZIP or PPO checkpoint")
 
 manifest_path = REPLAY / "manifest.json"
 summary_path = EVALUATION / "teaching_summary.json"

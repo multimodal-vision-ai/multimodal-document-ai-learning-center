@@ -207,6 +207,98 @@ footer{margin-top:32px;text-align:center;font-size:11px;color:#8493a0}
 #mode-run .run-bottom-note{margin:12px 0 0;padding:9px 12px;border-left:3px solid #83a8c9;background:#edf4fa;color:#4f6577;border-radius:0 6px 6px 0;font-size:11px;line-height:1.65}
 @media(max-width:900px){#mode-study .study-page{max-width:100%}.lesson-card{padding:14px}.lesson-flow-visual{grid-template-columns:repeat(2,minmax(0,1fr))}.lesson-flow-arrow{display:none}.lesson-channel-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.lesson-chart-figure{max-width:100%}#mode-run .run-modes{grid-template-columns:1fr;gap:12px}}
 @media(max-width:620px){#mode-study .study-intro{padding:12px}.lesson-card{padding:12px}.lesson-card-header h2{font-size:16px}.lesson-cell-count{font-size:9px}.lesson-channel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lesson-evaluation-metrics{grid-template-columns:1fr}.lesson-poster-grid{grid-template-columns:1fr}.lesson-asset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lesson-footer{display:block}.lesson-links{margin-top:6px}#mode-run .run-card{padding:14px}#mode-run .run-modes{gap:14px}}
+
+/* E06 V2.0.6 · E05-style six-unit Notebook navigator and concise local/Kaggle guide */
+#mode-study .study-page{max-width:1260px;margin:0 auto;min-width:0}
+#mode-study .study-intro{padding:18px 20px;margin:0 0 14px}
+#mode-study .study-intro .section-head{align-items:center;gap:14px;margin-bottom:7px}
+#mode-study .study-intro h2{font-size:20px;line-height:1.4;margin:2px 0 5px}
+#mode-study .study-intro .sub{font-size:13px;line-height:1.7;max-width:900px}
+#mode-study .study-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+#mode-study .study-actions .btn{font-size:11px;padding:8px 11px}
+#mode-study .notice{padding:10px 13px;margin:9px 0;font-size:11px;line-height:1.7}
+#notebook-status{font-size:11px;color:#687d8e;margin:7px 2px 0}
+.notebook-lesson-layout{display:grid;grid-template-columns:minmax(230px,270px) minmax(0,1fr);gap:16px;align-items:stretch;margin:15px 0;min-width:0}
+#notebookLessonNav{display:flex;flex-direction:column;gap:8px;min-width:0}
+#notebookLessonNav .lesson-nav-item{display:grid;grid-template-columns:38px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;width:100%;min-height:70px;padding:11px 13px;text-align:left;border:1px solid #dfe7ed;border-radius:9px;background:#fff;color:#23445a;cursor:pointer}
+#notebookLessonNav .lesson-nav-item>span{grid-row:1 / span 2;display:grid;place-items:center;width:34px;height:34px;border-radius:8px;background:#eaf3fa;color:#1767ac;font-size:12px;font-weight:850}
+#notebookLessonNav .lesson-nav-item strong{font-size:13px;line-height:1.4}
+#notebookLessonNav .lesson-nav-item small{font-size:11px;line-height:1.4;color:#60798a}
+#notebookLessonNav .lesson-nav-item:hover{border-color:#9bbbd2}
+#notebookLessonNav .lesson-nav-item.active{border-color:#1767ac;background:#f1f7fb;box-shadow:inset 3px 0 0 #1767ac}
+#notebookLessonPreview{display:block;min-width:0;min-height:420px;padding:22px;border:1px solid #dfe7ed;border-radius:12px;background:#fff;align-self:stretch}
+#notebookLessonPreview>.lesson-card{max-width:100%;margin:0;padding:0;border:0;border-radius:0;background:transparent;overflow:visible}
+#notebookLessonPreview .lesson-card-header{margin:0 0 12px}
+#notebookLessonPreview .lesson-card-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:7px}
+#notebookLessonPreview .lesson-card-header h2{font-size:21px;line-height:1.4;margin:0 0 7px}
+#notebookLessonPreview .lesson-summary{font-size:13px;line-height:1.75;color:#526a7d;margin:0}
+#notebookLessonPreview .lesson-visual{margin:14px 0;padding:14px;border:1px solid #e2eaf0;border-radius:9px;background:#fbfcfd}
+#notebookLessonPreview .lesson-chart-figure{max-width:760px}
+#notebookLessonPreview .lesson-chart-figure img{max-height:360px}
+#notebookLessonPreview .lesson-poster-grid{grid-template-columns:repeat(4,minmax(0,1fr));max-width:100%}
+#notebookLessonPreview .lesson-poster-grid img{max-height:150px}
+#notebookLessonPreview .lesson-asset-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+#notebookLessonPreview .lesson-teaching-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:13px 0}
+#notebookLessonPreview .lesson-teaching-panel{min-width:0;padding:12px 14px;border:1px solid #e1e9ef;border-radius:8px;background:#fff}
+#notebookLessonPreview .lesson-teaching-panel h3{font-size:12px;color:#294b63;margin:0 0 6px}
+#notebookLessonPreview .lesson-teaching-panel p{font-size:12px;line-height:1.7;color:#526a7d;margin:0}
+#notebookLessonPreview .lesson-teaching-focus{background:#f8fafc}
+#notebookLessonPreview .lesson-task{background:#fffaf1;border-color:#f0dfbf}
+#notebookLessonPreview .lesson-task h3{color:#865c1c}
+#notebookLessonPreview .lesson-links{display:flex;gap:7px;flex-wrap:wrap;margin:11px 0}
+#notebookLessonPreview .lesson-links .btn{font-size:11px;padding:6px 9px}
+#notebookLessonPreview .lesson-notebook-details{margin:13px 0 0;border:1px solid #dfe7ed;border-radius:9px;background:#f8fafc;overflow:hidden}
+#notebookLessonPreview .lesson-notebook-details>summary{list-style:none;cursor:pointer;padding:12px 15px;color:#285a7b;font-size:12px;font-weight:800}
+#notebookLessonPreview .lesson-notebook-details>summary::-webkit-details-marker{display:none}
+#notebookLessonPreview .lesson-notebook-details>summary:after{content:"＋";float:right;color:#1767ac;font-size:16px;line-height:1}
+#notebookLessonPreview .lesson-notebook-details[open]>summary:after{content:"－"}
+#notebookLessonPreview .lesson-content{padding:8px 14px 14px;border-top:1px solid #e4ebf0;background:#fff;min-width:0}
+#notebookLessonPreview .lesson-content .nb-cell{margin:0 0 10px}
+#notebookLessonPreview .lesson-content .nb-markdown-cell .nb-md{font-size:12px;line-height:1.8}
+#notebookLessonPreview .lesson-content .nb-code-cell{margin:7px 0}
+#notebookLessonPreview .lesson-content .code-cell summary{padding:10px 12px;font-size:11px}
+#notebookLessonPreview .lesson-content .code-cell pre{max-height:520px;font-size:10px}
+#notebookLessonPreview .lesson-content .output{padding:10px 12px}
+#notebookLessonPreview .lesson-content .output img{max-height:380px}
+#notebookLessonPreview .lesson-content .output-details>summary{padding:8px 11px;font-size:11px}
+#mode-run .run-page{max-width:1260px;margin:0 auto;min-width:0}
+#mode-run .run-card{padding:20px 22px;border:1px solid #dfe7ed;border-radius:10px;background:#fff;min-width:0}
+#mode-run .run-page-head{margin-bottom:10px}
+#mode-run .run-page-head h2{font-size:20px;margin:0 0 5px}
+#mode-run .run-page-head .sub{max-width:950px;font-size:12px;line-height:1.7}
+#mode-run .run-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px;align-items:start;margin-top:13px;min-width:0}
+#mode-run .run-mode{min-width:0;max-width:100%;padding:0;border:0;background:transparent;overflow-wrap:anywhere}
+#mode-run .run-mode h3{font-size:18px;line-height:1.4;color:#203f56;margin:0 0 8px}
+#mode-run .run-mode p{font-size:12px;line-height:1.7;color:#5d7284;margin:6px 0 9px}
+#mode-run .run-mode .btn{font-size:11px;padding:8px 11px;margin:3px 0 8px}
+#mode-run .run-mode .run-mode-secondary{display:inline-block;margin:0 0 8px 10px;font-size:11px;color:#356789;text-decoration:none}
+#mode-run .run-mode .run-mode-secondary:hover,#mode-run .run-mode .run-mode-resource-link:hover{text-decoration:underline}
+#mode-run .run-mode .run-mode-resource-link{color:#356789;text-decoration:none;font-weight:700}
+#mode-run .run-mode pre.command{display:block;width:100%;max-width:100%;min-width:0;margin:8px 0 5px;padding:11px 13px;border-radius:7px;background:#f1f5f8;color:#20394c;border:1px solid #e2eaf0;font-size:11px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;overflow:auto}
+#mode-run .run-mode .run-hint{font-size:11px;line-height:1.65;color:#6b8090;margin:7px 0 0}
+#mode-run .run-bottom-note{margin:17px 0 0;padding:10px 13px;border-left:3px solid #83a8c9;background:#edf4fa;color:#4f6577;border-radius:0 6px 6px 0;font-size:11px;line-height:1.7}
+@media(max-width:900px){
+  .notebook-lesson-layout{grid-template-columns:1fr}
+  #notebookLessonNav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #notebookLessonPreview{min-height:0;padding:18px}
+  #notebookLessonPreview .lesson-asset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #mode-run .run-modes{grid-template-columns:1fr;gap:18px}
+}
+@media(max-width:620px){
+  #mode-study .study-intro{padding:13px}
+  #mode-study .study-actions{justify-content:flex-start;width:100%}
+  #mode-study .study-actions .btn{flex:1}
+  #notebookLessonNav{grid-template-columns:1fr}
+  #notebookLessonPreview{padding:14px}
+  #notebookLessonPreview .lesson-card-header h2{font-size:18px}
+  #notebookLessonPreview .lesson-teaching-grid{grid-template-columns:1fr}
+  #notebookLessonPreview .lesson-poster-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #notebookLessonPreview .lesson-asset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #mode-run .run-card{padding:14px}
+  #mode-run .run-modes{gap:17px}
+  #mode-run .run-mode .run-mode-secondary{margin-left:0;display:block}
+}
+
 </style>
 </head>
 <body>
@@ -236,18 +328,25 @@ footer{margin-top:32px;text-align:center;font-size:11px;color:#8493a0}
         <div>
           <p class="eyebrow">01 · ONLINE NOTEBOOK</p>
           <h2>在线学习：从环境、状态到策略评价</h2>
-          <p class="sub">六个教学单元按 Notebook 顺序展示：讲解与真实结果直接呈现，Python 代码默认折叠。</p>
+          <p class="sub">六个教学单元按学习顺序组织。左侧选择单元，右侧查看对应的教学图示、教学重点和课堂探索；完整 Notebook 内容按需展开。</p>
         </div>
         <div class="study-actions">
-          <button class="btn" id="toggle-codes" type="button">展开全部 Python 代码</button>
+          <button class="btn" id="toggle-codes" type="button" aria-expanded="false">展开本单元 Notebook 内容与代码</button>
           <a class="btn primary" href="downloads/E06_MetaDrive_Notebook_V2.0.ipynb" download>下载标准 Notebook</a>
         </div>
       </div>
-      <div class="notice">保留标准 Notebook 的原始讲解、运行结果与代码；代码默认折叠，较长运行日志单独收起。</div>
+      <div class="notice">默认只展示当前单元的教学内容，避免六个单元连续堆叠成长页面。展开后可查看原始 Markdown 讲解、Python 源码及已保存的运行输出；代码和长日志仍可分别折叠。</div>
       <p id="notebook-status" class="sub" aria-live="polite">正在读取 V2.0 教学版 Notebook…</p>
     </article>
     <div id="notebook-error"></div>
-    <div id="notebook-lessons" class="lesson-list" aria-live="polite"><div class="card"><p class="sub">正在读取六个教学单元…</p></div></div>
+    <div class="notebook-lesson-layout" id="notebookLessonLayout">
+      <nav class="notebook-lesson-nav" id="notebookLessonNav" role="tablist" aria-label="Notebook 六个教学单元">
+        <div class="card"><p class="sub">正在读取六个教学单元…</p></div>
+      </nav>
+      <section id="notebookLessonPreview" class="notebook-lesson-preview" role="tabpanel" aria-live="polite">
+        <div class="card"><p class="sub">正在加载当前教学单元…</p></div>
+      </section>
+    </div>
   </div>
 </section>
 <section class="mode" id="mode-interactive">
@@ -282,27 +381,27 @@ footer{margin-top:32px;text-align:center;font-size:11px;color:#8493a0}
     <article class="run-card">
       <div class="run-page-head">
         <h2>03 · 本地 / Kaggle 运行</h2>
-        <p class="sub">本地与 Kaggle 使用同一份 E06 V2.0 标准 Notebook。按已有运行环境选择一种方式即可。</p>
+        <p class="sub">同一份 E06 V2.0 标准 Notebook，提供本地 Jupyter / VS Code 与 Kaggle 两种运行方式。按已有环境选择一种即可。</p>
       </div>
       <div class="run-modes">
         <div class="run-mode run-mode-local">
           <h3>方式 A · 本地 Jupyter / VS Code</h3>
-          <p>下载 Notebook，放入 E06 实验目录；激活已经配置的 <code>metadrive</code> 环境，选择对应 Kernel 后运行。</p>
-          <a class="btn primary run-mode-download" href="downloads/E06_MetaDrive_Notebook_V2.0.ipynb" download>下载标准 Notebook</a>
+          <p>下载完整教学资源包并解压到 E06 实验目录；激活已经验收的 <code>metadrive</code> 环境，选择 Python 3.11 / metadrive Kernel。</p>
+          <a class="btn primary run-mode-download" href="downloads/E06_MetaDrive_Teaching_Assets.zip" download>下载完整 Notebook + 素材</a>
+          <a class="run-mode-secondary" href="downloads/E06_MetaDrive_Notebook_V2.0.ipynb" download>仅下载标准 Notebook</a>
           <pre class="command">source ~/.venvs/metadrive/bin/activate
 cd ~/projects/metadrive/notebooks/E06_Distance_Demo/
 jupyter lab</pre>
-          <p class="run-hint">已验收环境：Python 3.11.18 · MetaDrive 0.4.3 · Gymnasium 0.29.1 · Stable-Baselines3 2.9.2。不要随意升级已有依赖。</p>
+          <p class="run-hint">已验收环境：Python 3.11.18 · MetaDrive 0.4.3 · Gymnasium 0.29.1 · Stable-Baselines3 2.9.2 · PyTorch 2.9.1 + CUDA 12.6。不要随意升级依赖。</p>
         </div>
         <div class="run-mode run-mode-kaggle">
-          <h3>方式 B · Kaggle Notebook</h3>
-          <p>下载同一份 Notebook，在 Kaggle 新建 Notebook 并上传；开启 Internet，按需启用 GPU，先检查依赖和 MetaDrive 单步运行。</p>
+          <h3>方式 B · Kaggle</h3>
+          <p>将完整教学资源 ZIP 上传为 Kaggle Dataset，另行导入标准 Notebook。开启 Internet，按需启用 GPU；首次运行先检查依赖和 MetaDrive reset / step。</p>
           <a class="btn primary run-mode-download" href="downloads/E06_MetaDrive_Notebook_V2.0.ipynb" download>下载标准 Notebook</a>
-          <pre class="command">!pip install metadrive-simulator==0.4.3 gymnasium==0.29.1 stable-baselines3==2.9.2</pre>
-          <p class="run-hint">若依赖版本已匹配，不必重复安装。Kaggle 无头环境无法采集 3D 视频时，将 <code>GENERATE_REPLAY = False</code>。</p>
+          <p class="run-hint">教学资源包：<a class="run-mode-resource-link" href="downloads/E06_MetaDrive_Teaching_Assets.zip" download>下载 ZIP 并上传为 Dataset</a>。Kaggle 无图形界面时，将 <code>GENERATE_REPLAY = False</code>，或关闭 <code>CAPTURE_3D</code> / <code>CAPTURE_TOPDOWN</code>；真实 3D 视频采集建议在本地 WSLg 环境完成。</p>
         </div>
       </div>
-      <div class="run-bottom-note">首次运行建议选择 quick（200 次 update）检查环境；standard（800 次）为完整教学配置，deep（2,000 次）用于扩展。网页 02 已提供真实仿真回放，只观察驾驶过程时无需重新训练。Kaggle 完整训练与 3D 视频采集仍应先做环境冒烟测试。</div>
+      <div class="run-bottom-note">训练规模：<strong>quick</strong>（200 次 update，首次检查环境） · <strong>standard</strong>（800 次 update / 204,800 个环境步，标准教学配置） · <strong>deep</strong>（2,000 次 update，扩展实验）。Kaggle 的完整训练与 3D 视频采集尚未完成端到端验收；网页 02 已提供真实仿真回放。</div>
     </article>
   </div>
 </section>

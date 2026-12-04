@@ -161,7 +161,11 @@ def main() -> None:
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(path, target)
 
+    package_download = APP / "downloads/E06_MetaDrive_Teaching_Assets.zip"
+    shutil.copy2(PACKAGE, package_download)
+
     print("E06 V2.0 teaching assets staged and SHA256 verified.")
+    print("Download package:", package_download)
     print("Episodes:", len(episodes), "· seeds:", ", ".join(str(x) for x in sorted(REQUIRED_SEEDS)))
     print("Notebook:", APP / "downloads/E06_MetaDrive_Notebook_V2.0.ipynb")
     print("Public assets contain no PPO checkpoint or historical baseline comparison.")
