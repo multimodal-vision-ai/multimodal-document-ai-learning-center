@@ -8,6 +8,7 @@ import socketserver
 import threading
 import shutil
 import argparse
+import re
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
@@ -18,6 +19,70 @@ APP = "/resources/course-labs/intelligent-perception/e06-app/index.html"
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    """Serve MP4 byte ranges so Chromium can seek just like the public CDN."""
+
+    def send_head(self):
+        self._range_length = None
+        range_header = self.headers.get("Range")
+        if range_header and self.path.lower().endswith(".mp4"):
+            path = self.translate_path(self.path)
+            try:
+                stream = open(path, "rb")
+            except OSError:
+                self.send_error(404, "File not found")
+                return None
+            size = os.fstat(stream.fileno()).st_size
+            match = re.fullmatch(r"bytes=(\d*)-(\d*)", range_header.strip())
+            if not match:
+                stream.close()
+                self.send_response(416)
+                self.send_header("Content-Range", f"bytes */{size}")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return None
+            first, last = match.groups()
+            if first == "":
+                suffix = int(last or 0)
+                start, end = max(size - suffix, 0), size - 1
+            else:
+                start = int(first)
+                end = int(last) if last else size - 1
+            if start >= size or end < start:
+                stream.close()
+                self.send_response(416)
+                self.send_header("Content-Range", f"bytes */{size}")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return None
+            end = min(end, size - 1)
+            self._range_length = end - start + 1
+            stream.seek(start)
+            self.send_response(206)
+            self.send_header("Content-Type", self.guess_type(path))
+            self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+            self.send_header("Content-Length", str(self._range_length))
+            self.send_header("Accept-Ranges", "bytes")
+            self.send_header("Last-Modified", self.date_time_string(os.fstat(stream.fileno()).st_mtime))
+            self.end_headers()
+            return stream
+        return super().send_head()
+
+    def end_headers(self):
+        if self.path.lower().endswith(".mp4") and not self.headers.get("Range"):
+            self.send_header("Accept-Ranges", "bytes")
+        super().end_headers()
+
+    def copyfile(self, source, outputfile):
+        remaining = getattr(self, "_range_length", None)
+        if remaining is None:
+            return super().copyfile(source, outputfile)
+        while remaining > 0:
+            chunk = source.read(min(64 * 1024, remaining))
+            if not chunk:
+                break
+            outputfile.write(chunk)
+            remaining -= len(chunk)
+
     def log_message(self, *_args):
         pass
 
