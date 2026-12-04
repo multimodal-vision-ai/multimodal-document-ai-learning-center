@@ -50,7 +50,7 @@ def main() -> None:
             assert "Canny" in page.locator("#cells > .chapter.active h2").inner_text()
             assert page.locator("#cells > p.mvai-status").count() == 0, "Notebook loading placeholder should be removed after render"
             assert page.locator("#notebook-preparation").is_visible()
-            assert page.locator("#notebook-preparation details").evaluate("(d) => d.open") is False
+            assert page.locator("#notebook-preparation > details.mvai-context-details").evaluate("(d) => d.open") is False
             page.locator("#notebook-preparation summary").click()
             assert "Hough 候选线段不是人工 Ground Truth" in page.locator("#notebook-preparation-content").inner_text()
             assert page.locator("#notebook-summary").is_visible()
