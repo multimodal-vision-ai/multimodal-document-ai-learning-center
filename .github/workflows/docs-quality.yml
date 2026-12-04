@@ -5,6 +5,7 @@ on:
     branches: [dev, main]
     paths:
       - "docs/**"
+      - "project-notes/**"
       - "hf-spaces/mvai-doctags-webgpu/**"
       - "scripts/kaggle/*doctags*"
       - "mkdocs.yml"
@@ -110,4 +111,5 @@ jobs:
             --exclude "^https://www[.]sciencedirect[.]com/science/article/pii/S1566253525006955$"
             --exclude "^file:///.*?/docs/resources/course-labs/intelligent-perception/(images|downloads)/"
             "docs/**/*.md"
+            "project-notes/**/*.md"
           fail: true
