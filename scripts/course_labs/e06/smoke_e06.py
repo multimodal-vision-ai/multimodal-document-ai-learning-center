@@ -136,10 +136,10 @@ def main() -> None:
             assert page.locator("#lesson-state-action .lesson-channel-cell").count() == 5
             assert page.locator("#lesson-evaluation .lesson-evaluation-metric").count() == 3
             assert page.locator("#lesson-delivery .lesson-asset-item").count() == 4
-            assert "7 个单元格" in page.locator("#lesson-setup .lesson-notebook-details summary").inner_text()
-            page.locator("#lesson-setup .lesson-notebook-details summary").click()
+            assert "7 个单元格" in page.locator("#lesson-setup details.lesson-notebook-details > summary").inner_text()
+            page.locator("#lesson-setup details.lesson-notebook-details > summary").click()
             assert page.locator("#lesson-setup .nb-cell").count() == 7
-            page.locator("#lesson-setup .lesson-notebook-details summary").click()
+            page.locator("#lesson-setup details.lesson-notebook-details > summary").click()
             cell_indices = page.locator(".nb-cell").evaluate_all("(els) => els.map(el => Number(el.dataset.cell))")
             assert sorted(cell_indices) == list(range(55)), f"Notebook cells must appear exactly once and in full: {cell_indices}"
             assert page.locator("#notebook-toc").count() == 0, "E05-style lesson cards should not retain the long sticky TOC column"
