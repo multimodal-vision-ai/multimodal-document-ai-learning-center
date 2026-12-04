@@ -73,5 +73,22 @@ body.course-ui .mvai-run-mode h3{font-size:15px;margin:0 0 9px}
 body.course-ui .mvai-run-mode p,body.course-ui .mvai-run-mode li{font-size:12px;line-height:1.85;color:#587287}
 body.course-ui .mvai-run-mode pre{background:#f3f6f9;border:1px solid #e1e9f0;border-radius:8px;padding:13px;font-size:11px;white-space:pre-wrap;overflow:auto}
 body.course-ui footer{padding:18px;color:#8192a2;border-top:1px solid var(--mvai-line);background:#fff;font-size:11px;text-align:center}
+
+/* E02: separate preparation and wrap-up from the exploration-only sidebar. */
+body.course-ui .mvai-notebook-preparation{margin:0 0 14px;min-width:0}
+body.course-ui .mvai-context-details{border:1px solid var(--mvai-line);border-radius:10px;background:#fff;overflow:hidden}
+body.course-ui .mvai-context-details>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;cursor:pointer;list-style:none;color:#355b78;font-size:12px;font-weight:800}
+body.course-ui .mvai-context-details>summary::-webkit-details-marker{display:none}
+body.course-ui .mvai-context-details>summary small{color:#7a8fa1;font-size:10px;font-weight:600}
+body.course-ui .mvai-context-details[open]>summary{border-bottom:1px solid var(--mvai-line);background:#f8fafc}
+body.course-ui .mvai-context-content{padding:13px 16px;min-width:0}
+body.course-ui .mvai-context-content .md h2{font-size:15px;line-height:1.5;margin:2px 0 7px}
+body.course-ui .mvai-context-content .md p{font-size:12px;line-height:1.8;color:#587287;margin:5px 0}
+body.course-ui .mvai-context-content .code-cell{margin:10px 0;border:1px solid #dfe7ed;border-radius:8px;overflow:hidden}
+body.course-ui .mvai-context-content .code-cell summary{padding:9px 12px;background:#f4f7fa;cursor:pointer;font-size:11px;color:#45657e}
+body.course-ui .mvai-context-content pre{max-width:100%;overflow:auto;white-space:pre-wrap}
+body.course-ui .mvai-notebook-summary{margin:16px 0 0;padding:16px 19px;border:1px solid var(--mvai-line);border-radius:11px;background:#fff}
+body.course-ui .mvai-notebook-summary h2{margin:0 0 8px;font-size:16px;color:#29475e}
+body.course-ui .mvai-notebook-summary .mvai-context-content{padding:0}
 @media(max-width:900px){body.course-ui .hero-inner{grid-template-columns:1fr;gap:18px}body.course-ui .hero-inner>img,body.course-ui .hero-img{max-width:560px}body.course-ui .mvai-notebook-layout,body.course-ui .mvai-experiment-layout{grid-template-columns:1fr}body.course-ui .mvai-experiment-preview{grid-template-columns:1fr}body.course-ui .mvai-experiment-preview-media{max-width:620px}}
 @media(max-width:680px){body.course-ui .hero{padding:23px 16px}body.course-ui .hero-inner>img,body.course-ui .hero-img{width:100%}body.course-ui nav.tabs,body.course-ui .mode-tabs,body.course-ui .learning-tabs{padding:0 8px;overflow-x:auto;flex-wrap:nowrap}body.course-ui .mode-tabs button,body.course-ui .learning-tabs a,body.course-ui nav.tabs>a,body.course-ui nav.tabs>button{white-space:nowrap;padding:13px 11px;font-size:12px}body.course-ui main{padding:16px 10px 42px}body.course-ui .mvai-study-intro{padding:14px 12px}body.course-ui .mvai-study-actions{width:100%;justify-content:flex-start}body.course-ui .mvai-notebook-preview{padding:14px 12px}body.course-ui .mvai-notebook-preview .chapter .grid{grid-template-columns:1fr}body.course-ui .mvai-experiment-preview{padding:17px 14px}body.course-ui .mvai-run-modes{grid-template-columns:1fr;gap:18px}}

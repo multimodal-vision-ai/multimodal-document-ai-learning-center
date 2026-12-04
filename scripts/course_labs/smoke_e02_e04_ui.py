@@ -41,8 +41,23 @@ def main() -> None:
             page.wait_for_function("document.querySelector('#status')?.textContent.includes('真实执行后的 Notebook 教学内容')", timeout=60000)
             assert page.locator("h1#title").inner_text() == "E02 · 传统车道线检测"
             page.wait_for_function("() => { const i=document.querySelector('#hero-img'); return i && i.complete && i.naturalWidth>100; }", timeout=15000)
-            assert page.locator("#toc [data-chapter-id]").count() >= 5
+            assert page.locator("#toc [data-chapter-id]").count() == 6
+            nav_labels = page.locator("#toc [data-chapter-id] strong").all_text_contents()
+            assert "Canny" in nav_labels[0] and "连续视频" in nav_labels[-1], nav_labels
+            assert not any(any(term in label for term in ("E02", "环境与素材", "总结")) for label in nav_labels), nav_labels
+            assert page.locator("#cells > .chapter").count() == 6
             assert page.locator("#cells > .chapter.active").count() == 1
+            assert "Canny" in page.locator("#cells > .chapter.active h2").inner_text()
+            assert page.locator("#cells > p.mvai-status").count() == 0, "Notebook loading placeholder should be removed after render"
+            assert page.locator("#notebook-preparation").is_visible()
+            assert page.locator("#notebook-preparation details").evaluate("(d) => d.open") is False
+            page.locator("#notebook-preparation summary").click()
+            assert "Hough 候选线段不是人工 Ground Truth" in page.locator("#notebook-preparation-content").inner_text()
+            assert page.locator("#notebook-summary").is_visible()
+            assert "选择一个失败案例" in page.locator("#notebook-summary-content").inner_text()
+            page.locator("#toc [data-chapter-id]").last.click()
+            assert "06 · 连续视频" in page.locator("#cells > .chapter.active h2").inner_text()
+            assert page.locator("#cells > .chapter.active #video-processed").count() == 1
             # Choose a unit that contains executable code before testing the compact toggle.
             nav_count = page.locator("#toc [data-chapter-id]").count()
             chosen = False
