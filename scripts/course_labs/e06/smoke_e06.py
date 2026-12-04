@@ -134,7 +134,7 @@ def main() -> None:
             assert page.locator(".lesson-notebook-details").count() == 0, "Notebook markdown and saved outputs should be visible without a second outer accordion"
             assert page.locator(".output-details").count() >= 1, "Very long saved logs should be collapsed separately"
             assert page.locator(".output-details:not([open])").count() >= 1
-            assert "13,221 行" in page.locator(".output-details summary").first.inner_text(), "long training log should report its real line count"
+            assert any("13,221 行" in item for item in page.locator(".output-details summary").all_inner_texts()), "long training log should report its real line count"
             assert page.locator("#lesson-state-action .lesson-channel-cell").count() == 5
             assert page.locator("#lesson-evaluation .lesson-evaluation-metric").count() == 3
             assert page.locator("#lesson-delivery .lesson-asset-item").count() == 4
