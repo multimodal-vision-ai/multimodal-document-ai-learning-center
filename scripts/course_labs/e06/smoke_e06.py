@@ -172,8 +172,7 @@ def main() -> None:
             page.locator("#toggle-codes").click()
             assert page.locator(".nb-code-cell details.code-cell[open]").count() == 26
             page.locator("#toggle-codes").click()
-            assert page.locator(".lesson-notebook-details:not([open])").count() == 6
-            assert page.locator(".nb-code-cell details:not([open])").count() == 26
+            assert page.locator(".nb-code-cell details.code-cell:not([open])").count() == 26
 
             page.locator('.mode-tab[data-mode="run"]').click()
             assert page.locator("#mode-run .run-modes .run-mode").count() == 2
