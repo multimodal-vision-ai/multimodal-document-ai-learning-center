@@ -120,29 +120,138 @@ main{max-width:1380px;margin:0 auto;padding:26px clamp(18px,3vw,46px) 65px}
 .video-result video{display:block;width:100%;max-width:1040px;aspect-ratio:32/9;border-radius:8px;background:#111}
 .video-result a{font-size:12px;font-weight:700}
 @media(max-width:600px){.meta-pop{width:min(350px,84vw)}}
+
+/* E02 V2.1 · E06-aligned compact learning layout */
+.hero{padding:34px clamp(18px,4vw,64px) 28px}
+.hero-inner{max-width:1260px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:35px;align-items:center}
+.hero-copy{min-width:0}.hero h1{font-size:clamp(26px,3.2vw,38px);line-height:1.25;margin:8px 0 10px}
+.hero p{max-width:900px;color:#526a7d;font-size:14px;line-height:1.8;margin:0 0 17px}
+.hero-media{margin:0;min-width:0}.hero-img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border:1px solid #dce5ee;border-radius:12px;box-shadow:0 6px 15px #233e5b13}
+.edition-label{font-size:10px;letter-spacing:0;color:#71869a;margin-left:6px}
+.hero-cta{display:inline-flex;align-items:center;justify-content:center;border-radius:7px;background:#1767ac;color:#fff!important;padding:9px 14px;font-size:12px;font-weight:800;text-decoration:none}
+.tabs{position:sticky;top:0;z-index:30}
+main{max-width:1380px;margin:0 auto;padding:26px clamp(18px,3vw,46px) 65px}
+.study-page,.interactive-page{max-width:100%;min-width:0}
+.study-intro,.interactive-page .notice{background:#fff;border:1px solid #dfe7ed;border-radius:12px;padding:18px 22px;margin:0 0 16px}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+.section-head h2{font-size:19px;line-height:1.4;margin:2px 0 5px}
+.section-head .sub{font-size:12px;line-height:1.7;max-width:760px;margin:0}
+.study-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap}
+.study-actions .btn{font-size:11px;padding:7px 10px}
+.study-intro .notice,.notice{padding:8px 10px;margin:9px 0;font-size:11px;line-height:1.65}
+#notebook-status{font-size:10px;color:#687d8e;margin:6px 2px 0}
+.notebook-lesson-layout{display:grid;grid-template-columns:minmax(235px,285px) minmax(0,1fr);gap:16px;align-items:stretch;margin:16px 0}
+.notebook-lesson-nav{display:flex;flex-direction:column;gap:8px;min-width:0;position:static;max-height:none;overflow:visible;padding:0;border:0;background:transparent}
+.notebook-lesson-nav h3{display:none}
+.lesson-nav-item,.experiment-nav-item{display:grid;grid-template-columns:38px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;width:100%;min-height:66px;padding:10px 12px;text-align:left;border:1px solid #dfe7ed;border-radius:9px;background:#fff;color:#23445a;cursor:pointer}
+.lesson-nav-item>span,.experiment-nav-item>span{grid-row:1 / span 2;display:grid;place-items:center;width:34px;height:34px;border-radius:8px;background:#eaf3fa;color:#1767ac;font-size:12px;font-weight:850}
+.lesson-nav-item strong,.experiment-nav-item strong{font-size:12px;line-height:1.4}
+.lesson-nav-item small,.experiment-nav-item small{font-size:10px;line-height:1.4;color:#60798a}
+.lesson-nav-item:hover,.experiment-nav-item:hover{border-color:#9bbbd2}
+.lesson-nav-item.active,.experiment-nav-item.active{border-color:#1767ac;background:#f1f7fb;box-shadow:inset 3px 0 0 #1767ac}
+.notebook-lesson-preview,.experiment-preview{min-width:0;min-height:100%;padding:20px 22px;border:1px solid #dfe7ed;border-radius:12px;background:#fff}
+#cells .chapter{display:none;margin:0;padding:0;border:0;box-shadow:none;background:transparent}
+#cells .chapter.active{display:block}
+#cells .chapter .md{font-size:13px;line-height:1.9}
+#cells .chapter .md h1{font-size:22px}
+#cells .chapter .md h2{font-size:18px}
+#cells .chapter .md h3{font-size:14px}
+#cells .chapter .nb-figure{max-width:100%}
+#cells .chapter .nb-figure img{max-width:100%;height:auto}
+#cells .chapter .code-cell{margin:12px 0}
+.experiment-layout{display:grid;grid-template-columns:minmax(235px,285px) minmax(0,1fr);gap:16px;align-items:stretch;margin:16px 0}
+.experiment-sidebar{display:flex;flex-direction:column;gap:8px;min-width:0}
+.experiment-preview{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(260px,.95fr);align-items:center;gap:22px;min-width:0;padding:22px}
+.experiment-preview-copy{min-width:0}.experiment-preview-copy h3{font-size:21px;line-height:1.35;margin:10px 0 12px}
+.experiment-preview-description{font-size:14px;color:#425f73;line-height:1.75}
+.experiment-preview-focus{margin:16px 0;padding:11px 13px;background:#edf4fa;border-left:3px solid #83a8c9;font-size:13px;color:#36556c}
+.experiment-preview-media{min-width:0;margin:0}.experiment-preview-media img{width:100%;max-height:310px;aspect-ratio:16/9;object-fit:contain;border-radius:7px;display:block}
+.experiment-preview-media figcaption{font-size:11px;color:#617487;text-align:center;margin-top:8px}
+@media(max-width:900px){.hero-inner{grid-template-columns:1fr}.hero-img{max-width:560px}.notebook-lesson-layout,.experiment-layout{grid-template-columns:1fr}.notebook-lesson-nav,.experiment-sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.notebook-lesson-preview,.experiment-preview{grid-template-columns:1fr}.experiment-preview-media img{max-height:250px}}
+@media(max-width:520px){.hero{padding:23px 18px}.tabs{padding:0 10px;overflow:auto}.tabs a{padding:15px 11px;white-space:nowrap}main{padding:18px 12px}.study-intro,.notebook-lesson-preview,.experiment-preview{padding:15px}.notebook-lesson-nav,.experiment-sidebar{grid-template-columns:1fr}.study-actions{justify-content:flex-start}}
+
 </style></head>
 <body>
 <header><strong>MVAI Learning Center / 智能感知与自动驾驶技术</strong><a href="./index.html">返回课程首页</a></header>
-<section class="hero"><div class="hero-inner"><div><div class="eyebrow">ONE NOTEBOOK · THREE LEARNING WAYS</div><h1 id="title">Notebook 在线学习</h1><p id="hero-desc">阅读实验讲解、Python 源码和真实运行结果；修改参数时可使用浏览器演示，也可下载同一份 Notebook 在本地或 Kaggle 运行。</p></div><img class="hero-img" id="hero-img" src="images/01_solidWhiteRight_straight_white.jpg" alt="真实道路视频截图"></div></section>
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <div class="eyebrow">ONE NOTEBOOK · THREE LEARNING WAYS <span class="edition-label">正式教学版</span></div>
+      <h1 id="title">E02 · 传统车道线检测</h1>
+      <p id="hero-desc">从真实道路图像出发，理解 Canny、ROI、Hough 与左右候选线筛选。</p>
+      <a class="hero-cta" id="hero-interact" href="#interactive">进入浏览器交互实验</a>
+    </div>
+    <figure class="hero-media">
+      <img class="hero-img" id="hero-img" src="covers/e02.png" alt="E02 Hough 候选车道线检测结果" loading="eager">
+    </figure>
+  </div>
+</section>
 <nav class="tabs" aria-label="三种学习方式"><a class="active" href="#notebook">01 · 在线学习 Notebook</a><a id="interactTab" href="interactive/index.html?lab=e02&amp;single=1">02 · 浏览器交互实验</a><a id="downloadTab" href="downloads/MVAI_E01_E02_Labs.zip">03 · 本地 / Kaggle 运行</a></nav>
 <main id="notebook">
 <section class="mode-section active" id="mode-study">
-<div class="bar">
-<div class="meta-info" id="meta-info">
-  <button type="button" class="meta-btn" id="meta-toggle" aria-label="查看 Notebook 信息" aria-haspopup="true" aria-expanded="false" title="查看实验说明与运行统计">i</button>
-  <div class="meta-pop" id="meta-pop" hidden role="tooltip">
-    <p class="small-title">Notebook 运行信息</p>
-    <p id="status">读取 Notebook 中…</p>
-    <p>图像由 Python/OpenCV Notebook 实际执行后生成。本网页用于阅读和观看结果，不在浏览器执行 Python；点击代码标题可展开源码。</p>
-    <p>5 项探索实验 · 9 张道路图片 · 可下载至本地或 Kaggle 运行。</p>
+<div class="study-page">
+  <article class="card study-intro">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">01 · ONLINE NOTEBOOK</p>
+        <h2>在线学习：传统车道线检测</h2>
+        <p class="sub">按原 Notebook 教学顺序选择学习单元，查看算法讲解、Python 源码及真实运行结果。完整内容保留，默认只展示当前单元。</p>
+      </div>
+      <div class="study-actions">
+        <div class="meta-info" id="meta-info">
+          <button type="button" class="meta-btn" id="meta-toggle" aria-label="查看 Notebook 信息" aria-haspopup="true" aria-expanded="false" title="查看实验说明与运行统计">i</button>
+          <div class="meta-pop" id="meta-pop" hidden role="tooltip">
+            <p class="small-title">Notebook 运行信息</p>
+            <p id="status">读取 Notebook 中…</p>
+            <p>图像由 Python/OpenCV Notebook 实际执行后生成。本网页用于阅读和观看结果，不在浏览器执行 Python；点击代码标题可展开源码。</p>
+            <p>5 项探索实验 · 9 张道路图片 · 可下载至本地或 Kaggle 运行。</p>
+          </div>
+        </div>
+        <button class="btn" type="button" id="toggle-codes" aria-expanded="false">展开全部代码</button>
+        <a class="btn" id="interact" href="interactive/index.html?lab=e02&amp;single=1">在线交互</a>
+        <a class="btn primary" id="download" href="downloads/E02_Lane_Detection_V2.0.ipynb" download>下载标准 Notebook</a>
+      </div>
+    </div>
+    <div class="notice">默认展示当前教学单元。选择左侧单元可切换学习内容；展开代码可查看原始 Python 源码，实际运行图像和输出保持原样。</div>
+    <p id="notebook-status" class="sub" aria-live="polite">正在读取标准 Notebook…</p>
+  </article>
+  <div class="notebook-lesson-layout">
+    <nav class="book-toc notebook-lesson-nav" id="toc" role="tablist" aria-label="Notebook 教学单元">
+      <div class="card"><p class="sub">正在读取 Notebook 教学单元…</p></div>
+    </nav>
+    <section id="cells" class="notebook-lesson-preview" aria-live="polite"></section>
   </div>
-</div><div><button type="button" class="button light" id="toggle-codes">展开全部代码</button> <a class="button light" id="interact" href="interactive/index.html?lab=e02&amp;single=1">在线交互</a> <a class="button" id="download" href="downloads/E02_Lane_Detection_V2.0.ipynb" download>下载 .ipynb</a></div></div>
-
-<div class="book-layout"><aside class="book-toc"><h3>NOTEBOOK 章节</h3><div id="toc"></div></aside><div id="cells"></div></div>
+</div>
 </section>
 <section class="mode-section" id="mode-interactive">
-<div class="lab-actions"><div><h2>E02 · 传统车道线检测 · 浏览器交互实验</h2><p>修改参数后直接观察道路图像与中间结果，无需安装 Python。</p></div><a class="button" href="interactive/index.html?lab=e02&amp;single=1" target="_blank" rel="noopener">新窗口打开交互实验</a></div>
-<iframe class="lab-frame" id="lab-frame" data-lab="e02" title="E02 · 传统车道线检测 参数交互实验" loading="lazy" src="interactive/index.html?lab=e02&amp;single=1&amp;embed=1"></iframe>
+<div class="interactive-page">
+  <div class="section-head">
+    <div><p class="eyebrow">02 · BROWSER INTERACTIVE</p><h2>浏览器交互实验</h2><p class="sub">五项独立探索任务。修改 Canny、ROI、Hough 与几何筛选参数，观察真实道路图像和中间结果变化。</p></div>
+  </div>
+  <div class="notice">选择左侧实验查看教学重点与代表性画面，再进入原有浏览器交互页面。原有算法、参数和素材保持不变。</div>
+  <div class="experiment-layout" aria-label="E02 五项浏览器交互实验">
+    <div class="experiment-sidebar" id="e02ExperimentNav" role="tablist" aria-label="选择 E02 交互实验">
+      <button type="button" class="experiment-nav-item active" role="tab" data-lab-exp="canny" aria-selected="true"><span>01</span><strong>Canny 边缘检测</strong><small>阈值变化 · 边缘提取</small></button>
+      <button type="button" class="experiment-nav-item" role="tab" data-lab-exp="roi" aria-selected="false"><span>02</span><strong>ROI 感兴趣区域</strong><small>梯形区域 · 背景干扰</small></button>
+      <button type="button" class="experiment-nav-item" role="tab" data-lab-exp="hough" aria-selected="false"><span>03</span><strong>Hough 候选线</strong><small>投票阈值 · 线段筛选</small></button>
+      <button type="button" class="experiment-nav-item" role="tab" data-lab-exp="fit" aria-selected="false"><span>04</span><strong>左右边界几何拟合</strong><small>斜率筛选 · 候选分类</small></button>
+      <button type="button" class="experiment-nav-item" role="tab" data-lab-exp="generalization" aria-selected="false"><span>05</span><strong>固定参数九图泛化</strong><small>多场景比较 · 失败分析</small></button>
+    </div>
+    <section class="experiment-preview" role="tabpanel" aria-live="polite">
+      <div class="experiment-preview-copy">
+        <p class="eyebrow">当前实验 · <span id="e02PreviewNumber">01</span></p>
+        <h3 id="e02PreviewTitle">Canny 边缘检测</h3>
+        <p id="e02PreviewDescription" class="experiment-preview-description">调整 Canny 低阈值和高阈值，观察边缘数量与车道线细节的变化。</p>
+        <p class="experiment-preview-focus"><strong>本实验重点：</strong><span id="e02PreviewFocus">低阈值会增加边缘数量，但其中多少是真实车道标线？</span></p>
+        <a class="btn primary" id="e02PreviewOpen" href="interactive/index.html?lab=e02&amp;single=1&amp;exp=canny" target="_blank" rel="noopener">进入本实验</a>
+      </div>
+      <figure class="experiment-preview-media">
+        <img id="e02PreviewImage" src="images/01_solidWhiteRight_straight_white.jpg" alt="直道道路图像，用于 Canny 边缘检测实验" loading="eager">
+        <figcaption id="e02PreviewCaption">真实直道素材 · Canny 边缘提取</figcaption>
+      </figure>
+    </section>
+  </div>
+</div>
 </section>
 <section class="mode-section" id="mode-practice">
 <div class="way-sub">下载标准 Notebook · 本地与云端使用同一份文件</div>
@@ -187,15 +296,6 @@ document.getElementById("interact").href="interactive/index.html?lab="+lab+"&sin
 document.getElementById("interactTab").href="interactive/index.html?lab="+lab+"&single=1";
 document.getElementById("downloadTab").href="#practice";
 document.getElementById("interactTab").href="#interactive";
-const embeddedLessonFrame=document.getElementById("lab-frame");
-embeddedLessonFrame.addEventListener("load",()=>{
-  try{
-    const doc=embeddedLessonFrame.contentDocument;
-    const resize=()=>{if(doc&&doc.body){const height=Math.max(660,doc.body.scrollHeight+12);if(Math.abs(embeddedLessonFrame.clientHeight-height)>16)embeddedLessonFrame.style.height=height+"px";}};
-    resize();
-    if(typeof ResizeObserver!=="undefined")new ResizeObserver(resize).observe(doc.body);
-  }catch(e){console.warn("Embedded lab autosize unavailable",e);}
-});
 const tabStudy=document.querySelector(".tabs a.active");
 const modes={study:"mode-study",interactive:"mode-interactive",practice:"mode-practice"};
 function selectMode(mode){
@@ -204,6 +304,29 @@ function selectMode(mode){
 }
 for(const [node,mode] of [[tabStudy,"study"],[document.getElementById("interactTab"),"interactive"],[document.getElementById("downloadTab"),"practice"]])node.addEventListener("click",e=>{e.preventDefault();selectMode(mode);});
 if(location.hash==="#practice")selectMode("practice");else if(location.hash==="#interactive")selectMode("interactive");
+document.getElementById("hero-interact").addEventListener("click",e=>{e.preventDefault();selectMode("interactive");});
+const e02Labs=[
+ {id:"canny",title:"Canny 边缘检测",description:"调整 Canny 低阈值和高阈值，观察边缘数量与车道线细节的变化。",focus:"低阈值会增加边缘数量，但其中多少是真实车道标线？",image:"images/01_solidWhiteRight_straight_white.jpg",alt:"直道道路图像，用于 Canny 边缘检测实验",caption:"真实直道素材 · Canny 边缘提取"},
+ {id:"roi",title:"ROI 感兴趣区域",description:"调整梯形顶边位置，比较远处车道线保留与路外背景干扰。",focus:"ROI 过大引入背景，过小丢失远处车道线；换成弯道时会怎样？",image:"images/03_project_curve_intro.jpg",alt:"弯道道路图像，用于 ROI 感兴趣区域实验",caption:"真实弯道素材 · ROI 区域筛选"},
+ {id:"hough",title:"Hough 候选线",description:"改变投票阈值、最小线长和间隙长度，观察候选线段数量与位置。",focus:"更高的投票阈值会减少候选线，但不自动提高车道线准确率。",image:"covers/e02.png",alt:"Hough 候选车道线可视化结果",caption:"Hough 候选线 · 已审核教学封面"},
+ {id:"fit",title:"左右边界几何拟合",description:"根据线段斜率与画面底部交点筛选左右候选线，比较几何规则的作用。",focus:"几何上合理的候选直线不一定是真实车道线；车辆边缘为什么容易误判？",image:"images/07_harder_curve_motorcycle.jpg",alt:"急弯与摩托车道路场景",caption:"复杂弯道素材 · 左右候选边界筛选"},
+ {id:"generalization",title:"固定参数九图泛化",description:"使用同一组参数处理九张道路图片，比较直道、弯道、车辆干扰、树影与强光。",focus:"固定参数能否跨场景使用？请寻找弯道、阴影和车辆干扰下的失败原因。",image:"images/09_harder_curve_shadow.jpg",alt:"复杂弯道与树影道路场景",caption:"复杂道路素材 · 九图泛化比较"}
+];
+function selectE02Lab(id){
+ const item=e02Labs.find(x=>x.id===id)||e02Labs[0];
+ document.querySelectorAll("[data-lab-exp]").forEach(button=>{
+  const active=button.dataset.labExp===item.id;button.classList.toggle("active",active);button.setAttribute("aria-selected",String(active));
+ });
+ document.getElementById("e02PreviewNumber").textContent=String(e02Labs.indexOf(item)+1).padStart(2,"0");
+ document.getElementById("e02PreviewTitle").textContent=item.title;
+ document.getElementById("e02PreviewDescription").textContent=item.description;
+ document.getElementById("e02PreviewFocus").textContent=item.focus;
+ const img=document.getElementById("e02PreviewImage");img.src=item.image;img.alt=item.alt;
+ document.getElementById("e02PreviewCaption").textContent=item.caption;
+ document.getElementById("e02PreviewOpen").href="interactive/index.html?lab=e02&single=1&exp="+item.id;
+}
+document.querySelectorAll("[data-lab-exp]").forEach(button=>button.addEventListener("click",()=>selectE02Lab(button.dataset.labExp)));
+selectE02Lab("canny");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function markdown(s){
  return s.split(/\r?\n/).map(line=>{
@@ -232,12 +355,24 @@ infoBox.addEventListener("focusout",()=>{if(!metaPinned)setTimeout(()=>{if(!info
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){metaPinned=false;displayMeta(false)}});
 document.addEventListener("click",e=>{if(!infoBox.contains(e.target)){metaPinned=false;displayMeta(false)}});
 
-function createChapter(source,label){
-  chapterName=label;const a=document.createElement("article");a.className="chapter";a.id="chapter-"+(++chapterCount);
-  const md=document.createElement("div");md.className="md";md.innerHTML=markdown(source);a.append(md);target.append(a);
-  const link=document.createElement("a");link.href="#"+a.id;link.textContent=label;toc.append(link);current=a;
+function selectChapter(id){
+  document.querySelectorAll("#cells .chapter").forEach(node=>node.classList.toggle("active",node.id===id));
+  document.querySelectorAll("#toc .lesson-nav-item").forEach(button=>{
+    const active=button.dataset.chapter===id;
+    button.classList.toggle("active",active);
+    button.setAttribute("aria-selected",String(active));
+  });
 }
-function renderCell(cell){
+function createChapter(source,label){
+  chapterName=label;chapterCount++;
+  const a=document.createElement("article");a.className="chapter"+(chapterCount===1?" active":"");a.id="chapter-"+chapterCount;
+  const md=document.createElement("div");md.className="md";md.innerHTML=markdown(source);a.append(md);target.append(a);
+  const button=document.createElement("button");button.type="button";button.className="lesson-nav-item"+(chapterCount===1?" active":"");button.dataset.chapter=a.id;button.setAttribute("role","tab");button.setAttribute("aria-selected",String(chapterCount===1));
+  const number=document.createElement("span");number.textContent=String(chapterCount).padStart(2,"0");
+  const title=document.createElement("strong");title.textContent=label;
+  const description=document.createElement("small");description.textContent=(source.split(/\r?\n/).find(line=>line.trim()&&!/^#+\s/.test(line))||"查看本单元讲解、代码与运行结果").slice(0,58);
+  button.append(number,title,description);button.addEventListener("click",()=>selectChapter(a.id));toc.append(button);current=a;
+}function renderCell(cell){
   const source=Array.isArray(cell.source)?cell.source.join(""):(cell.source||"");
   if(cell.cell_type==="markdown"){
     const m=source.match(/(?:^|\n)#{1,2}\s+([^\n]+)/);
@@ -268,6 +403,7 @@ function renderCell(cell){
 }
 function reportFailure(message){
   document.getElementById("status").textContent="Notebook 结果加载失败";
+  document.getElementById("notebook-status").textContent="Notebook 加载失败："+message;
   const box=document.createElement("div");box.className="status-error";box.textContent="未能加载真实运行结果："+message;target.prepend(box);
 }
 document.getElementById("toggle-codes").onclick=function(){
@@ -317,6 +453,7 @@ fetch("downloads/"+name+"?online_reader=v2-20261122",{cache:"no-store"})
   nb.cells.forEach(renderCell);
   appendVideoOutput();
   document.getElementById("status").textContent="真实执行后的 Notebook 教学内容 · "+chapterCount+" 章节 · "+codeCount+" 个 Python 代码单元 · "+imageCount+" 组运行图像";
+  document.getElementById("notebook-status").textContent="已加载 "+chapterCount+" 个教学单元 · "+codeCount+" 个 Python 代码单元 · "+imageCount+" 组真实运行图像";
 }).catch(e=>reportFailure(e.message));
 
 })();
