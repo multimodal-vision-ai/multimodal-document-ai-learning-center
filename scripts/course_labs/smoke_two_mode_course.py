@@ -194,7 +194,13 @@ def main() -> None:
                             assert page.locator("#comparison").is_visible()
                         elif module == 5:
                             assert page.locator("#videoPanel").is_visible()
-                            page.wait_for_function("document.querySelector('#video') && document.querySelector('#video').readyState >= 1", timeout=60000)
+                            # GitHub's headless Chromium may not include an H.264 decoder.
+                            # loadVideo() validates the MP4 ftyp signature before assigning
+                            # the fetched teaching clip to a local Blob URL.
+                            page.wait_for_function(
+                                "document.querySelector('#video') && document.querySelector('#video').dataset.scene === 'A' && document.querySelector('#video').src.startsWith('blob:')",
+                                timeout=60000,
+                            )
 
                 elif lesson == "e05":
                     assert page.locator('.lab-card[href*="06-video-compare.html"]').count() == 1
