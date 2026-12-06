@@ -2,6 +2,7 @@ import {ROAD,iou,suppress,restore,createDetector} from './e04-core.mjs';
 const $=id=>document.getElementById(id);
 const names='person,bicycle,car,motorcycle,airplane,bus,train,truck,boat,traffic light,fire hydrant,stop sign,parking meter,bench,bird,cat,dog,horse,sheep,cow,elephant,bear,zebra,giraffe,backpack,umbrella,handbag,tie,suitcase,frisbee,skis,snowboard,sports ball,kite,baseball bat,baseball glove,skateboard,surfboard,tennis racket,bottle,wine glass,cup,fork,knife,spoon,bowl,banana,apple,sandwich,orange,broccoli,carrot,hot dog,pizza,donut,cake,chair,couch,potted plant,bed,dining table,toilet,tv,laptop,mouse,remote,keyboard,cell phone,microwave,oven,toaster,sink,refrigerator,book,clock,vase,scissors,teddy bear,hair drier,toothbrush'.split(',');
 const topics={1:['基础目标检测','先数画面中的车辆和行人，再比较机器的类别、位置与数量。','A1'],2:['置信度探索','像录取分数线：提高阈值时，哪些真实目标消失？降低时又出现了哪些干扰？','C1'],3:['IoU 与 NMS','像删除重复照片：重叠多的框可能指向同一个物体，也可能是两辆相邻汽车。','B1'],4:['分辨率与模型规模','像望远镜和识别经验：固定一个条件，比较另一条件的实际效果。','A3'],5:['连续视频检测','观察视频中运动目标的检测框与类别随画面连续变化，再利用时间轴定位漏检。','B3']};
+const requestedModule=Number(new URLSearchParams(location.search).get('module'));
 let tab=1,source=null,cache=null,comparison=null,detector=null,detectorKey='',runtime=null,busy=false,cancel=false,imageURL=null,videoURL=null,version=0,videoVersion=0,operation=0,continuousActive=false,paused=false;
 function status(s,error=false){$('status').textContent=s;$('status').classList.toggle('error',error);}
 function clear(){cache=null;comparison=null;for(const id of ['leftFig','rightFig']){$(id).dataset.ready='0';delete $(id).dataset.time;}$('results').replaceChildren();$('stats').textContent='待推理。';$('timing').textContent='尚无推理耗时';}
@@ -131,6 +132,15 @@ $('frame').onchange=()=>{$('imageFile').value='';loadImage();};$('imageFile').on
 for(const id of ['model','size','backend','modelFile','modelB','sizeB','modelFileB'])$(id).onchange=()=>{if(['model','size'].includes(id))$('modelFile').value='';if(['modelB','sizeB'].includes(id))$('modelFileB').value='';clear();if(tab===5)resetTimeline();if(source&&tab!==5)paint('left',source);status('配置已改变，请重新运行真实推理。');};
 $('run').onclick=()=>execute(()=>runImage());$('compare').onclick=()=>execute(()=>runImage(true));$('frameRun').onclick=()=>execute(()=>frame());$('scan').onclick=()=>execute(scan);$('continuous').onclick=()=>execute(continuous);$('stop').onclick=()=>{cancel=true;paused=false;};$('pauseContinuous').onclick=()=>{if(!continuousActive)return;paused=!paused;$('pauseContinuous').textContent=paused?'继续检测':'暂停';status(paused?'已暂停（当前帧完成后停止更新）':'继续连续检测…');};$('previewRaw').onclick=()=>{const v=$('video');if(v.readyState<2){status('视频尚未加载',true);return;}clear();$('leftFig').dataset.videoMode='source';$('leftCaption').textContent='原始视频 · 可播放或定位';status('原始视频预览；可定位后检测当前帧，或重新连续检测。');};
 $('videoChoice').onchange=()=>{$('videoFile').value='';loadVideo();};$('videoFile').onchange=loadVideo;$('video').addEventListener('error',()=>status('视频尚未部署或读取失败；可上传本地 MP4。',true));
-geometry();setTab(1);
+geometry();
+const moduleOnly=Number.isInteger(requestedModule)&&requestedModule>=1&&requestedModule<=5;
+if(moduleOnly){
+ document.body.classList.add('module-only');
+ const back=document.createElement('a');back.className='module-back';back.href='../../e04-lab.html';back.textContent='← 返回 E04 实验目录';
+ document.querySelector('main').prepend(back);
+ document.querySelector('h1').textContent='E04 · 实验 0'+requestedModule+' · '+topics[requestedModule][0];
+ document.title='E04 · 实验 0'+requestedModule+' · '+topics[requestedModule][0]+' | MVAI Learning Center';
+}
+setTab(moduleOnly?requestedModule:1);
 // Report only layout height to the containing course page; direct standalone view also works.
 if(window.parent!==window&&typeof ResizeObserver!=='undefined'){const main=document.querySelector('main');const report=()=>window.parent.postMessage({type:'mvai-e04-height',height:Math.ceil(main.getBoundingClientRect().bottom+window.scrollY+12)},'*');new ResizeObserver(report).observe(main);report();}

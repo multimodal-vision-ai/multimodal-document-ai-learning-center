@@ -5,7 +5,7 @@
 <style>
 :root{--ink:#1c3043;--sub:#647d93;--line:#dce6ef;--blue:#1767ac;--bg:#f5f8fa}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,"Microsoft Yahei",sans-serif;color:var(--ink)}
-header{padding:15px 22px;background:#fff;border-bottom:1px solid var(--line);font-weight:800}body.embedded header{display:none}body.embedded main{padding-top:10px}
+header{display:flex;align-items:center;gap:14px;padding:15px 22px;background:#fff;border-bottom:1px solid var(--line);font-weight:800}header a{color:var(--blue);text-decoration:none;font-size:13px}body.embedded header{display:none}body.embedded main{padding-top:10px}body.module-only .intro,body.module-only .tabs{display:none}body.module-only main{padding-top:14px}body.module-only .panel.hidden{display:none!important}
 main{max-width:1250px;margin:auto;padding:20px 18px 40px}
 .intro{background:#eef5fb;border:1px solid #dbe8f1;padding:14px 17px;border-radius:10px;color:#506e87;font-size:13px;line-height:1.8;margin-bottom:16px}
 .toolbar,.tabs,.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -27,7 +27,7 @@ video{width:100%;display:block;background:#111;border-radius:8px}
 .hidden{display:none!important}
 @media(max-width:760px){.grid,.video-grid{grid-template-columns:1fr}main{padding:14px 10px}}
 </style></head><body>
-<header>MVAI Learning Center / E03 浏览器交互实验</header>
+<header><a class="module-back" href="../e03-lab.html">← 返回 E03 实验目录</a><span>MVAI Learning Center · E03 浏览器实验</span></header>
 <main>
 <div class="intro">本模块沿用 E01、E02 的浏览器交互方式。选择道路场景、调整参数并观察中间结果。算法在学生浏览器本地运行，不需要 Python 或 GPU。浏览器实现用于理解原理，不承诺与 OpenCV 逐像素一致。</div>
 <div class="note" id="loadStats" role="status" data-state="loading">正在初始化道路图像和浏览器算法… · 版本 C（2026-11-24）</div><noscript><div class="note">浏览器禁用了 JavaScript，无法执行交互计算。</div></noscript>
@@ -97,7 +97,15 @@ video{width:100%;display:block;background:#111;border-radius:8px}
  const panels=["calibration","threshold","perspective","windows","video"];
  let img=null,imageData=null,maskData=null,warpedMask=null,busy=false,loadToken=0;
  const canvasIds=["calibSrc","calibOut","source","binary","quad","bird","windowCanvas","fitCanvas"];
- document.body.classList.toggle("embedded",new URLSearchParams(location.search).get("embed")==="1");
+ const params=new URLSearchParams(location.search),moduleId=params.get("module");
+  const moduleTitles={calibration:"相机标定与畸变校正",threshold:"颜色与梯度",perspective:"透视变换",windows:"像素搜索与曲线拟合",video:"连续视频对比"};
+  document.body.classList.toggle("embedded",params.get("embed")==="1");
+  if(moduleTitles[moduleId]){
+   document.body.classList.add("module-only");
+   document.title="E03 · "+moduleTitles[moduleId]+" | MVAI Learning Center";
+   panels.forEach(id=>document.getElementById(id).classList.toggle("hidden",id!==moduleId));
+   document.querySelectorAll("[data-tab]").forEach(button=>button.classList.toggle("active",button.dataset.tab===moduleId));
+  }
  const C=id=>$(id),X=id=>C(id).getContext("2d",{willReadFrequently:true});
  function status(id,s){if(C(id))C(id).textContent=s;}
  function markReady(id){const c=C(id);c.dataset.ready="true";c.closest("figure").dataset.state="ready";}
