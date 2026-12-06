@@ -261,6 +261,14 @@ jobs:
               exit 1
             fi
           done
+          # Verify the actual E05/E06 experiment URLs and the E06 legacy-index redirect on the public CDN.
+          curl --fail --location --silent --show-error "$base/e05-app/interactive/01-token.html?rev=20261206-2" -o "$RUNNER_TEMP/e05-module.html"
+          ! grep -q "ONE NOTEBOOK\\|在线学习 Notebook" "$RUNNER_TEMP/e05-module.html"
+          curl --fail --location --silent --show-error "$base/e06-app/index.html?rev=20261206-2" -o "$RUNNER_TEMP/e06-redirect-target.html"
+          grep -q "Notebook 下载与运行" "$RUNNER_TEMP/e06-redirect-target.html"
+          curl --fail --location --silent --show-error "$base/e06-app/labs/replay.html?rev=20261206-2" -o "$RUNNER_TEMP/e06-replay.html"
+          ! grep -q "ONE NOTEBOOK\\|在线学习 Notebook" "$RUNNER_TEMP/e06-replay.html"
+          grep -q 'href="../../e06-lab.html?rev=20261206-2"' "$RUNNER_TEMP/e06-replay.html"
           for resource in \
             downloads/E01_Image_Processing_V2.0.ipynb downloads/MVAI_E01_Lab.zip \
             downloads/E02_Lane_Detection_V2.0.ipynb downloads/MVAI_E02_Lab.zip \
