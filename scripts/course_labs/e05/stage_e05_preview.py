@@ -390,8 +390,8 @@ body[data-module] .module-back { display: inline-block; margin: 0 0 16px; }
         if 'href="index.html#interactive"' in page:
             page = page.replace('href="index.html#interactive"', 'href="../e05-lab.html"')
         page = page.replace("← 返回实验导航", "← 返回 E05 实验目录")
-        if 'href="../e05-lab.html"' not in page:
-            raise SystemExit(f"E05 standalone module has no return path: {filename}")
+        if 'href="../e05-lab.html?rev=20261206-2"' not in page:
+            raise SystemExit(f"E05 standalone module has no versioned return path: {filename}")
         path.write_text(page, encoding="utf-8")
     redirect = """<!doctype html>
 <html lang="zh-CN">
