@@ -36,17 +36,25 @@ for relative in (
     require(path.is_file() and path.stat().st_size > 0, f"missing app file: {relative}")
 
 html = (APP / "index.html").read_text(encoding="utf-8")
+course_html = (APP.parent / "e06-lab.html").read_text(encoding="utf-8")
 app_js = (APP / "e06.js").read_text(encoding="utf-8")
 labs_js = (LABS / "e06-labs.js").read_text(encoding="utf-8")
-for token in ('id="mode-study"', 'id="mode-interactive"', 'id="mode-run"',
-              'id="notebookLessonNav"', 'id="notebookLessonPreview"', 'id="toggle-codes"',
-              'class="run-modes"', 'class="run-mode run-mode-local"', 'class="run-mode run-mode-kaggle"',
-              'run-mode-download', 'class="run-card"', 'class="run-bottom-note"',
-              'class="experiment-layout"', 'id="experimentPreview"',
-              'data-experiment="replay"', 'data-experiment="state"',
-              'data-experiment="action"', 'data-experiment="risk"',
-              'data-experiment="training"'):
-    require(token in html, f"index.html missing {token}")
+require('url=../e06-lab.html' in html and 'location.replace("../e06-lab.html")' in html,
+        "legacy app index does not route to the approved two-mode E06 course page")
+require("ONE NOTEBOOK" not in html and "THREE LEARNING WAYS" not in html and "在线学习 Notebook" not in html,
+        "legacy app index still exposes the obsolete three-way learning navigation")
+for token in ('id="mode-explore"', 'id="mode-download"', 'class="run-card"',
+              '在线实验探索', 'Notebook 下载与运行',
+              'E06_MetaDrive_Notebook_V2.0.ipynb', 'E06_MetaDrive_Teaching_Assets.zip'):
+    require(token in course_html, f"e06-lab.html missing {token}")
+require(course_html.count('class="run-card"') == 2, "E06 must combine local and Kaggle instructions into two run cards")
+require(len(re.findall(r'class="lab-card"', course_html)) == 5, "E06 must show five independent experiment cards")
+require("ONE NOTEBOOK" not in course_html and "THREE LEARNING WAYS" not in course_html and "在线学习 Notebook" not in course_html,
+        "E06 course page still exposes the obsolete three-way learning navigation")
+for name in ("replay.jpg", "state-channels.png", "action-control.png", "risk-monitoring.png", "training-return.png"):
+    require(f"e06-app/assets/card-previews/{name}" in course_html, f"E06 course page missing card preview: {name}")
+    preview = APP / "assets/card-previews" / name
+    require(preview.is_file() and preview.stat().st_size > 1000, f"E06 real-data card preview missing: {name}")
 require("E06_MetaDrive_Notebook_V2.0.ipynb" in app_js, "Notebook URL is not V2.0")
 require("LESSON_GROUPS" in app_js and "renderNotebookLessons" in app_js and "lessonHtml" in app_js and "selectLesson" in app_js,
         "six-unit E05-style Notebook navigator is missing")
@@ -60,16 +68,16 @@ require("lesson-teaching-focus" in app_js and "lesson-task" in app_js and "lesso
         "teaching focus, exploration task, and expandable Notebook source are missing")
 require("output-details" in app_js and "details.code-cell" in app_js,
         "collapsible long logs and Python source controls are missing")
-require('downloads/E06_MetaDrive_Teaching_Assets.zip' in html and
-        'downloads/E06_MetaDrive_Notebook_V2.0.ipynb' in html,
-        "full teaching ZIP and standalone Notebook download links are missing")
-require("GENERATE_REPLAY = False" in html and "CAPTURE_3D" in html and "CAPTURE_TOPDOWN" in html,
-        "Kaggle headless-render guidance is missing")
-require("initLabDirectory" in app_js and "selectLabPreview" in app_js,
-        "independent interactive experiment navigation is missing")
+require('e06-app/downloads/E06_MetaDrive_Teaching_Assets.zip' in course_html and
+        'e06-app/downloads/E06_MetaDrive_Notebook_V2.0.ipynb' in course_html,
+        "full teaching ZIP and standalone Notebook download links are missing from the two-mode course page")
 for lab_page in ("labs/replay.html", "labs/state.html", "labs/action.html",
                  "labs/risk.html", "labs/training.html"):
-    require(lab_page in app_js, f"independent lab page is not linked: {lab_page}")
+    course_link = "e06-app/" + lab_page
+    require(course_link in course_html, f"E06 course page does not link to independent module: {course_link}")
+    standalone = (APP / lab_page).read_text(encoding="utf-8")
+    require('class="module-back"' in standalone and "e06-lab.html" in standalone,
+            f"E06 independent module has no return link: {lab_page}")
 require("Math.floor((video.currentTime || 0)*Number(active.fps || 10))" in labs_js,
         "video-to-telemetry frame synchronization is missing")
 require("DecompressionStream" in labs_js, "gzip reader is missing")
@@ -86,6 +94,8 @@ require((len(cells), len(md_cells), len(code_cells)) == (55, 29, 26),
 require(sum(bool(c.get("outputs")) for c in code_cells) >= 20,
         "Notebook saved outputs are missing; show V2.0 evaluation charts instead of claiming cell outputs.")
 notebook_text = json.dumps(notebook, ensure_ascii=False)
+require("CAPTURE_3D" in notebook_text and "CAPTURE_TOPDOWN" in notebook_text,
+        "Notebook no longer contains the documented 3D/top-down capture controls")
 for forbidden in ("V1.2", "baseline_v12", "/home/", "gptan"):
     require(forbidden not in notebook_text, f"Notebook contains {forbidden}")
 for index, cell in enumerate(code_cells, 1):
