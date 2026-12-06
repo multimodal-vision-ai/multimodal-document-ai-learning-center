@@ -124,20 +124,20 @@ try:
             assert (root / "interactive" / filename).is_file(), f"standalone E05 module page missing: {filename}"
 
         def open_module(filename, module_id):
-            response = page.goto(base + "/interactive/" + filename, wait_until="domcontentloaded", timeout=30000)
+            response = page.goto(base + "/interactive/" + filename + "?rev=20261206-2", wait_until="domcontentloaded", timeout=30000)
             assert response and response.ok, f"standalone page failed: {filename}"
             page.wait_for_function(
                 "document.querySelector('#initStatus')?.textContent.includes('真实教学数据已加载')",
                 timeout=30000,
             )
             assert page.locator("body").get_attribute("data-module") == module_id
-            assert page.locator("body > header").is_hidden(), f"{filename} still shows the old three-way hero"
-            assert page.locator("body > nav[aria-label='学习方式']").is_hidden(), f"{filename} still shows the old three-way tabs"
+            assert page.locator("body > header").count() == 0, f"{filename} still contains the old three-way hero"
+            assert page.locator("body > nav[aria-label='学习方式']").count() == 0, f"{filename} still contains the old three-way tabs"
             visible_text = page.locator("body").inner_text()
             assert "ONE NOTEBOOK" not in visible_text and "在线学习 Notebook" not in visible_text
             assert page.locator("#experimentDirectory").is_hidden()
             assert page.locator("#" + module_id + " .module-back").is_visible()
-            assert page.locator("#" + module_id + " .module-back").get_attribute("href") == "../e05-lab.html"
+            assert page.locator("#" + module_id + " .module-back").get_attribute("href") == "../e05-lab.html?rev=20261206-2"
             assert page.locator("#" + module_id).is_visible(), f"{filename} did not show its own experiment"
             for other in ["exp1", "exp2", "exp3", "exp4", "exp5", "exp6"]:
                 if other != module_id:
@@ -145,7 +145,7 @@ try:
 
         response = page.goto(base + "/index.html", wait_until="domcontentloaded", timeout=30000)
         assert response and response.ok, "E05 legacy app index did not load"
-        page.wait_for_url("**/e05-lab.html", timeout=10000)
+        page.wait_for_url("**/e05-lab.html*", timeout=10000)
         assert page.locator(".mode-tab").count() == 2, "E05 must expose only the two approved learning carriers"
         assert page.locator(".lab-card").count() == 6, "E05 course page must expose six independent experiments"
         visible_text = page.locator("body").inner_text()
@@ -189,7 +189,7 @@ try:
         assert page.locator("#embeddingPanel").is_visible(), "real ViT-B/16 embedding should appear at Patch Size 16"
         assert "768维" in page.locator("#embInfo").inner_text()
         page.locator("#exp1 .module-back").click()
-        page.wait_for_url("**/e05-lab.html", timeout=10000)
+        page.wait_for_url("**/e05-lab.html*", timeout=10000)
         assert page.locator(".lab-card").count() == 6, "module back link did not return to the six-card E05 experiment directory"
 
         open_module("04-occlusion.html", "exp4")

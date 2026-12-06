@@ -374,6 +374,16 @@ body[data-module] .module-back { display: inline-block; margin: 0 0 16px; }
         page = path.read_text(encoding="utf-8")
         if f'data-module="{module_id}"' not in page:
             raise SystemExit(f"E05 standalone module identity missing: {filename}")
+        header_start = page.find("<header>")
+        header_end = page.find("</header>", header_start)
+        tabs_start = page.find('<nav aria-label="学习方式">', header_end)
+        tabs_end = page.find("</nav>", tabs_start)
+        if min(header_start, header_end, tabs_start, tabs_end) < 0:
+            raise SystemExit(f"E05 standalone module legacy header/tabs markers missing: {filename}")
+        page = page[:header_start] + page[header_end + len("</header>"):tabs_start] + page[tabs_end + len("</nav>"):]
+        if "<header>" in page or '<nav aria-label="学习方式">' in page:
+            raise SystemExit(f"E05 standalone module still contains legacy learning-mode chrome: {filename}")
+        page = page.replace('href="../e05-lab.html"', 'href="../e05-lab.html?rev=20261206-2"')
         if 'rel="icon"' not in page and "</head>" in page:
             favicon = """<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%232b6cb0'/%3E%3Cpath d='M13 47V17h8l11 14 11-14h8v30h-8V29L32 43 21 29v18z' fill='white'/%3E%3C/svg%3E">"""
             page = page.replace("</head>", favicon + "</head>", 1)
@@ -385,8 +395,8 @@ body[data-module] .module-back { display: inline-block; margin: 0 0 16px; }
         path.write_text(page, encoding="utf-8")
     redirect = """<!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta http-equiv="refresh" content="0;url=../e05-lab.html"><title>E05 · 实验目录</title></head>
-<body><p>E05 已统一为“在线实验探索”和“Notebook 下载与运行”两种学习载体。<a href="../e05-lab.html">进入 E05 实验目录</a>。</p><script>location.replace("../e05-lab.html");</script></body></html>"""
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="refresh" content="0;url=../e05-lab.html?rev=20261206-2"><title>E05 · 实验目录</title></head>
+<body><p>E05 已统一为“在线实验探索”和“Notebook 下载与运行”两种学习载体。<a href="../e05-lab.html">进入 E05 实验目录</a>。</p><script>location.replace("../e05-lab.html?rev=20261206-2");</script></body></html>"""
     (root / "index.html").write_text(redirect, encoding="utf-8")
 
 
