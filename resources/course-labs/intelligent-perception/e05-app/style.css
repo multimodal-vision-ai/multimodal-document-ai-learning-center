@@ -31,3 +31,9 @@ img{max-width:100%;height:auto}
 .module-back:hover{text-decoration:underline}
 @media(max-width:850px){.experiment-layout{grid-template-columns:1fr}.experiment-sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.experiment-preview{grid-template-columns:1fr}.experiment-preview-media{max-width:560px}.run-modes{grid-template-columns:1fr;gap:20px}}
 @media(max-width:560px){.experiment-sidebar{grid-template-columns:1fr}.experiment-preview{padding:16px}}
+
+/* E05 two-mode standalone module pages */
+body[data-module] > header,
+body[data-module] > nav[aria-label="学习方式"] { display: none !important; }
+body[data-module] main { max-width: 1380px; margin: 0 auto; padding-top: 22px; }
+body[data-module] .module-back { display: inline-block; margin: 0 0 16px; }
