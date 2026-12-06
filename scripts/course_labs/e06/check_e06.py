@@ -39,8 +39,8 @@ html = (APP / "index.html").read_text(encoding="utf-8")
 course_html = (APP.parent / "e06-lab.html").read_text(encoding="utf-8")
 app_js = (APP / "e06.js").read_text(encoding="utf-8")
 labs_js = (LABS / "e06-labs.js").read_text(encoding="utf-8")
-require('url=../e06-lab.html' in html and 'location.replace("../e06-lab.html")' in html,
-        "legacy app index does not route to the approved two-mode E06 course page")
+require('url=../e06-lab.html?rev=20261206-2' in html and 'location.replace("../e06-lab.html?rev=20261206-2")' in html,
+        "legacy app index does not route to the versioned two-mode E06 course page")
 require("ONE NOTEBOOK" not in html and "THREE LEARNING WAYS" not in html and "在线学习 Notebook" not in html,
         "legacy app index still exposes the obsolete three-way learning navigation")
 for token in ('id="mode-explore"', 'id="mode-download"', 'class="run-card"',
@@ -76,8 +76,8 @@ for lab_page in ("labs/replay.html", "labs/state.html", "labs/action.html",
     course_link = "e06-app/" + lab_page
     require(course_link in course_html, f"E06 course page does not link to independent module: {course_link}")
     standalone = (APP / lab_page).read_text(encoding="utf-8")
-    require('href="../../e06-lab.html"' in standalone,
-            f"E06 independent module has no direct return link: {lab_page}")
+    require('href="../../e06-lab.html?rev=20261206-2"' in standalone,
+            f"E06 independent module has no versioned return link: {lab_page}")
 require("Math.floor((video.currentTime || 0)*Number(active.fps || 10))" in labs_js,
         "video-to-telemetry frame synchronization is missing")
 require("DecompressionStream" in labs_js, "gzip reader is missing")
