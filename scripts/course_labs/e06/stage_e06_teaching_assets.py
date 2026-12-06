@@ -6,7 +6,10 @@ import csv
 import gzip
 import hashlib
 import json
+import math
 import shutil
+import numpy as np
+from PIL import Image, ImageDraw
 import tempfile
 import zipfile
 from pathlib import Path, PurePosixPath
@@ -44,6 +47,135 @@ def reject_private_metadata(value, label: str) -> None:
             raise SystemExit(f"{label} contains forbidden metadata: {token}")
     if '"checkpoint"' in text or '"checkpoint_path"' in text:
         raise SystemExit(f"{label} exposes PPO checkpoint metadata")
+
+
+
+def _number(value):
+    try:
+        number = float(value)
+        return number if math.isfinite(number) else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _draw_series_panel(draw, box, title, values, color):
+    x1, y1, x2, y2 = box
+    draw.rounded_rectangle(box, radius=12, fill="#f8fafc", outline="#dce6ef", width=2)
+    draw.text((x1 + 14, y1 + 12), title, fill="#20384d")
+    left, top, right, bottom = x1 + 18, y1 + 48, x2 - 14, y2 - 30
+    for index in range(5):
+        y = top + (bottom - top) * index / 4
+        draw.line((left, y, right, y), fill="#e5ebf0", width=1)
+    valid = [value for value in values if value is not None]
+    if len(valid) < 2:
+        draw.text((left + 8, top + 18), "Not enough recorded values", fill="#7b8794")
+        return
+    low, high = min(valid), max(valid)
+    if abs(high - low) < 1e-9:
+        pad = max(abs(high) * 0.05, 0.5)
+        low, high = low - pad, high + pad
+    points = []
+    count = max(1, len(values) - 1)
+    for index, value in enumerate(values):
+        if value is None:
+            if len(points) > 1:
+                draw.line(points, fill=color, width=4)
+            points = []
+            continue
+        px = left + (right - left) * index / count
+        py = bottom - (value - low) / (high - low) * (bottom - top)
+        points.append((int(px), int(py)))
+    if len(points) > 1:
+        draw.line(points, fill=color, width=4)
+    draw.text((left, bottom + 7), f"{low:.2f}", fill="#718096")
+    draw.text((right - 48, bottom + 7), f"{high:.2f}", fill="#718096")
+
+
+def _write_multi_chart(path, title, frames, specs):
+    image = Image.new("RGB", (960, 540), "#ffffff")
+    draw = ImageDraw.Draw(image)
+    draw.text((26, 20), title, fill="#20384d")
+    draw.text((26, 48), "Real per-frame telemetry · MetaDrive episode seed 3000", fill="#718096")
+    gap, margin = 16, 24
+    panel_width = (960 - 2 * margin - 2 * gap) // 3
+    for index, (label, key, color) in enumerate(specs):
+        x = margin + index * (panel_width + gap)
+        values = [_number(row.get(key)) for row in frames]
+        _draw_series_panel(draw, (x, 92, x + panel_width, 500), label, values, color)
+    image.save(path, format="PNG", optimize=True)
+
+
+def _write_state_preview(path, state_path, frame_count):
+    with gzip.open(state_path, "rb") as stream:
+        raw = stream.read()
+    expected = int(frame_count) * 84 * 84 * 5
+    if len(raw) != expected:
+        raise SystemExit(f"State preview tensor size mismatch: expected {expected}, got {len(raw)}")
+    observations = np.frombuffer(raw, dtype=np.uint8).reshape(int(frame_count), 84, 84, 5)
+    frame_index = min(int(frame_count) - 1, max(0, int(frame_count * 0.15)))
+    frame = observations[frame_index]
+    labels = ["ROAD NETWORK", "EGO PAST", "TRAFFIC T", "TRAFFIC T-1", "TRAFFIC T-2"]
+    image = Image.new("RGB", (960, 540), "#ffffff")
+    draw = ImageDraw.Draw(image)
+    draw.text((26, 20), "84 × 84 × 5 · REAL PPO STATE INPUT", fill="#20384d")
+    draw.text((26, 48), f"Actual observation tensor · frame {frame_index + 1} / {frame_count}", fill="#718096")
+    tile_size, gap, left = 132, 24, 24
+    resampling = getattr(Image, "Resampling", Image).NEAREST
+    for channel, label in enumerate(labels):
+        x = left + channel * (tile_size + gap)
+        draw.rounded_rectangle((x - 8, 112, x + tile_size + 8, 360), radius=10, fill="#f8fafc", outline="#dce6ef", width=2)
+        draw.text((x, 128), label, fill="#355d7c")
+        tile = Image.fromarray(frame[:, :, channel], mode="L").resize((tile_size, tile_size), resampling).convert("RGB")
+        image.paste(tile, (x, 166))
+    draw.text((26, 405), "Five channels are extracted from the same recorded MetaDrive episode.", fill="#718096")
+    image.save(path, format="PNG", optimize=True)
+
+
+def write_card_previews(temp_root, replay_root, episodes):
+    episode = next((item for item in episodes if int(item["seed"]) == 3000), None)
+    if episode is None:
+        raise SystemExit("E06 card previews require the real seed-3000 teaching episode.")
+    preview_root = APP / "assets" / "card-previews"
+    preview_root.mkdir(parents=True, exist_ok=True)
+
+    poster = safe_target(replay_root, episode["views"]["chase"]["poster"])
+    shutil.copy2(poster, preview_root / "replay.jpg")
+
+    state_path = safe_target(replay_root, episode["state_observations_binary"])
+    _write_state_preview(preview_root / "state-channels.png", state_path, int(episode["frames"]))
+
+    telemetry_path = safe_target(replay_root, episode["telemetry"])
+    with gzip.open(telemetry_path, "rt", encoding="utf-8") as stream:
+        telemetry = json.load(stream)
+    frames = telemetry.get("frames", [])
+    if len(frames) != int(episode["frames"]):
+        raise SystemExit("E06 card preview telemetry frame count mismatch.")
+
+    _write_multi_chart(
+        preview_root / "action-control.png",
+        "CONTINUOUS ACTION & VEHICLE CONTROL",
+        frames,
+        [("STEERING", "steering", "#1767ac"),
+         ("THROTTLE / BRAKE", "throttle_brake", "#0f8b73"),
+         ("SPEED · m/s", "speed_mps", "#6941c6")],
+    )
+    _write_multi_chart(
+        preview_root / "risk-monitoring.png",
+        "TTC · GAP · RISK MONITORING",
+        frames,
+        [("NET GAP · m", "net_gap_m", "#1767ac"),
+         ("TTC · s", "ttc_s", "#b42318"),
+         ("THW · s", "thw_s", "#0f8b73")],
+    )
+    shutil.copy2(temp_root / "evaluation/E06_training_return_v20.png", preview_root / "training-return.png")
+
+    required = ["replay.jpg", "state-channels.png", "action-control.png", "risk-monitoring.png", "training-return.png"]
+    for name in required:
+        path = preview_root / name
+        if not path.is_file() or path.stat().st_size < 1000:
+            raise SystemExit(f"E06 card preview missing or too small: {path}")
+    print("E06 five card thumbnails generated from real MetaDrive replay, PPO state, telemetry and training results.")
+
 
 
 def main() -> None:
@@ -160,6 +292,8 @@ def main() -> None:
                 target = destination / relative
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(path, target)
+
+        write_card_previews(temp, replay_root, episodes)
 
     package_download = APP / "downloads/E06_MetaDrive_Teaching_Assets.zip"
     shutil.copy2(PACKAGE, package_download)

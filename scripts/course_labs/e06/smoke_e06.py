@@ -139,6 +139,11 @@ def main() -> None:
         root = app_dir.parents[3]
     else:
         root = DOCS
+        app_dir = root / "resources/course-labs/intelligent-perception/e06-app"
+    preview_dir = app_dir / "assets/card-previews"
+    for name in ("replay.jpg", "state-channels.png", "action-control.png", "risk-monitoring.png", "training-return.png"):
+        preview = preview_dir / name
+        assert preview.is_file() and preview.stat().st_size > 1000, f"Missing real E06 card preview: {preview}"
     os.chdir(root)
     server = socketserver.TCPServer(("127.0.0.1", 0), QuietHandler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
