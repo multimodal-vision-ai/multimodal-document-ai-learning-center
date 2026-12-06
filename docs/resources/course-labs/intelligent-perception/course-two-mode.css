@@ -49,3 +49,14 @@ main{max-width:1440px;margin:0 auto;padding:25px clamp(14px,3vw,44px) 64px}
 footer{padding:18px 20px 28px;text-align:center;color:#8293a1;font-size:11px}
 @media(max-width:850px){.hero-inner{grid-template-columns:minmax(0,1fr) 280px;gap:20px}.lab-grid{grid-template-columns:1fr}}
 @media(max-width:650px){.site-header{align-items:flex-start;flex-direction:column;gap:6px}.hero{padding:22px 16px}.hero-inner{grid-template-columns:1fr;gap:14px}.hero img{max-height:240px}.mode-tabs{overflow-x:auto;flex-wrap:nowrap}.mode-tab{flex:0 0 auto;padding:13px 14px;font-size:12px}main{padding:18px 12px 48px}.download-grid,.run-grid{grid-template-columns:1fr}.lab-card{grid-template-columns:112px minmax(0,1fr);gap:11px;padding:9px}.lab-card.no-image{grid-template-columns:48px minmax(0,1fr)}.lab-card-number{width:42px;height:42px;font-size:14px}.lab-card h3{font-size:13px}.lab-card p{font-size:11px}.experiment-frame{min-height:850px}.download-card,.run-card{padding:16px}}
+
+/* E03-E06 course entry refinement. E01/E02 keep their approved layout unchanged. */
+.course-page-v2 .mode-tabs{position:relative;top:auto;left:auto;right:auto;width:100%;max-width:100%;min-width:0;overflow:visible;flex-wrap:wrap;transform:none}
+.course-page-v2 .mode-tab{flex:0 1 auto;white-space:nowrap}
+.course-page-v2 main,.course-page-v2 .lab-grid,.course-page-v2 .lab-card{min-width:0}
+.course-page-v2 .lab-card{min-height:136px}
+.course-page-v2 .lab-card img{aspect-ratio:16/9;object-fit:cover}
+@media(max-width:650px){
+  .course-page-v2 .mode-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;overflow:visible}
+  .course-page-v2 .mode-tab{width:100%;min-width:0;padding:12px 8px;font-size:12px;white-space:normal;line-height:1.45}
+}

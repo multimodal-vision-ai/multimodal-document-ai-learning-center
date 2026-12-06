@@ -4,14 +4,18 @@
 <title>E03 · 高级车道线检测 | MVAI Learning Center</title>
 <link rel="stylesheet" href="course-two-mode.css">
 <script src="course-two-mode.js" defer></script></head>
-<body>
+<body class="course-page-v2">
 <header class="site-header"><a href="../../../index.html">MVAI Learning Center / 智能感知与自动驾驶技术</a><a href="index.html">返回课程首页</a></header>
 <section class="hero"><div class="hero-inner"><div class="hero-copy"><p class="eyebrow">E03 · COURSE EXPERIMENT</p><h1>E03 · 高级车道线检测</h1><p>学习相机标定、颜色与梯度阈值、透视变换、滑动窗口和曲线拟合，并在直道、弯道和复杂连续弯道视频中观察算法表现。</p></div><img src="covers/e03.jpg" alt="E03 · 高级车道线检测 教学封面" loading="eager"></div></section>
 <nav class="mode-tabs" aria-label="学习方式">
 <button type="button" class="mode-tab active" data-mode="explore" aria-controls="mode-explore" aria-selected="true">01 · 在线实验探索</button>
 <button type="button" class="mode-tab" data-mode="download" aria-controls="mode-download" aria-selected="false">02 · Notebook 下载与运行</button>
 </nav>
-<main><section class="mode-panel active" id="mode-explore"><div class="section-head"><div><p class="eyebrow">01 · BROWSER EXPERIMENT</p><h2>在线实验探索</h2><p>在浏览器中直接调整参数，观察算法过程和实验结果。无需下载 Notebook。</p></div><a class="button" href="interactive/e03.html?embed=1" target="_blank" rel="noopener">新窗口打开实验</a></div><iframe id="experiment-frame" class="experiment-frame" title="E03 · 高级车道线检测 · 在线实验探索" src="interactive/e03.html?embed=1" loading="eager" allow="fullscreen"></iframe></section><section class="mode-panel" id="mode-download" hidden>
+<main><section class="mode-panel active" id="mode-explore"><div class="section-head"><div><p class="eyebrow">01 · BROWSER EXPERIMENTS</p><h2>在线实验探索</h2><p>选择一个实验模块进入独立浏览器页面。每个模块单独展示算法过程、参数交互和真实实验结果。</p></div></div><div class="lab-grid"><a class="lab-card" href="interactive/e03.html?module=calibration"><img src="e03-media/calibration-corners.jpg" alt="棋盘格角点检测结果" loading="lazy"><div class="lab-card-copy"><p class="lab-number">实验 01</p><h3>相机标定与畸变校正</h3><p>观察真实棋盘格角点检测，并调整径向畸变模拟参数，理解镜头畸变。</p><span class="lab-enter">进入独立实验页面 →</span></div></a>
+<a class="lab-card" href="interactive/e03.html?module=threshold"><img src="e03-media/threshold-binary.png" alt="道路图像颜色与梯度阈值结果" loading="lazy"><div class="lab-card-copy"><p class="lab-number">实验 02</p><h3>颜色与梯度</h3><p>调整亮度与梯度阈值，观察道路候选像素和二值图如何变化。</p><span class="lab-enter">进入独立实验页面 →</span></div></a>
+<a class="lab-card" href="interactive/e03.html?module=perspective"><img src="e03-media/perspective-bird-eye.png" alt="车道线透视变换鸟瞰图" loading="lazy"><div class="lab-card-copy"><p class="lab-number">实验 03</p><h3>透视变换</h3><p>调整源区域四边形，观察道路图像映射为鸟瞰图的过程。</p><span class="lab-enter">进入独立实验页面 →</span></div></a>
+<a class="lab-card" href="interactive/e03.html?module=windows"><img src="e03-media/sliding-window-fit.png" alt="滑动窗口车道线像素搜索与曲线拟合" loading="lazy"><div class="lab-card-copy"><p class="lab-number">实验 04</p><h3>像素搜索与曲线拟合</h3><p>调整窗口层数与搜索半宽，观察左右车道线候选像素和拟合曲线。</p><span class="lab-enter">进入独立实验页面 →</span></div></a>
+<a class="lab-card" href="interactive/e03.html?module=video"><img src="e03-media/scene-complex-result.jpg" alt="复杂弯道车道线检测结果" loading="lazy"><div class="lab-card-copy"><p class="lab-number">实验 05</p><h3>连续视频对比</h3><p>切换直道、普通弯道和复杂 S 弯道，对比原始视频与检测结果。</p><span class="lab-enter">进入独立实验页面 →</span></div></a></div><div class="run-note"><strong>浏览器运行说明：</strong>实验在当前浏览器中执行，不需要 Python 或 GPU。五个模块共用道路场景选择；各模块的参数和中间结果独立展示。</div></section><section class="mode-panel" id="mode-download" hidden>
  <div class="section-head"><div><p class="eyebrow">02 · NOTEBOOK DOWNLOAD & RUN</p><h2>Notebook 下载与运行</h2><p>Notebook 保留原有代码、实验内容和运行结果；下载后在本地或 Kaggle 运行。</p></div></div>
  <div class="download-intro">网页不再在线展开 Notebook 全文。这里提供标准 .ipynb 文件、配套素材包和运行说明。请优先使用完整实验包，保持 Notebook 与素材目录的相对位置。</div>
  <div class="download-grid">
