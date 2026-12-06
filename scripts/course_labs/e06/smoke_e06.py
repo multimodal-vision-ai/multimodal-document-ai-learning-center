@@ -198,6 +198,8 @@ def main() -> None:
 
             replay = base + "/resources/course-labs/intelligent-perception/e06-app/labs/replay.html"
             page.goto(replay, wait_until="domcontentloaded")
+            assert page.locator(".topbar a").get_attribute("href") == "../../e06-lab.html"
+            assert page.locator(".page-head a.btn").get_attribute("href") == "../../e06-lab.html"
             page.wait_for_function("() => document.querySelector('#replay-load-status')?.textContent.includes('已加载')", timeout=60000)
             page.wait_for_function("() => document.querySelector('#replay-video')?.readyState >= 1", timeout=30000)
             assert page.locator("#episode-select option").count() == 4

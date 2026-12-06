@@ -76,8 +76,8 @@ for lab_page in ("labs/replay.html", "labs/state.html", "labs/action.html",
     course_link = "e06-app/" + lab_page
     require(course_link in course_html, f"E06 course page does not link to independent module: {course_link}")
     standalone = (APP / lab_page).read_text(encoding="utf-8")
-    require('class="module-back"' in standalone and "e06-lab.html" in standalone,
-            f"E06 independent module has no return link: {lab_page}")
+    require('href="../../e06-lab.html"' in standalone,
+            f"E06 independent module has no direct return link: {lab_page}")
 require("Math.floor((video.currentTime || 0)*Number(active.fps || 10))" in labs_js,
         "video-to-telemetry frame synchronization is missing")
 require("DecompressionStream" in labs_js, "gzip reader is missing")
