@@ -301,7 +301,7 @@ def main() -> None:
     legacy_index = APP / "index.html"
     legacy_index.write_text("""<!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta http-equiv="refresh" content="0;url=../e06-lab.html"><title>E06 · 实验目录</title></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta http-equiv="refresh" content="0;url=../e06-lab.html"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%232b6cb0'/%3E%3Cpath d='M13 47V17h8l11 14 11-14h8v30h-8V29L32 43 21 29v18z' fill='white'/%3E%3C/svg%3E"><title>E06 · 实验目录</title></head>
 <body><p>E06 已统一为“在线实验探索”和“Notebook 下载与运行”两种学习载体。<a href="../e06-lab.html">进入 E06 实验目录</a>。</p><script>location.replace("../e06-lab.html");</script></body></html>""", encoding="utf-8")
 
     print("E06 V2.0 teaching assets staged and SHA256 verified.")

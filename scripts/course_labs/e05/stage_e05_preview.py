@@ -374,6 +374,8 @@ body[data-module] .module-back { display: inline-block; margin: 0 0 16px; }
         page = path.read_text(encoding="utf-8")
         if f'data-module="{module_id}"' not in page:
             raise SystemExit(f"E05 standalone module identity missing: {filename}")
+        if 'rel="icon"' not in page and "</head>" in page:
+            page = page.replace("</head>", '<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%232b6cb0'/%3E%3Cpath d='M13 47V17h8l11 14 11-14h8v30h-8V29L32 43 21 29v18z' fill='white'/%3E%3C/svg%3E">' + "</head>", 1)
         if 'href="index.html#interactive"' in page:
             page = page.replace('href="index.html#interactive"', 'href="../e05-lab.html"')
         page = page.replace("← 返回实验导航", "← 返回 E05 实验目录")
