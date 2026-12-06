@@ -165,194 +165,36 @@ def main() -> None:
             page = browser.new_page(viewport={"width": 1440, "height": 1000})
             page.on("pageerror", lambda error: errors.append(str(error)))
 
-            page.goto(base + APP, wait_until="networkidle")
-            assert page.locator(".hero h1").inner_text() == "E06 · 自动驾驶决策与控制"
-            assert page.locator(".hero p").inner_text() == "基于 MetaDrive 与 PPO 强化学习算法，学习车辆自主驾驶决策，探索转向、加速、制动与安全控制。"
-            assert page.locator(".hero-cta").get_attribute("href") == "?mode=interactive"
-            assert page.locator("#e06HeroCover").is_visible()
-            page.wait_for_function(
-                "() => { const image = document.querySelector('#e06HeroCover'); return image && image.complete && image.naturalWidth > 0; }",
-                timeout=15000,
+            page.goto(base + APP, wait_until="domcontentloaded")
+            page.wait_for_url("**/e06-lab.html", timeout=15000)
+            assert page.locator(".mode-tab").count() == 2, "E06 must expose only the two approved learning carriers"
+            assert page.locator(".lab-card").count() == 5, "E06 must expose five independent experiment pages"
+            visible_text = page.locator("body").inner_text()
+            assert "ONE NOTEBOOK" not in visible_text and "在线学习 Notebook" not in visible_text
+            assert "在线实验探索" in visible_text and "Notebook 下载与运行" in visible_text
+            card_images = page.locator(".lab-card img").evaluate_all(
+                """async images => {
+                    await Promise.all(images.map(async img => { img.loading = "eager"; try { await img.decode(); } catch (_) {} }));
+                    return images.map(img => ({src: img.currentSrc || img.src, ok: img.complete && img.naturalWidth > 0}));
+                }"""
             )
-            hero_columns = page.locator(".hero-inner").evaluate("(el) => getComputedStyle(el).gridTemplateColumns.split(' ').length")
-            assert hero_columns == 2, f"desktop E06 hero should use text + cover columns, got {hero_columns}"
-            try:
-                page.wait_for_function("() => document.querySelector('#notebook-status')?.textContent.includes('6 个教学单元')", timeout=60000)
-            except Exception:
-                print("E06 Notebook status:", page.locator("#notebook-status").inner_text())
-                print("E06 Notebook error:", page.locator("#notebook-error").inner_text())
-                print("E06 browser errors:", errors)
-                raise
-
-            # Inject hostile nested HTML into a copied Notebook response and verify the
-            # production renderer strips event handlers and unsafe descendants.
-            sanitizer_page = browser.new_page(viewport={"width": 1440, "height": 1000})
-
-            def inject_hostile_notebook_output(route):
-                response = route.fetch()
-                notebook = json.loads(response.text())
-                code_cell = next(cell for cell in notebook["cells"] if cell["cell_type"] == "code")
-                code_cell.setdefault("outputs", []).append({
-                    "output_type": "display_data",
-                    "data": {
-                        "text/html": [
-                            '<section><img src="invalid" onerror="window.__e06XssExecuted = true">'
-                            '<p onclick="window.__e06XssExecuted = true">nested safe text</p>'
-                            '<script>window.__e06XssExecuted = true</script></section>'
-                        ]
-                    },
-                    "metadata": {},
-                })
-                route.fulfill(response=response, body=json.dumps(notebook, ensure_ascii=False))
-
-            sanitizer_page.route("**/E06_MetaDrive_Notebook_V2.0.ipynb", inject_hostile_notebook_output)
-            sanitizer_page.goto(base + APP, wait_until="networkidle")
-            sanitizer_page.wait_for_function(
-                "() => document.querySelector('#notebook-status')?.textContent.includes('6 个教学单元')",
-                timeout=60000,
+            assert len(card_images) == 5 and all(item["ok"] for item in card_images), (
+                "E06 real-data card previews failed: " + json.dumps(card_images, ensure_ascii=False)
             )
-            sanitizer_output = sanitizer_page.locator(".notebook-html-output").last
-            sanitized_html = sanitizer_output.inner_html()
-            assert "nested safe text" in sanitized_html
-            assert "onerror" not in sanitized_html.lower()
-            assert "onclick" not in sanitized_html.lower()
-            assert "<img" not in sanitized_html.lower()
-            assert "<script" not in sanitized_html.lower()
-            assert sanitizer_page.evaluate("() => window.__e06XssExecuted === undefined")
-            sanitizer_page.close()
-
-            nav = page.locator("#notebookLessonNav .lesson-nav-item")
-            assert nav.count() == 6, "Notebook must present six compact navigation items"
-            assert page.locator("#notebookLessonPreview .lesson-card").count() == 1, "Only the selected lesson should be rendered"
-            assert page.locator("#lesson-setup .lesson-flow-node").count() == 4
-            assert page.locator("#lesson-setup .lesson-teaching-focus").count() == 1
-            assert page.locator("#lesson-setup .lesson-task").count() == 1
-            assert page.locator("#lesson-setup .lesson-links a").count() >= 1
-            assert page.locator("#lesson-setup .lesson-notebook-details:not([open])").count() == 1
-            assert page.locator("#lesson-setup .nb-cell").count() == 7, "the active lesson source should be prepared in the DOM"
-            assert not page.locator("#lesson-setup .lesson-content").is_visible(), "full Notebook cells should be hidden until expanded"
-            assert sum(int(b.get_attribute("data-cell-count")) for b in nav.all()) == 55
-            assert sum(int(b.get_attribute("data-markdown-count")) for b in nav.all()) == 29
-            assert sum(int(b.get_attribute("data-code-count")) for b in nav.all()) == 26
-            assert page.locator("#notebookLessonNav .lesson-nav-item.active").count() == 1
-
-            desktop_lesson_layout = page.locator("#notebookLessonLayout").evaluate("(el) => getComputedStyle(el).gridTemplateColumns.split(' ').length")
-            assert desktop_lesson_layout == 2, f"Notebook should use a left navigation and right preview on desktop, got {desktop_lesson_layout}"
-            lesson_bounds = page.locator("#notebookLessonLayout").evaluate("""el => {
-                const nav = el.querySelector('#notebookLessonNav').getBoundingClientRect();
-                const preview = el.querySelector('#notebookLessonPreview').getBoundingClientRect();
-                const parent = el.getBoundingClientRect();
-                return {navRight:nav.right,previewLeft:preview.left,previewRight:preview.right,parentRight:parent.right,
-                        navWidth:nav.width,previewWidth:preview.width};
-            }""")
-            assert lesson_bounds["navRight"] < lesson_bounds["previewLeft"], f"Notebook navigation and preview overlap: {lesson_bounds}"
-            assert lesson_bounds["previewRight"] <= lesson_bounds["parentRight"] + 2, f"Notebook preview overflows: {lesson_bounds}"
-            assert lesson_bounds["navWidth"] >= 220 and lesson_bounds["previewWidth"] >= 650, f"Notebook desktop proportions are too narrow: {lesson_bounds}"
-            study_width = page.locator("#mode-study .study-page").evaluate("(el) => el.getBoundingClientRect().width")
-            assert study_width >= 1000, f"Notebook page should use the available desktop width: {study_width}px"
-
-            observed_indices = []
-            log_summaries = []
-            for button in nav.all():
-                lesson_id = button.get_attribute("data-lesson-id")
-                cell_count = int(button.get_attribute("data-cell-count"))
-                markdown_count = int(button.get_attribute("data-markdown-count"))
-                code_count = int(button.get_attribute("data-code-count"))
-                button.click()
-                lesson = page.locator("#notebookLessonPreview .lesson-card")
-                assert lesson.count() == 1 and lesson.get_attribute("id") == "lesson-" + lesson_id
-                assert page.locator("#notebookLessonPreview .lesson-teaching-focus").count() == 1
-                assert page.locator("#notebookLessonPreview .lesson-task").count() == 1
-                assert page.locator("#notebookLessonPreview details.lesson-notebook-details:not([open])").count() == 1
-                page.locator("#notebookLessonPreview details.lesson-notebook-details > summary").click()
-                assert page.locator("#notebookLessonPreview .nb-cell").count() == cell_count, f"{lesson_id} cell count mismatch"
-                assert page.locator("#notebookLessonPreview .nb-markdown-cell").count() == markdown_count, f"{lesson_id} Markdown count mismatch"
-                assert page.locator("#notebookLessonPreview .nb-code-cell").count() == code_count, f"{lesson_id} Python cell count mismatch"
-                assert page.locator("#notebookLessonPreview .nb-code-cell details.code-cell:not([open])").count() == code_count, f"{lesson_id} code should remain collapsed"
-                observed_indices.extend(page.locator("#notebookLessonPreview .nb-cell").evaluate_all("(els) => els.map(el => Number(el.dataset.cell))"))
-                log_summaries.extend(page.locator("#notebookLessonPreview .output-details summary").all_inner_texts())
-                if lesson_id == "state-action":
-                    assert page.locator("#lesson-state-action .lesson-channel-cell").count() == 5
-                if lesson_id == "evaluation":
-                    assert page.locator("#lesson-evaluation .lesson-evaluation-metric").count() == 3
-                    image = page.locator("#lesson-evaluation .lesson-evaluation-chart img")
-                    image.scroll_into_view_if_needed()
-                    image.evaluate("(img) => img.decode()")
-                    assert image.evaluate("(img) => img.complete && img.naturalWidth > 0")
-                if lesson_id == "training":
-                    image = page.locator("#lesson-training .lesson-training-chart img")
-                    image.scroll_into_view_if_needed()
-                    image.evaluate("(img) => img.decode()")
-                    assert image.evaluate("(img) => img.complete && img.naturalWidth > 0")
-                if lesson_id == "replay":
-                    images = page.locator("#lesson-replay .lesson-poster-grid img").all()
-                    assert len(images) == 4
-                    for image in images:
-                        image.scroll_into_view_if_needed()
-                        image.evaluate("(img) => img.decode()")
-                        assert image.evaluate("(img) => img.complete && img.naturalWidth > 0")
-                if lesson_id == "delivery":
-                    assert page.locator("#lesson-delivery .lesson-asset-item").count() == 4
-                page.locator("#notebookLessonPreview details.lesson-notebook-details > summary").click()
-                assert page.locator("#notebookLessonPreview .nb-cell").count() == cell_count
-                assert not page.locator("#notebookLessonPreview .lesson-content").is_visible(), "closed lesson source should not be visible"
-            assert sorted(observed_indices) == list(range(55)), f"all 55 Notebook cells must appear exactly once across the six units: {observed_indices}"
-            assert any("13,221 行" in item for item in log_summaries), f"long saved training log was not preserved: {log_summaries}"
-
-            page.locator("#notebookLessonNav .lesson-nav-item[data-lesson-id='setup']").click()
-            page.locator("#toggle-codes").click()
-            assert page.locator("#notebookLessonPreview details.lesson-notebook-details[open]").count() == 1
-            setup_code_count = int(page.locator("#notebookLessonNav .lesson-nav-item[data-lesson-id='setup']").get_attribute("data-code-count"))
-            assert page.locator("#notebookLessonPreview .nb-code-cell details.code-cell[open]").count() == setup_code_count
-            page.locator("#toggle-codes").click()
-            assert page.locator("#notebookLessonPreview details.lesson-notebook-details:not([open])").count() == 1
-            assert not page.locator("#notebookLessonPreview .lesson-content").is_visible()
-            desktop_overflow = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
-            assert desktop_overflow <= 2, f"desktop Notebook layout has horizontal overflow: {desktop_overflow}px"
-
-            page.locator('.mode-tab[data-mode="run"]').click()
-            assert page.locator("#mode-run .run-card").count() == 1
-            assert page.locator("#mode-run .run-modes .run-mode").count() == 2
-            layout = page.locator("#mode-run .run-modes").evaluate("(el) => getComputedStyle(el).gridTemplateColumns.split(' ').length")
-            assert layout == 2, f"E05-style local/Kaggle layout should be two columns on desktop, got {layout}"
-            bounds = page.locator("#mode-run .run-modes").evaluate("""el => {
-                const a = el.querySelectorAll('.run-mode');
-                const x = a[0].getBoundingClientRect(), y = a[1].getBoundingClientRect(), p = el.getBoundingClientRect();
-                return {left:x.left,right:y.right,parentRight:p.right,leftWidth:x.width,rightWidth:y.width,
-                        ordered:y.left>x.left,leftBorder:getComputedStyle(a[0]).borderTopWidth,
-                        leftPadding:getComputedStyle(a[0]).paddingTop};
-            }""")
-            assert bounds["ordered"] and bounds["right"] <= bounds["parentRight"] + 2, f"local/Kaggle columns overlap or overflow: {bounds}"
-            assert abs(bounds["leftWidth"] - bounds["rightWidth"]) <= 2, f"local/Kaggle columns should have equal width: {bounds}"
-            assert bounds["leftBorder"] == "0px" and bounds["leftPadding"] == "0px", f"run modes should remain lightweight text columns: {bounds}"
-            assert page.locator("#mode-run pre.command").count() == 1
-            assert page.locator("#mode-run .run-mode-download").count() == 2
-            local_download = page.locator("#mode-run .run-mode-local .run-mode-download").get_attribute("href")
-            kaggle_download = page.locator("#mode-run .run-mode-kaggle .run-mode-download").get_attribute("href")
-            assert local_download.endswith("E06_MetaDrive_Teaching_Assets.zip"), f"local mode must download the full package: {local_download}"
-            assert kaggle_download.endswith("E06_MetaDrive_Notebook_V2.0.ipynb"), f"Kaggle mode must download the standard Notebook: {kaggle_download}"
-            assert page.locator("#mode-run .run-mode-secondary").count() == 1
-            assert page.locator("#mode-run .run-mode-resource-link").count() == 1
-            assert page.locator("#mode-run .run-hint").count() == 2
-            assert page.locator("#mode-run .run-step").count() == 0
-            assert page.locator("#mode-run .run-profile-panel").count() == 0
-            assert page.locator("#mode-run .run-bottom-note").is_visible()
-            run_text = page.locator("#mode-run").inner_text()
-            for phrase in ("quick", "standard", "deep", "GENERATE_REPLAY = False", "CAPTURE_3D", "CAPTURE_TOPDOWN"):
-                assert phrase in run_text, f"run guidance is missing: {phrase}"
-            page.locator('.mode-tab[data-mode="interactive"]').click()
-            assert page.locator(".experiment-nav-item").count() == 5
-            assert "MetaDrive 真实仿真回放" in page.locator("#experimentPreviewTitle").inner_text()
-            page.locator('.experiment-nav-item[data-experiment="state"]').click()
-            assert "84×84×5 状态空间" in page.locator("#experimentPreviewTitle").inner_text()
-            assert page.locator("#experimentPreviewOpen").get_attribute("href") == "labs/state.html"
-            assert page.locator("#experimentPreviewVisual .preview-state-cell").count() == 5
-            page.locator('.experiment-nav-item[data-experiment="risk"]').click()
-            assert "风险监测" in page.locator("#experimentPreviewTitle").inner_text()
-            assert page.locator("#experimentPreviewVisual .preview-risk-track span").count() == 4
-            page.locator('.experiment-nav-item[data-experiment="training"]').click()
-            assert page.locator("#experimentPreviewVisual img").get_attribute("src") == "evaluation/E06_training_return_v20.png"
-            page.locator('.experiment-nav-item[data-experiment="replay"]').click()
+            assert len({item["src"] for item in card_images}) == 5, "E06 must show five distinct experiment previews"
+            page.locator('.mode-tab[data-mode="download"]').click()
+            assert page.locator("#mode-download").is_visible()
+            assert page.locator("#mode-download a[download]").count() >= 2
+            assert "E06_MetaDrive_Notebook_V2.0.ipynb" in page.locator("#mode-download").inner_text()
+            assert "E06_MetaDrive_Teaching_Assets.zip" in page.locator("#mode-download").inner_text()
+            for rel in (
+                "/resources/course-labs/intelligent-perception/e06-app/downloads/E06_MetaDrive_Notebook_V2.0.ipynb",
+                "/resources/course-labs/intelligent-perception/e06-app/downloads/E06_MetaDrive_Teaching_Assets.zip",
+            ):
+                response = page.request.get(base + rel)
+                assert response.ok and len(response.body()) > 1000, f"E06 download failed: {rel}"
+            page.locator('.mode-tab[data-mode="explore"]').click()
+            assert page.locator(".lab-card").count() == 5
 
             replay = base + "/resources/course-labs/intelligent-perception/e06-app/labs/replay.html"
             page.goto(replay, wait_until="domcontentloaded")
@@ -430,28 +272,23 @@ def main() -> None:
             page.wait_for_function("() => document.querySelector('#training-outcomes-image')?.complete && document.querySelector('#training-outcomes-image')?.naturalWidth > 0", timeout=15000)
 
             page.set_viewport_size({"width": 390, "height": 844})
-            page.goto(base + APP, wait_until="domcontentloaded")
-            assert page.locator("#e06HeroCover").is_visible()
-            mobile_hero_columns = page.locator(".hero-inner").evaluate("(el) => getComputedStyle(el).gridTemplateColumns.split(' ').length")
-            assert mobile_hero_columns == 1, f"mobile E06 hero should stack text and cover, got {mobile_hero_columns}"
-            page.locator('.mode-tab[data-mode="run"]').click()
-            page.wait_for_timeout(250)
-            mobile_columns = page.locator("#mode-run .run-modes").evaluate("(el) => getComputedStyle(el).gridTemplateColumns.split(' ').length")
-            assert mobile_columns == 1, f"local/Kaggle columns should stack on narrow screens, got {mobile_columns}"
-            study_mobile_width = page.locator("#mode-study .study-page").evaluate("(el) => el.getBoundingClientRect().width")
-            nav_mobile_columns = page.locator("#notebookLessonNav").evaluate("(el) => getComputedStyle(el).gridTemplateColumns.split(' ').length")
-            assert nav_mobile_columns == 1, f"Notebook lesson navigation should stack on mobile, got {nav_mobile_columns}"
-            assert study_mobile_width <= 390, f"Notebook column should fit the mobile viewport, got {study_mobile_width}px"
+            course_path = "/resources/course-labs/intelligent-perception/e06-lab.html"
+            page.goto(base + course_path, wait_until="domcontentloaded")
+            assert page.locator(".mode-tab").count() == 2
+            assert page.locator(".lab-card").count() == 5
+            page.locator('.mode-tab[data-mode="download"]').click()
             mobile_overflow = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
-            assert mobile_overflow <= 2, f"mobile horizontal overflow in local/Kaggle section: {mobile_overflow}px"
-            for path in (
+            assert mobile_overflow <= 2, f"mobile horizontal overflow in E06 download panel: {mobile_overflow}px"
+            mobile_paths = [
                 APP,
+                course_path,
                 "/resources/course-labs/intelligent-perception/e06-app/labs/replay.html",
                 "/resources/course-labs/intelligent-perception/e06-app/labs/state.html",
                 "/resources/course-labs/intelligent-perception/e06-app/labs/action.html",
                 "/resources/course-labs/intelligent-perception/e06-app/labs/risk.html",
                 "/resources/course-labs/intelligent-perception/e06-app/labs/training.html",
-            ):
+            ]
+            for path in mobile_paths:
                 page.goto(base + path, wait_until="domcontentloaded")
                 page.wait_for_timeout(250)
                 overflow = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
@@ -462,7 +299,7 @@ def main() -> None:
     finally:
         server.shutdown()
         server.server_close()
-    print("E06 Chromium smoke tests passed: compact six-unit Notebook navigation, single active lesson, expandable complete Notebook source, preserved collapsed long logs and Python cells, E05-style two-column Local/Kaggle guide, five independent labs, synchronized replay, state tensors, charts, and mobile layout.")
+    print("E06 Chromium smoke tests passed: two-mode course directory, five distinct real-data thumbnails, Notebook/package downloads, five independent lab pages, synchronized replay, state tensors, charts, risk events, training evaluation, and mobile layout.")
 
 
 if __name__ == "__main__":

@@ -202,7 +202,7 @@ def organize_experiment_pages(root: Path) -> None:
         if opening not in html:
             raise SystemExit(f"E05 page structure patch failed: {opening} not found")
         hidden_opening = f'<article id="{module_id}" hidden>'
-        back = '<a class="module-back" href="index.html#interactive">← 返回实验导航</a>'
+        back = '<a class="module-back" href="../e05-lab.html">← 返回 E05 实验目录</a>'
         html = html.replace(opening, hidden_opening + back, 1)
 
     if 'rel="icon"' not in html:
@@ -354,6 +354,39 @@ if(experimentNavButtons.length)selectExperimentPreview('exp1');
     print("E05 V1.3: left experiment navigation, right preview, six standalone pages, and E04-style local/Kaggle columns generated.")
 
 
+
+def finalize_two_mode_pages(root: Path) -> None:
+    """Hide obsolete three-way chrome on standalone modules and retire the duplicate legacy app index."""
+    css = root / "style.css"
+    style = css.read_text(encoding="utf-8")
+    marker = "/* E05 two-mode standalone module pages */"
+    if marker not in style:
+        style += """
+/* E05 two-mode standalone module pages */
+body[data-module] > header,
+body[data-module] > nav[aria-label="学习方式"] { display: none !important; }
+body[data-module] main { max-width: 1380px; margin: 0 auto; padding-top: 22px; }
+body[data-module] .module-back { display: inline-block; margin: 0 0 16px; }
+"""
+        css.write_text(style, encoding="utf-8")
+    for module_id, filename, title, description in MODULES:
+        path = root / "interactive" / filename
+        page = path.read_text(encoding="utf-8")
+        if f'data-module="{module_id}"' not in page:
+            raise SystemExit(f"E05 standalone module identity missing: {filename}")
+        if 'href="index.html#interactive"' in page:
+            page = page.replace('href="index.html#interactive"', 'href="../e05-lab.html"')
+        page = page.replace("← 返回实验导航", "← 返回 E05 实验目录")
+        if 'href="../e05-lab.html"' not in page:
+            raise SystemExit(f"E05 standalone module has no return path: {filename}")
+        path.write_text(page, encoding="utf-8")
+    redirect = """<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta http-equiv="refresh" content="0;url=../e05-lab.html"><title>E05 · 实验目录</title></head>
+<body><p>E05 已统一为“在线实验探索”和“Notebook 下载与运行”两种学习载体。<a href="../e05-lab.html">进入 E05 实验目录</a>。</p><script>location.replace("../e05-lab.html");</script></body></html>"""
+    (root / "index.html").write_text(redirect, encoding="utf-8")
+
+
 def main() -> None:
     if not ARCHIVE.is_file():
         raise SystemExit(f"E05 source archive not found: {ARCHIVE}")
@@ -376,6 +409,7 @@ def main() -> None:
         shutil.copytree(source, DEST)
         patch_preview(DEST)
         organize_experiment_pages(DEST)
+        finalize_two_mode_pages(DEST)
     # MkDocs treats Markdown under docs/ as a page. This app already has
     # index.html at the same route, so keep its README in the source ZIP/repo
     # but omit it from the staged public site to avoid a strict-build conflict.

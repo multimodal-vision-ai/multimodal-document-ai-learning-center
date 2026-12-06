@@ -106,6 +106,12 @@ def main() -> None:
         if lesson in ("e03", "e04", "e05", "e06"):
             card_images = re.findall(r'<a class="lab-card"[^>]*>\s*<img ', body)
             assert len(card_images) == expected_cards, f"{lesson} must give every experiment card a thumbnail"
+            if lesson == "e04":
+                image_sources = re.findall(r'<a class="lab-card"[^>]*>\s*<img src="([^"]+)"', body)
+                assert len(image_sources) == 5 and len(set(image_sources)) == 5
+                assert all("e04-app/e04-media/comparisons/" in src for src in image_sources), (
+                    f"E04 cards must use five distinct real YOLO result composites: {image_sources}"
+                )
 
     index_text = (course_root / "index.html").read_text(encoding="utf-8")
     assert "两种学习载体" in index_text
@@ -158,17 +164,29 @@ def main() -> None:
                     frame.locator("#sceneThumb").wait_for(state="visible", timeout=45000)
 
                 elif lesson == "e03":
+                    response = page.goto(base + "/interactive/e03.html", wait_until="domcontentloaded")
+                    assert response and response.ok, "E03 legacy app route did not load"
+                    page.wait_for_url("**/e03-lab.html", timeout=10000)
+                    assert page.locator(".lab-card").count() == 5
                     modules = ["calibration", "threshold", "perspective", "windows", "video"]
                     for module in modules:
                         response = page.goto(base + f"/interactive/e03.html?module={module}", wait_until="domcontentloaded")
                         assert response and response.ok, f"E03 module {module} did not load"
                         assert page.locator(".module-back").is_visible()
+                        assert page.locator(".tabs").is_hidden(), f"E03 {module} still exposes the combined five-tab page"
                         page.locator("#loadStats[data-state='ready']").wait_for(timeout=60000)
                         assert page.locator("#" + module).is_visible(), f"E03 {module} panel is not visible"
                         for other in modules:
                             if other != module:
                                 assert page.locator("#" + other).is_hidden(), f"E03 {other} stacked into the {module} page"
                         assert "ResizeObserver" not in page.locator("#loadStats").inner_text()
+                        if module == "perspective":
+                            for canvas_id in ("quad", "bird"):
+                                page.wait_for_function(
+                                    f"document.querySelector('#{canvas_id}')?.dataset.ready === 'true'",
+                                    timeout=15000,
+                                )
+                                assert page.locator("#" + canvas_id).is_visible()
 
                 elif lesson == "e04":
                     topics = {

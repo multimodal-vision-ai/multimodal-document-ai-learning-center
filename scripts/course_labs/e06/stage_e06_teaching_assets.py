@@ -298,6 +298,12 @@ def main() -> None:
     package_download = APP / "downloads/E06_MetaDrive_Teaching_Assets.zip"
     shutil.copy2(PACKAGE, package_download)
 
+    legacy_index = APP / "index.html"
+    legacy_index.write_text("""<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta http-equiv="refresh" content="0;url=../e06-lab.html"><title>E06 · 实验目录</title></head>
+<body><p>E06 已统一为“在线实验探索”和“Notebook 下载与运行”两种学习载体。<a href="../e06-lab.html">进入 E06 实验目录</a>。</p><script>location.replace("../e06-lab.html");</script></body></html>""", encoding="utf-8")
+
     print("E06 V2.0 teaching assets staged and SHA256 verified.")
     print("Download package:", package_download)
     print("Episodes:", len(episodes), "· seeds:", ", ".join(str(x) for x in sorted(REQUIRED_SEEDS)))

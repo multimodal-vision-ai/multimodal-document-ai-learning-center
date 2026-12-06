@@ -106,6 +106,12 @@ video{width:100%;display:block;background:#111;border-radius:8px}
    panels.forEach(id=>document.getElementById(id).classList.toggle("hidden",id!==moduleId));
    document.querySelectorAll("[data-tab]").forEach(button=>button.classList.toggle("active",button.dataset.tab===moduleId));
   }
+  // Retire the combined five-tab entry. Each E03 card opens one independent module.
+  if(!moduleTitles[moduleId]){
+   const target=new URL("../e03-lab.html",location.href).href;
+   try{if(window.top!==window.self)window.top.location.replace(target);else location.replace(target);}
+   catch(_){location.replace(target);}
+  }
  const C=id=>$(id),X=id=>C(id).getContext("2d",{willReadFrequently:true});
  function status(id,s){if(C(id))C(id).textContent=s;}
  function markReady(id){const c=C(id);c.dataset.ready="true";c.closest("figure").dataset.state="ready";}
@@ -118,7 +124,7 @@ video{width:100%;display:block;background:#111;border-radius:8px}
   status("loadStats","版本 C · 图像处理失败："+message+"。可重新选择道路场景重试。");
   setRenderState("error","图像计算失败："+message);
  }
- window.addEventListener("error",e=>{if(e instanceof ErrorEvent)fail(e.message||"脚本错误");});
+ window.addEventListener("error",e=>{if(!(e instanceof ErrorEvent))return;const message=String(e.message||"");if(/ResizeObserver loop (?:completed with undelivered notifications|limit exceeded)/i.test(message)){e.preventDefault();return;}if(message&&message!=="Script error.")fail(message);});
  window.addEventListener("unhandledrejection",e=>fail(String(e.reason||"未知错误")));
  async function loadImage(key){
   const payload=JSON.parse(C("e03-embedded-scenes").textContent)[key];

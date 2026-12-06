@@ -131,87 +131,48 @@ try:
                 timeout=30000,
             )
             assert page.locator("body").get_attribute("data-module") == module_id
+            assert page.locator("body > header").is_hidden(), f"{filename} still shows the old three-way hero"
+            assert page.locator("body > nav[aria-label='学习方式']").is_hidden(), f"{filename} still shows the old three-way tabs"
+            visible_text = page.locator("body").inner_text()
+            assert "ONE NOTEBOOK" not in visible_text and "在线学习 Notebook" not in visible_text
             assert page.locator("#experimentDirectory").is_hidden()
+            assert page.locator("#" + module_id + " .module-back").is_visible()
+            assert page.locator("#" + module_id + " .module-back").get_attribute("href") == "../e05-lab.html"
             assert page.locator("#" + module_id).is_visible(), f"{filename} did not show its own experiment"
             for other in ["exp1", "exp2", "exp3", "exp4", "exp5", "exp6"]:
                 if other != module_id:
                     assert page.locator("#" + other).is_hidden(), f"{filename} also displayed {other}"
 
-        response = page.goto(base + "/index.html", wait_until="networkidle", timeout=30000)
-        assert response and response.ok, "E05 index did not load"
-        page.wait_for_function(
-            "document.querySelector('#initStatus')?.textContent.includes('真实教学数据已加载')",
-            timeout=30000,
-        )
-        assert page.locator("#lessons article").count() == 5, "01 在线学习 Notebook did not render its five lesson sections"
-        page.wait_for_function("document.querySelector('#patchStats')?.textContent.includes('图像 Token')", timeout=10000)
-        notebook_canvas = page.locator("#patchCanvas").evaluate(
-            "c => { try { const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data; return Array.from(d).some(v=>v!==0); } catch(e) { return e.name+': '+e.message; } }"
-        )
-        assert notebook_canvas is True, f"ViT image canvas is blank or tainted: {notebook_canvas}"
-        # Some lesson images intentionally live inside inactive tabs or hidden
-        # reference panels. They must be decoded and checked, but scrolling a
-        # display:none image into view is invalid and causes Playwright to time out.
-        image_results = page.locator("img").evaluate_all(
-            """async (images) => {
-                await Promise.all(images.map(async (img) => {
-                    img.loading = "eager";
-                    if (!img.complete) {
-                        await new Promise((resolve) => {
-                            const done = () => resolve();
-                            img.addEventListener("load", done, {once: true});
-                            img.addEventListener("error", done, {once: true});
-                            if (img.complete) resolve();
-                        });
-                    }
-                    try { await img.decode(); } catch (_) {}
-                }));
-                return images.map((img) => ({
-                    src: img.currentSrc || img.src,
-                    loaded: img.complete && img.naturalWidth > 0,
-                    naturalWidth: img.naturalWidth,
-                    display: getComputedStyle(img).display
-                }));
+        response = page.goto(base + "/index.html", wait_until="domcontentloaded", timeout=30000)
+        assert response and response.ok, "E05 legacy app index did not load"
+        page.wait_for_url("**/e05-lab.html", timeout=10000)
+        assert page.locator(".mode-tab").count() == 2, "E05 must expose only the two approved learning carriers"
+        assert page.locator(".lab-card").count() == 6, "E05 course page must expose six independent experiments"
+        visible_text = page.locator("body").inner_text()
+        assert "在线学习 Notebook" not in visible_text and "ONE NOTEBOOK" not in visible_text
+        assert "Notebook 下载与运行" in visible_text
+        image_results = page.locator(".lab-card img").evaluate_all(
+            """async images => {
+                await Promise.all(images.map(async img => { img.loading = "eager"; try { await img.decode(); } catch (_) {} }));
+                return images.map(img => ({src: img.currentSrc || img.src, ok: img.complete && img.naturalWidth > 0}));
             }"""
         )
-        broken_images = [item for item in image_results if not item["loaded"]]
-        assert not broken_images, "lesson images failed: " + json.dumps(broken_images, ensure_ascii=False)
+        assert len(image_results) == 6 and all(item["ok"] for item in image_results), (
+            "E05 experiment card thumbnails failed: " + json.dumps(image_results, ensure_ascii=False)
+        )
+        page.locator('[data-mode="download"]').click()
+        assert page.locator("#mode-download").is_visible()
+        assert page.locator("#mode-download a[href*='E05_Visual_Transformer_Exploration.ipynb']").count() >= 1
+        assert page.locator("#mode-download a[href*='E05_Notebook_Package.zip']").count() >= 1
+        assert "教师课堂讲解与探索手册" not in page.locator("#mode-download").inner_text()
         for rel in [
             "downloads/E05_Visual_Transformer_Exploration.ipynb",
             "downloads/E05_Notebook_Package.zip",
-            "downloads/E05_teacher_guide.pdf",
         ]:
             r = page.request.get(base + "/" + rel)
             assert r.ok and len(r.body()) > 1000, f"download failed: {rel}"
+        page.locator('[data-mode="explore"]').click()
 
-        page.locator("nav [data-tab='interactive']").click()
-        assert page.locator("#experimentDirectory").is_visible(), "02 浏览器交互实验 should open its own experiment directory"
-        assert page.locator("#experimentDirectory .experiment-nav-item").count() == 6, "experiment directory must have six left-side navigation tabs"
-        assert page.locator("#experimentPreview").is_visible(), "right-side experiment preview should be visible"
-        assert page.locator("#experimentPreviewTitle").inner_text() == "01 · 图像、Patch 与 Token"
-        assert page.locator("#experimentPreviewOpen").get_attribute("href") == "interactive/01-token.html"
-        page.locator("#experimentDirectory [data-experiment='exp3']").click()
-        assert page.locator("#experimentPreviewTitle").inner_text() == "03 · DETR 与 Object Query"
-        assert page.locator("#experimentPreviewImage").get_attribute("src").endswith("assets/detr_result.jpg")
-        assert page.locator("#experimentPreviewOpen").get_attribute("href") == "interactive/03-object-query.html"
-        assert page.locator("#experimentDirectory [data-experiment='exp3']").get_attribute("aria-selected") == "true"
-        page.locator("#experimentDirectory [data-experiment='exp6']").click()
-        assert page.locator("#experimentPreviewTitle").inner_text() == "06 · 完整道路视频四模型对比"
-        assert page.locator("#experimentPreviewImage").get_attribute("src").endswith("assets/video-comparison/poster_B.jpg")
-        page.locator("#experimentDirectory [data-experiment='exp1']").click()
-        for module_id in ["exp1", "exp2", "exp3", "exp4", "exp5", "exp6"]:
-            assert page.locator("#" + module_id).is_hidden(), "directory page must not stack experiment modules"
-
-        page.locator("nav [data-tab='local']").click()
-        assert page.locator("#local").is_visible(), "03 本地/Kaggle run tab did not open"
-        assert page.locator("#local .run-mode").count() == 2, "local and Kaggle instructions must be two separate modules"
-        run_columns = page.locator("#local .run-modes").evaluate("(el) => getComputedStyle(el).gridTemplateColumns.split(' ').length")
-        assert run_columns == 2, f"local and Kaggle modules should be side by side on desktop, got {run_columns} columns"
-        assert page.locator("#local a[href*='E05_teacher_guide.pdf']").count() == 0, "teacher guide must not be exposed in the student-facing Learning Center UI"
-        assert "教师课堂讲解与探索手册" not in page.locator("#local").inner_text()
-        assert page.locator("#local a[href*='E05_Notebook_Package.zip']").count() == 1
-        assert page.locator("#local a[href*='E05_Visual_Transformer_Exploration.ipynb']").count() == 1
-        page.locator("nav [data-tab='interactive']").click()
         open_module("01-token.html", "exp1")
         page.locator("#patch").select_option("8")
         assert "784" in page.locator("#patchStats").inner_text(), "Patch Size 8 did not produce 784 tokens"
@@ -228,8 +189,8 @@ try:
         assert page.locator("#embeddingPanel").is_visible(), "real ViT-B/16 embedding should appear at Patch Size 16"
         assert "768维" in page.locator("#embInfo").inner_text()
         page.locator("#exp1 .module-back").click()
-        assert page.locator("#experimentDirectory").is_visible(), "module back link did not return to the experiment directory"
-        assert page.locator("#experimentDirectory .experiment-nav-item").count() == 6
+        page.wait_for_url("**/e05-lab.html", timeout=10000)
+        assert page.locator(".lab-card").count() == 6, "module back link did not return to the six-card E05 experiment directory"
 
         open_module("04-occlusion.html", "exp4")
         assert page.locator("#cropHistory").is_visible(), "Experiment 04 should show the Python historical baseline before live inference"
@@ -342,7 +303,7 @@ try:
         page.locator("#compareModel").select_option("yolo26s")
         assert "yolo26s" in page.locator("#compareYInfo").inner_text().lower(), "YOLO26s historical comparison missing"
         assert not errors, "browser errors: " + " | ".join(errors)
-        print("E05 Chromium V1.3: left experiment navigation, right preview, six standalone pages, two-column local/Kaggle layout, hidden teacher guide, canvas readback, interactions, and 18 full-video assets: PASS")
+        print("E05 Chromium: two-mode course directory, six independent module pages without legacy three-way chrome, real card thumbnails, downloads, ViT/Attention/DETR interactions, and 18 full-video assets: PASS")
         browser.close()
 finally:
     server.shutdown()
