@@ -16,7 +16,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[3]
 DOCS = ROOT / "docs"
-APP = "/resources/course-labs/intelligent-perception/e06-app/index.html"
+APP = "/resources/course-labs/intelligent-perception/e06-app/index.html?rev=20261206-2"
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -166,7 +166,7 @@ def main() -> None:
             page.on("pageerror", lambda error: errors.append(str(error)))
 
             page.goto(base + APP, wait_until="domcontentloaded")
-            page.wait_for_url("**/e06-lab.html", timeout=15000)
+            page.wait_for_url("**/e06-lab.html*", timeout=15000)
             assert page.locator(".mode-tab").count() == 2, "E06 must expose only the two approved learning carriers"
             assert page.locator(".lab-card").count() == 5, "E06 must expose five independent experiment pages"
             visible_text = page.locator("body").inner_text()
@@ -198,8 +198,18 @@ def main() -> None:
 
             replay = base + "/resources/course-labs/intelligent-perception/e06-app/labs/replay.html"
             page.goto(replay, wait_until="domcontentloaded")
-            assert page.locator(".topbar a").get_attribute("href") == "../../e06-lab.html"
-            assert page.locator(".page-head a.btn").get_attribute("href") == "../../e06-lab.html"
+            assert page.locator(".topbar a").get_attribute("href") == "../../e06-lab.html?rev=20261206-2"
+            assert page.locator(".page-head a.btn").get_attribute("href") == "../../e06-lab.html?rev=20261206-2"
+            assert page.locator(".mode-tab").count() == 0
+            assert "ONE NOTEBOOK" not in page.locator("body").inner_text()
+            assert "在线学习 Notebook" not in page.locator("body").inner_text()
+            page.locator(".page-head a.btn").click()
+            page.wait_for_url("**/e06-lab.html?rev=20261206-2", timeout=15000)
+            assert page.locator(".mode-tab").count() == 2
+            assert "Notebook 下载与运行" in page.locator("body").inner_text()
+            assert "在线学习 Notebook" not in page.locator("body").inner_text()
+            page.goto(replay, wait_until="domcontentloaded")
+            assert page.locator(".page-head a.btn").get_attribute("href") == "../../e06-lab.html?rev=20261206-2"
             page.wait_for_function("() => document.querySelector('#replay-load-status')?.textContent.includes('已加载')", timeout=60000)
             page.wait_for_function("() => document.querySelector('#replay-video')?.readyState >= 1", timeout=30000)
             assert page.locator("#episode-select option").count() == 4
