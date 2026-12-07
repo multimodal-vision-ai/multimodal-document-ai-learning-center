@@ -1,6 +1,5 @@
 {
-  "schema_version": 1,
-  "run_week": "2026-W49",
-  "triggered_at": "2026-11-30T00:55:39.410Z",
-  "purpose": "Weekly public-source scan, deduplication and >=8.0 topic screening; one trigger per week, dev only."
+  "run_week": "2026-W50",
+  "triggered_at": "2026-12-07T01:00:55.489Z",
+  "purpose": "weekly public source collection"
 }
