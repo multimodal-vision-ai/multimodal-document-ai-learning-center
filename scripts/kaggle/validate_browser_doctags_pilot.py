@@ -84,8 +84,9 @@ assert 'adapter:"wang-qwen35-2b"' in REGISTRY_TEXT
 assert "MVAI-DocTags-DJX-0.8B-v1.0 · 自研" in REGISTRY_TEXT
 assert "MVAI-DocTags-WC-2B-v1.0 · 自研" in REGISTRY_TEXT
 assert "2.2B 参数" in REGISTRY_TEXT
-assert 'src="./model-registry.js?v=mvai-order-20261107-2"' in data, "Cache-busted model registry must be loaded"
-assert "const BUILTINS=Object.freeze([R3,WANG_2B,BUILTIN,OVIS_NATIVE,PADDLE_NATIVE])" in REGISTRY_TEXT, "MVAI self-developed models must lead the built-in selector order"
+assert "multimodal-vision-ai/Wang-OvisOCR3-DocTags-0.8B-v2-ONNX" in REGISTRY_TEXT
+assert 'src="./model-registry.js?v=mvai-wc-v2-20261214"' in data, "Cache-busted model registry must be loaded"
+assert "const BUILTINS=Object.freeze([R3,WANG_2B,WANG_V2,BUILTIN,OVIS_NATIVE,PADDLE_NATIVE])" in REGISTRY_TEXT, "MVAI self-developed models must lead the built-in selector order"
 assert "select.value=allModels().some(m=>m.id===prefer)?prefer:registry.R3.id;" in data, "First MVAI model must be the selector fallback"
 assert "renderModelOptions(registry.R3.id);loadLocalSample" in data, "First MVAI model must be selected on initial page load"
 for control in ('modelSelect','newModelRepo','addModel','cacheCheck','cacheClear','cachePersist','compareA','compareB','compareBodyA','compareBodyB'):
@@ -202,7 +203,7 @@ for detail_id in ("modelManage", "cacheManager", "rawDetails", "compareDetails")
     assert not re.search(r'<details[^>]*\bid="'+detail_id+r'"[^>]*\bopen\b', data), f"{detail_id} must be closed by default"
 ids = re.findall(r'\bid="([^"]+)"', data)
 assert len(ids) == len(set(ids)), f"Duplicated HTML IDs: {[x for x in set(ids) if ids.count(x)>1]}"
-assert "首次加载 DJX-0.8B 约下载 2.52 GB，WC-2B 约下载 6.2 GB" in data, "Self-built model download warning not visible"
+assert "首次加载 DJX-0.8B 和 WC-0.8B v2 各约下载 2.52 GB，WC-2B 约下载 6.2 GB" in data, "Self-built model download warning not visible"
 assert "模型加载失败：" in data and "推理失败：" in data, "Critical errors must remain visible"
 assert 'id="compareCanvas"' in data and 'id="rendered"' in data, "Original/result rendering must remain"
 assert "updateHistory({" in data and "refreshHistorySelectors()" in data, "Multi-model result history lost"
@@ -228,6 +229,7 @@ header_html = header_match.group(1)
 assert '<p>' not in header_html, "Do not show long header explanation by default"
 assert 'class="info-tip hero-help"' in header_html and 'aria-label="查看平台功能及多模型扩展说明"' in header_html
 assert "多模型能力对比" in header_html and "MVAI-DocTags-DJX-0.8B-v1.0 · 自研" in header_html and "MVAI-DocTags-WC-2B-v1.0 · 自研" in header_html
+assert "MVAI-DocTags-WC-0.8B-v2.0 · 自研" in header_html
 assert "当前内置 IBM Granite Docling 258M 公开基线" in header_html
 assert ".hero-heading .hero-help .tip-pop" in data and ".info-tip:focus-within>.tip-pop" in data
 assert "DocTags 浏览器端实时推理</h1>" not in header_html, "Old product header remains"
@@ -249,7 +251,7 @@ assert 'id="load"' in data and 'id="run"' in data
 assert "onnx-community/granite-docling-258M-ONNX" in data
 assert "MVAI-DocTags-DJX-0.8B-v1.0" in data
 assert "MVAI-DocTags-WC-2B-v1.0" in data
-assert 'import("./adapters/r3-ovisocr3/adapter.mjs")' in data
+assert 'import("./adapters/r3-ovisocr3/adapter.mjs?v=wc-v2")' in data
 assert 'import("./adapters/wang-qwen35-2b/adapter.mjs")' in data
 assert "wangAdapter=await createAdapter" in data
 assert "adapter.recognize(sourceBlob" in data

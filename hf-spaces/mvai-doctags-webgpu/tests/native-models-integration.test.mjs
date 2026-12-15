@@ -8,10 +8,11 @@ const registry=require("../model-registry.js");
 const read=relative=>readFile(new URL(relative,import.meta.url),"utf8");
 
 test("both accepted native models are registered with immutable model revisions",()=>{
-  assert.equal(registry.getAll({getItem:()=>null}).length,5);
+  assert.equal(registry.getAll({getItem:()=>null}).length,6);
   assert.deepEqual(registry.BUILTINS.map(model=>model.id),[
     "multimodal-vision-ai/R3-OvisOCR3-DocTags-0.8B-ONNX",
     "multimodal-vision-ai/Wang-Qwen3.5-2B-DocTags-ONNX",
+    "multimodal-vision-ai/Wang-OvisOCR3-DocTags-0.8B-v2-ONNX",
     "onnx-community/granite-docling-258M-ONNX",
     "multimodal-vision-ai/OvisOCR3-0.8B-WebGPU-ONNX",
     "glebkudr/PaddleOCR-VL-1.6-WebGPU"
@@ -24,6 +25,17 @@ test("both accepted native models are registered with immutable model revisions"
   assert.equal(registry.PADDLE_NATIVE.adapter,"paddleocr-vl-1.6");
   assert.equal(registry.PADDLE_NATIVE.revision,"5219606297d00bbd23b2ec193271af0c0b427dfc");
   assert.equal(registry.PADDLE_NATIVE.parameterCount,"0.9B 参数");
+});
+
+test("WC v2 shares the DJX DocTags runtime but keeps its own revision, generation settings and shards",async()=>{
+  const [html,adapter]=await Promise.all([read("../index.html"),read("../adapters/r3-ovisocr3/adapter.mjs")]);
+  assert.equal(registry.WANG_V2.adapter,registry.R3.adapter);
+  assert.equal(registry.R3.generation,undefined);
+  assert.match(registry.WANG_V2.revision,/^[0-9a-f]{40}$/);
+  assert.match(html,/r3Adapter=await createAdapter\(\{modelId:entry\.id,revision:entry\.revision,onProgress\}\)/);
+  assert.match(html,/adapter\.recognize\(sourceBlob,\{\s*\.\.\.entry\.generation,/);
+  assert.match(adapter,/repetition_penalty: config\.repetitionPenalty \?\? 1\.0/);
+  assert.doesNotMatch(adapter,/use_external_data_format:\s*true/,"Respect per-file shard counts in config.json");
 });
 
 test("HF Space and Learning Center production pages and model registries are byte-identical",async()=>{
@@ -48,7 +60,7 @@ test("HF Space and Learning Center production pages and model registries are byt
 
 test("production UI loads native parsers and routes each model through its dedicated adapter",async()=>{
   const html=await read("../index.html");
-  assert.match(html,/model-registry\.js\?v=mvai-order-20261107-2/);
+  assert.match(html,/model-registry\.js\?v=mvai-wc-v2-20261214/);
   assert.match(html,/select\.value=allModels\(\)\.some\(m=>m\.id===prefer\)\?prefer:registry\.R3\.id/);
   assert.match(html,/renderModelOptions\(registry\.R3\.id\);loadLocalSample/);
   assert.match(html,/native-document-output\.js\?v=native-ocr-/);
