@@ -242,13 +242,13 @@ main{max-width:1260px}
     <summary aria-label="查看平台功能及多模型扩展说明" title="平台说明">ⓘ</summary>
     <div class="tip-pop" role="note">
       本平台面向文档结构化解析与多模型能力对比：对同一文档选择兼容模型，查看 DocTags、版面定位及结构化渲染结果，并比较不同模型的解析效果。
-      当前内置 IBM Granite Docling 258M 公开基线、OvisOCR3 0.8B、PaddleOCR-VL-1.6 0.9B，以及 MVAI-DocTags-DJX-0.8B-v1.0 · 自研和 MVAI-DocTags-WC-2B-v1.0 · 自研模型。OvisOCR3 与 PaddleOCR-VL-1.6 保留各自原生 Structured JSON / parsing_res_list 输出，不转换成 DocTags；均使用浏览器本机 WebGPU。
+      当前内置 IBM Granite Docling 258M 公开基线、OvisOCR3 0.8B、PaddleOCR-VL-1.6 0.9B，以及 MVAI-DocTags-DJX-0.8B-v1.0 · 自研、MVAI-DocTags-WC-2B-v1.0 · 自研和 MVAI-DocTags-WC-0.8B-v2.0 · 自研模型。OvisOCR3 与 PaddleOCR-VL-1.6 保留各自原生 Structured JSON / parsing_res_list 输出，不转换成 DocTags；均使用浏览器本机 WebGPU。
       支持的模型在访问者浏览器中使用 WebGPU 推理，当前仍属实验功能。模型兼容性和解析准确率须按实际结果核验。
     </div>
   </details>
 </div>
 </header>
-<div class="notice compact-notice"><strong>技术预览</strong> · 首次加载 DJX-0.8B 约下载 2.52 GB，WC-2B 约下载 6.2 GB；OvisOCR3 与 PaddleOCR-VL-1.6 还需下载各自的模型资源。<details class="info-tip"><summary aria-label="查看下载、兼容性与隐私提醒">ⓘ</summary><div class="tip-pop">建议使用支持 WebGPU 的桌面浏览器和稳定网络。模型下载后可复用浏览器缓存，但显存实例仍需初始化。请勿上传含敏感个人信息或未经授权的文档；模型兼容性与解析准确率尚待系统验收。</div></details></div>
+<div class="notice compact-notice"><strong>技术预览</strong> · 首次加载 DJX-0.8B 和 WC-0.8B v2 各约下载 2.52 GB，WC-2B 约下载 6.2 GB；OvisOCR3 与 PaddleOCR-VL-1.6 还需下载各自的模型资源。<details class="info-tip"><summary aria-label="查看下载、兼容性与隐私提醒">ⓘ</summary><div class="tip-pop">建议使用支持 WebGPU 的桌面浏览器和稳定网络。模型下载后可复用浏览器缓存，但显存实例仍需初始化。请勿上传含敏感个人信息或未经授权的文档；模型兼容性与解析准确率尚待系统验收。</div></details></div>
 <div class="cols workspace">
   <div class="card input-panel">
     <div class="panel-heading">
@@ -300,12 +300,12 @@ main{max-width:1260px}
     <div class="control-fields">
       <div class="field-heading">
         <label for="modelSelect">选择推理模型</label>
-        <details class="info-tip"><summary aria-label="模型选择说明">ⓘ</summary><div class="tip-pop" id="modelHelp">内置 IBM Granite Docling 258M 公开基线、MVAI-DocTags-DJX-0.8B-v1.0 · 自研和 MVAI-DocTags-WC-2B-v1.0 · 自研。两款自研模型使用独立 ONNX/WebGPU 适配器，需支持 shader-f16；其他公开 ONNX 模型仍须单独验证兼容性。</div></details>
+        <details class="info-tip"><summary aria-label="模型选择说明">ⓘ</summary><div class="tip-pop" id="modelHelp">内置 IBM Granite Docling 258M 公开基线、MVAI-DocTags-DJX-0.8B-v1.0 · 自研、MVAI-DocTags-WC-2B-v1.0 · 自研和 MVAI-DocTags-WC-0.8B-v2.0 · 自研。三款自研模型使用 ONNX/WebGPU 适配器，需支持 shader-f16；其他公开 ONNX 模型仍须单独验证兼容性。</div></details>
       </div>
       <select id="modelSelect" aria-label="选择推理模型"></select>
       <div class="field-heading">
         <label for="dtype">模型配置</label>
-        <details class="info-tip"><summary aria-label="模型精度说明">ⓘ</summary><div class="tip-pop">Granite 的 fp32/q4 用于切换同一模型的精度；DJX-0.8B 和 WC-2B 使用固定混合精度（视觉 FP32、文字 FP16）；OvisOCR3 与 PaddleOCR-VL-1.6 使用各自已验证的固定 WebGPU 配置，不提供 q4 切换。</div></details>
+        <details class="info-tip"><summary aria-label="模型精度说明">ⓘ</summary><div class="tip-pop">Granite 的 fp32/q4 用于切换同一模型的精度；DJX-0.8B、WC-2B 和 WC-0.8B v2 使用固定混合精度（视觉 FP32、文字 FP16）；OvisOCR3 与 PaddleOCR-VL-1.6 使用各自已验证的固定 WebGPU 配置，不提供 q4 切换。</div></details>
       </div>
       <div class="row config-row">
         <select id="dtype" aria-label="选择模型推理精度"><option value="quality">稳定优先 · fp32</option><option value="compact">省显存 · q4</option><option value="r3-fixed" hidden disabled>固定混合精度 · 视觉 FP32 / 文字 FP16</option><option value="native-fixed" hidden disabled>固定配置 · 原生 WebGPU</option></select>
@@ -438,7 +438,7 @@ if (!location.pathname.includes("/assets/projects/doctags/browser-inference/")) 
 </script>
 <canvas id="source" hidden></canvas>
 <script src="./doctags-renderer.js?v=1.6.1"></script>
-<script src="./model-registry.js?v=mvai-order-20261107-2"></script>
+<script src="./model-registry.js?v=mvai-wc-v2-20261214"></script>
 <script src="./native-document-output.js?v=native-ocr-20261107"></script>
 <script src="./native-result-renderer.js?v=native-ocr-20261107"></script>
 <script type="module">
@@ -647,6 +647,8 @@ function refreshLoadButtons(){
       ?"OvisOCR3 0.8B 原生 Structured 模型。固定 ONNX bundle commit："+entry.revision+"；Vision FP32、Embedding/Decoder FP16，浏览器本机 WebGPU 推理；原始输出为 bbox/category/content JSON，不转换为 DocTags。已在 Chrome 155 / RTX 3080 10GB 完成 1024² 实际推理验收。"
       :entry.adapter==="paddleocr-vl-1.6"
         ?"PaddleOCR-VL-1.6 0.9B 原生模型。PP-DocLayoutV3 + VLM 两阶段 WebGPU FP16；浏览器模型包 revision："+entry.revision+"；首次下载约 2.11 GB。输出保留 parsing_res_list / OTSL，不转换为 DocTags；已在 Chrome 155 / RTX 3080 10GB 完成解析与版面还原验收。"
+        :entry===registry.WANG_V2
+          ?entry.name+"。OvisOCR3 微调版，直接生成 DocTags 和 OTSL 表格。首次下载"+entry.downloadSize+"，需要支持 shader-f16 的 WebGPU。"
         :entry.adapter==="r3-ovisocr3"
           ?"MVAI-DocTags-DJX-0.8B-v1.0 · 自研模型。独立运行时：Transformers.js 4.4.0-next.0 / ONNX Runtime Web 1.31.1；首次下载约 2.52 GB；需要支持 shader-f16 的 WebGPU。已在 Chrome 157 / NVIDIA A800 80GB 完成短页端到端测试，其他设备仍需实测。"
           :entry.adapter==="wang-qwen35-2b"
@@ -1546,8 +1548,8 @@ $("load").onclick=async()=>{
      const {createAdapter}=await import("./adapters/paddleocr-vl-1.6/adapter.mjs");
      paddleNativeAdapter=await createAdapter({onProgress});
    }else if(entry.adapter==="r3-ovisocr3"){
-     const {createAdapter}=await import("./adapters/r3-ovisocr3/adapter.mjs");
-     r3Adapter=await createAdapter({modelId:entry.id,onProgress});
+     const {createAdapter}=await import("./adapters/r3-ovisocr3/adapter.mjs?v=wc-v2");
+     r3Adapter=await createAdapter({modelId:entry.id,revision:entry.revision,onProgress});
    }else if(entry.adapter==="wang-qwen35-2b"){
      const {createAdapter}=await import("./adapters/wang-qwen35-2b/adapter.mjs");
      wangAdapter=await createAdapter({modelId:entry.id,onProgress});
@@ -1623,6 +1625,7 @@ $("run").onclick=async()=>{
       if(!adapter)throw Error(entry.name+" 适配器尚未就绪，请重新加载模型。");
       if(!(sourceBlob instanceof Blob))throw Error("没有可读取的原始图片文件，请重新选择内置样例或上传本地图片。");
       const output=await adapter.recognize(sourceBlob,{
+        ...entry.generation,
         onText(chunk){$("tags").textContent=($("tags").textContent==="等待新的推理输出。"?"":$("tags").textContent)+chunk;},
         onTokens(n){$("downloadStatus").textContent=entry.name+" 正在生成："+n+" 个词元";}
       });
@@ -1659,13 +1662,14 @@ $("run").onclick=async()=>{
       catch(parseError){nativeParseValid=false;nativeParsed=null;nativeFormat=nativeOutputFormat;show();rendered.replaceChildren();const warning=document.createElement("div");warning.className="render-placeholder";warning.textContent="原始输出已保留，但未通过原生结构化解析，不能安全绘制定位框："+(parseError?.message||String(parseError));rendered.appendChild(warning);leftDraw();$("compareStatus").textContent="原生结构校验失败；原始输出可在 04 区下载核对。";}
     }else{boxes=show(result);renderComparison(result);$("saveDT").textContent="下载 DocTags";}
     $("saveDT").disabled=false;$("saveImg").disabled=boxes===0;
-    const adapterLabel=entry.adapter==="r3-ovisocr3"?"DJX-0.8B":entry.adapter==="wang-qwen35-2b"?"WC-2B":null;
+    const adapterLabel=entry===registry.WANG_V2?"WC-0.8B v2":entry.adapter==="r3-ovisocr3"?"DJX-0.8B":entry.adapter==="wang-qwen35-2b"?"WC-2B":null;
     $("timing").textContent=nativeOutputFormat==="ovisocr3-native"?"OvisOCR3 WebGPU · "+generatedTokens+" tokens · "+seconds.toFixed(1)+" 秒 · "+tokensPerSecond.toFixed(2)+" tokens/s · 原生 Structured JSON · 输入："+name+" · 有效定位 "+boxes+" 个"
       :nativeOutputFormat==="paddleocr-vl16-native"?"PaddleOCR-VL-1.6 WebGPU FP16 · 完成区域 "+nativeRegionCount+"/"+nativeTotalRegions+" · "+seconds.toFixed(1)+" 秒 · 原生 parsing_res_list / OTSL · 输入："+name+" · 有效定位 "+boxes+" 个"
       :adapterLabel?adapterLabel+" WebGPU · "+generatedTokens+" 词元 · "+seconds.toFixed(1)+" 秒 · "+tokensPerSecond.toFixed(2)+" 词元/秒 · Transformers.js 4.4.0-next.0 / ORT Web 1.31.1 · 输入："+name+" · 带坐标标签 "+boxes+" 个"
       :"GPU 推理约 "+seconds.toFixed(1)+" 秒 · 模型："+activeModelName+" · 输入："+name+" · 带坐标标签 "+boxes+" 个";
     const completedNormally=ended&&!stopRequested&&nativeParseValid;
     if(completedNormally){
+      if(adapterLabel)$("downloadStatus").textContent=entry.name+" 已生成 "+generatedTokens+" 个词元。";
       const precisionLabel=nativeOutputFormat?"原生 WebGPU 固定配置":["r3-ovisocr3","wang-qwen35-2b"].includes(entry.adapter)?"视觉 FP32 / 文字 FP16":$("dtype").value==="quality"?"fp32":"q4";
       updateHistory({key:activeKey,modelId:entry.id,documentRevision:inputRevision,tags:result,outputFormat:nativeOutputFormat||"doctags",seconds:Number(seconds),label:activeModelName+" · "+precisionLabel});
     }else if(stopRequested){

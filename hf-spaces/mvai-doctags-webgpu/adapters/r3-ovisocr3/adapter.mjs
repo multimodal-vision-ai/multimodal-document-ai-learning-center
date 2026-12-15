@@ -71,8 +71,9 @@ export async function createAdapter({modelId = MODEL_ID, revision = 'main', onPr
   if (!template.ok) throw new Error(`加载对话模板失败：HTTP ${template.status}`);
   processor.tokenizer.chat_template = await template.text();
   const prompt = directPrompt(processor.tokenizer);
+  // Keep config.json in control: DJX uses one external file, WC v2 has three decoder shards.
   const model = await lib.AutoModelForImageTextToText.from_pretrained(modelId, {
-    revision, device: 'webgpu', dtype: {vision_encoder:'fp32',embed_tokens:'fp16',decoder_model_merged:'fp16'}, use_external_data_format: true,
+    revision, device: 'webgpu', dtype: {vision_encoder:'fp32',embed_tokens:'fp16',decoder_model_merged:'fp16'},
     progress_callback: info => onProgress({...info, stage: 'model'}),
   });
   const stopping = new lib.InterruptableStoppingCriteria();
@@ -111,7 +112,7 @@ export async function createAdapter({modelId = MODEL_ID, revision = 'main', onPr
         });
         const generated = await model.generate({
           ...inputs, max_new_tokens: config.maxNewTokens, do_sample: false,
-          repetition_penalty: 1.0, eos_token_id: [248044, 248046],
+          repetition_penalty: config.repetitionPenalty ?? 1.0, eos_token_id: [248044, 248046],
           streamer, stopping_criteria: stopping,
         });
         const ids = generated.tolist()[0].slice(promptLength);

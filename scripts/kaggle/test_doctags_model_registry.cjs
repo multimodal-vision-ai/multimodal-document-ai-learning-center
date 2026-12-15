@@ -3,7 +3,7 @@ const a=require("node:assert/strict");
 const model=require("../../docs/assets/projects/doctags/browser-inference/model-registry.js");
 let data={};
 const storage={getItem:key=>data[key]??null,setItem:(key,val)=>{data[key]=val;}};
-a.equal(model.getAll(storage).length,5);
+a.equal(model.getAll(storage).length,6);
 a.equal(model.BUILTIN.checked,true);
 a.equal(model.OVIS_NATIVE.id,"multimodal-vision-ai/OvisOCR3-0.8B-WebGPU-ONNX");
 a.equal(model.OVIS_NATIVE.adapter,"ovisocr3-native");
@@ -21,21 +21,29 @@ a.equal(model.WANG_2B.id,"multimodal-vision-ai/Wang-Qwen3.5-2B-DocTags-ONNX");
 a.equal(model.WANG_2B.name,"MVAI-DocTags-WC-2B-v1.0 · 自研");
 a.equal(model.WANG_2B.adapter,"wang-qwen35-2b");
 a.equal(model.WANG_2B.parameterCount,"2.2B 参数");
+a.equal(model.WANG_V2.id,"multimodal-vision-ai/Wang-OvisOCR3-DocTags-0.8B-v2-ONNX");
+a.equal(model.WANG_V2.name,"MVAI-DocTags-WC-0.8B-v2.0 · 自研");
+a.equal(model.WANG_V2.adapter,model.R3.adapter);
+a.equal(model.WANG_V2.precision,"r3-fixed");
+a.equal(model.modelSizeLabel(model.WANG_V2.id),"0.8B 参数");
+a.deepEqual(model.WANG_V2.generation,{minPixels:65536,maxPixels:2073600,repetitionPenalty:1.02});
+a.throws(()=>model.normalise({id:model.WANG_V2.id,name:"duplicate"}));
 a.ok(model.validRepoId("multimodal-vision-ai/mvai-docling-onnx"));
 for(const bad of ["https://hf.co/model","../../private","org/../bad","foo","org/model/extra","org/with space"])a.equal(model.validRepoId(bad),false);
 const item=model.normalise({id:"multimodal-vision-ai/mvai-docling-onnx",name:"实验室自研（实验）"});
 model.save(storage,[item]);
 const restored=model.getAll(storage);
-a.equal(restored.length,6);
-a.deepEqual(restored.slice(0,5).map(item=>item.id),[
+a.equal(restored.length,7);
+a.deepEqual(restored.slice(0,6).map(item=>item.id),[
   model.R3.id,
   model.WANG_2B.id,
+  model.WANG_V2.id,
   model.BUILTIN.id,
   model.OVIS_NATIVE.id,
   model.PADDLE_NATIVE.id
 ]);
-a.equal(restored[5].checked,false);
-a.equal(restored[5].origin.includes("待兼容性验证"),true);
+a.equal(restored[6].checked,false);
+a.equal(restored[6].origin.includes("待兼容性验证"),true);
 a.throws(()=>model.normalise({id:model.BUILTIN.id,name:"duplicate"}));
 a.throws(()=>model.normalise({id:model.OVIS_NATIVE.id,name:"duplicate"}));
 a.throws(()=>model.normalise({id:model.PADDLE_NATIVE.id,name:"duplicate"}));
@@ -58,7 +66,9 @@ const fourthResult={key:model.key(model.OVIS_NATIVE.id,"native-fixed"),modelId:m
 const fifthResult={key:model.key(model.PADDLE_NATIVE.id,"native-fixed"),modelId:model.PADDLE_NATIVE.id,documentRevision:1,tags:"{}",outputFormat:"paddleocr-vl16-native"};
 const fourResults=model.recordResult(allResults,fourthResult);
 const fiveResults=model.recordResult(fourResults,fifthResult);
-a.equal(fiveResults.length,5,"All five built-in models on the same input must remain selectable");
+const sixResults=model.recordResult(fiveResults,{...result,modelId:model.WANG_V2.id,key:model.key(model.WANG_V2.id,"r3-fixed")});
+a.equal(sixResults.length,6,"All six built-in models on the same input must remain selectable");
+a.equal(sixResults[5].modelId,model.WANG_V2.id);
 a.deepEqual(fiveResults.map(item=>item.modelId),[model.BUILTIN.id,model.R3.id,model.WANG_2B.id,model.OVIS_NATIVE.id,model.PADDLE_NATIVE.id]);
 a.equal(fiveResults[3].outputFormat,"ovisocr3-native");
 a.equal(fiveResults[4].outputFormat,"paddleocr-vl16-native");
@@ -75,4 +85,4 @@ a.equal(model.proportionalPosition(600,800,200,1500,300),1200);
 a.equal(model.proportionalPosition(650,800,200,1500,300),1200);
 a.equal(model.proportionalPosition(200,200,200,1500,300),0);
 a.equal(model.proportionalPosition(200,800,200,200,200),0);
-console.log("Model registry tests: five built-in models, custom validation, persistence, parameter labels and five-model comparison history PASS");
+console.log("Model registry tests: six built-in models, custom validation, persistence, parameter labels and six-model comparison history PASS");
