@@ -138,7 +138,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/e05-video-cache
-          key: e05-video-compare-v1-${{ hashFiles('scripts/course_labs/e05/video_compare.py', 'scripts/course_labs/e04/E04-material-review.zip') }}
+          key: e05-video-compare-v2-${{ hashFiles('scripts/course_labs/e05/video_compare.py', 'scripts/course_labs/e04/E04-material-review.zip') }}
 
       - name: Prepare approved road clips and generate E05 model comparisons
         shell: bash
@@ -161,8 +161,10 @@ jobs:
             python -m venv "$RUNNER_TEMP/e05-env"
             P="$RUNNER_TEMP/e05-env/bin/python"
             "$P" -m pip install --upgrade pip
-            "$P" -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+            # Transformers 4.50 DETR needs the TorchScript interface on cache misses.
+            "$P" -m pip install torch==2.9.1 torchvision==0.24.1 --index-url https://download.pytorch.org/whl/cpu
             "$P" -m pip install ultralytics==8.4.219 opencv-python-headless pillow transformers==4.50.0 timm==1.0.15 safetensors imageio-ffmpeg==0.6.0
+            "$P" -c "from transformers import DetrForObjectDetection; import torchvision"
             "$P" scripts/course_labs/e05/video_compare.py --media "$MEDIA" --output "$E05/assets/video-comparison" --device cpu --confidence 0.25
             cp -a "$E05/assets/video-comparison/." "$CACHE/"
           fi
@@ -192,7 +194,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: ${{ runner.temp }}/e05-video-cache
-          key: e05-video-compare-v1-${{ hashFiles('scripts/course_labs/e05/video_compare.py', 'scripts/course_labs/e04/E04-material-review.zip') }}
+          key: e05-video-compare-v2-${{ hashFiles('scripts/course_labs/e05/video_compare.py', 'scripts/course_labs/e04/E04-material-review.zip') }}
       - name: Verify approved student pages in Chromium
         run: |
           python -m pip install playwright==1.56.0
