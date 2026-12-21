@@ -3,28 +3,37 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/deploy.yml"
+      - ".github/workflows/radar-collect.yml"
+      - ".github/workflows/radar-publish.yml"
+  workflow_call:
+    inputs:
+      persist_radar_top3:
+        description: Persist the verified rolling Top 3 after the build
+        type: boolean
+        default: false
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+permissions: {}
 
 concurrency:
-  group: pages
-  cancel-in-progress: true
+  group: ${{ github.event_name == 'pull_request' && format('pages-validation-{0}', github.event.pull_request.number) || 'pages' }}
+  cancel-in-progress: false
 
 jobs:
-  deploy:
+  build:
+    permissions:
+      contents: write
     runs-on: ubuntu-24.04
     timeout-minutes: 360
-
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: ${{ github.event_name != 'pull_request' && inputs.persist_radar_top3 == true }}
 
       - name: Set up Python
         uses: actions/setup-python@v6
@@ -52,10 +61,10 @@ jobs:
 
       - name: Load reviewed radar data
         run: |
-          if git ls-remote --exit-code --heads origin radar-data >/dev/null 2>&1; then
-            git fetch origin radar-data
-            git archive origin/radar-data research-radar/data | tar -xf -
-          fi
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin radar-data
+          git rev-parse FETCH_HEAD > "$RUNNER_TEMP/radar-source-sha"
+          git archive FETCH_HEAD research-radar/data | tar -xf -
           # Link old completed reviews to their recorded first-stage evidence.
           # This affects only the CI checkout; the radar-data branch stays untouched.
           python scripts/radar/restore_historical_review_provenance.py
@@ -202,14 +211,45 @@ jobs:
       - name: Verify current publication content and four-dimensional gate
         run: python scripts/radar/verify_publication.py --site-dir site --data-dir research-radar/data
 
+      - name: Persist verified rolling Top 3 to radar-data
+        if: github.event_name != 'pull_request' && inputs.persist_radar_top3 && github.ref == 'refs/heads/main'
+        shell: bash
+        run: |
+          set -euo pipefail
+          source="$PWD/research-radar/data/chatgpt-reviewed/top3.json"
+          test -s "$source"
+          git worktree add --detach "$RUNNER_TEMP/radar-store" "$(cat "$RUNNER_TEMP/radar-source-sha")"
+          cd "$RUNNER_TEMP/radar-store"
+          target=research-radar/data/chatgpt-reviewed/top3.json
+          mkdir -p "$(dirname "$target")"
+          cp "$source" "$target"
+          git add "$target"
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "data(radar): persist rolling Top 3 shortlist [skip ci]"
+            # Never push a stale shortlist over a newer snapshot.
+            git push origin HEAD:refs/heads/radar-data
+          fi
+
       # Unique per run and attempt: retries must not encounter two same-name
       # artifacts in one workflow run.
       - name: Upload site
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v3
         with:
           name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
           path: site
 
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       # GitHub Actions artifact metadata may take a few seconds to become
       # visible to deploy-pages after the upload endpoint returns success.
       - name: Wait for artifact metadata

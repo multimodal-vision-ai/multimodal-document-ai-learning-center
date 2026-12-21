@@ -12,85 +12,11 @@ permissions:
   pages: write
   id-token: write
 
-concurrency:
-  group: pages
-  cancel-in-progress: true
-
+# Use exactly the same production asset staging, build, and publication checks
+# as a push to main. Do not scan or publish from a development branch.
 jobs:
   publish:
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Checkout current website code
-        uses: actions/checkout@v4
-        with:
-          ref: main
-          path: site-source
-
-      - name: Checkout verified snapshot
-        uses: actions/checkout@v4
-        with:
-          ref: radar-data
-          path: radar-store
-
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.11"
-
-      - name: Load current research data
-        run: |
-          mkdir -p site-source/research-radar/data
-          cp -a radar-store/research-radar/data/. site-source/research-radar/data/
-
-      - name: Validate and render the site
-        working-directory: site-source
-        run: |
-          python -m unittest discover -s tests/radar -v
-          python scripts/radar/screening.py
-          python scripts/radar/render.py
-          pip install -r requirements-docs.txt
-          mkdocs build --strict
-          python scripts/radar/verify_publication.py --site-dir site --data-dir research-radar/data
-
-      - name: Persist rolling Top 3 state to radar-data
-        shell: bash
-        run: |
-          set -euo pipefail
-          source="site-source/research-radar/data/chatgpt-reviewed/top3.json"
-          target="radar-store/research-radar/data/chatgpt-reviewed/top3.json"
-          test -f "$source"
-          mkdir -p "$(dirname "$target")"
-          cp "$source" "$target"
-          cd radar-store
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add research-radar/data/chatgpt-reviewed/top3.json
-          if git diff --cached --quiet; then
-            echo "Persistent Top 3 state is unchanged."
-          else
-            git commit -m "data(radar): persist rolling Top 3 shortlist [skip ci]"
-            pushed=0
-            for attempt in 1 2 3; do
-              if git push origin HEAD:refs/heads/radar-data; then
-                pushed=1
-                break
-              fi
-              echo "::warning::radar-data advanced concurrently; rebasing Top 3 state (attempt $attempt/3)"
-              git fetch origin radar-data
-              git rebase FETCH_HEAD
-              sleep 3
-            done
-            if [ "$pushed" -ne 1 ]; then
-              echo "::error::Top 3 state push did not succeed after retries"
-              exit 1
-            fi
-          fi
-
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: site-source/site
-
-      - uses: actions/deploy-pages@v4
-        id: deployment
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/deploy.yml
+    with:
+      persist_radar_top3: true
