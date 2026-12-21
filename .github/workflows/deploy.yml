@@ -3,28 +3,39 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/deploy.yml"
+      - ".github/workflows/radar-collect.yml"
+      - ".github/workflows/radar-publish.yml"
+  workflow_call:
+    inputs:
+      persist_radar_top3:
+        description: Persist the verified rolling Top 3 after the build
+        type: boolean
+        default: false
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+permissions: {}
 
 concurrency:
-  group: pages
-  cancel-in-progress: true
+  group: ${{ github.event_name == 'pull_request' && format('pages-validation-{0}', github.event.pull_request.number) || 'pages' }}
+  cancel-in-progress: false
 
 jobs:
-  deploy:
+  build:
+    permissions:
+      contents: read
     runs-on: ubuntu-24.04
     timeout-minutes: 360
-
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      radar_source_sha: ${{ steps.radar_source.outputs.sha }}
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@v6
@@ -51,11 +62,12 @@ jobs:
           test -s docs/assets/projects/doctags/browser-inference/vendor/ppdoclayoutv3/inference.worker.js
 
       - name: Load reviewed radar data
+        id: radar_source
         run: |
-          if git ls-remote --exit-code --heads origin radar-data >/dev/null 2>&1; then
-            git fetch origin radar-data
-            git archive origin/radar-data research-radar/data | tar -xf -
-          fi
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin radar-data
+          echo "sha=$(git rev-parse FETCH_HEAD)" >> "$GITHUB_OUTPUT"
+          git archive FETCH_HEAD research-radar/data | tar -xf -
           # Link old completed reviews to their recorded first-stage evidence.
           # This affects only the CI checkout; the radar-data branch stays untouched.
           python scripts/radar/restore_historical_review_provenance.py
@@ -126,7 +138,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/e05-video-cache
-          key: e05-video-compare-v1-${{ hashFiles('scripts/course_labs/e05/video_compare.py', 'scripts/course_labs/e04/E04-material-review.zip') }}
+          key: e05-video-compare-v2-${{ hashFiles('scripts/course_labs/e05/video_compare.py', 'scripts/course_labs/e04/E04-material-review.zip') }}
 
       - name: Prepare approved road clips and generate E05 model comparisons
         shell: bash
@@ -149,8 +161,10 @@ jobs:
             python -m venv "$RUNNER_TEMP/e05-env"
             P="$RUNNER_TEMP/e05-env/bin/python"
             "$P" -m pip install --upgrade pip
-            "$P" -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+            # Transformers 4.50 DETR needs the TorchScript interface on cache misses.
+            "$P" -m pip install torch==2.9.1 torchvision==0.24.1 --index-url https://download.pytorch.org/whl/cpu
             "$P" -m pip install ultralytics==8.4.219 opencv-python-headless pillow transformers==4.50.0 timm==1.0.15 safetensors imageio-ffmpeg==0.6.0
+            "$P" -c "from transformers import DetrForObjectDetection; import torchvision"
             "$P" scripts/course_labs/e05/video_compare.py --media "$MEDIA" --output "$E05/assets/video-comparison" --device cpu --confidence 0.25
             cp -a "$E05/assets/video-comparison/." "$CACHE/"
           fi
@@ -180,7 +194,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: ${{ runner.temp }}/e05-video-cache
-          key: e05-video-compare-v1-${{ hashFiles('scripts/course_labs/e05/video_compare.py', 'scripts/course_labs/e04/E04-material-review.zip') }}
+          key: e05-video-compare-v2-${{ hashFiles('scripts/course_labs/e05/video_compare.py', 'scripts/course_labs/e04/E04-material-review.zip') }}
       - name: Verify approved student pages in Chromium
         run: |
           python -m pip install playwright==1.56.0
@@ -202,14 +216,34 @@ jobs:
       - name: Verify current publication content and four-dimensional gate
         run: python scripts/radar/verify_publication.py --site-dir site --data-dir research-radar/data
 
+      - name: Upload verified rolling Top 3 state
+        if: github.event_name != 'pull_request' && inputs.persist_radar_top3 && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: radar-top3-${{ github.run_id }}-${{ github.run_attempt }}
+          path: research-radar/data/chatgpt-reviewed/top3.json
+          if-no-files-found: error
+
       # Unique per run and attempt: retries must not encounter two same-name
       # artifacts in one workflow run.
       - name: Upload site
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v3
         with:
           name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
           path: site
 
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       # GitHub Actions artifact metadata may take a few seconds to become
       # visible to deploy-pages after the upload endpoint returns success.
       - name: Wait for artifact metadata
@@ -220,3 +254,36 @@ jobs:
         uses: actions/deploy-pages@v4
         with:
           artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+
+  persist-radar-top3:
+    if: github.event_name != 'pull_request' && inputs.persist_radar_top3 && github.ref == 'refs/heads/main'
+    needs: [build, deploy]
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.build.outputs.radar_source_sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: radar-top3-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/radar-top3
+      - name: Persist verified rolling Top 3 to radar-data
+        shell: bash
+        env:
+          EXPECTED_RADAR_SHA: ${{ needs.build.outputs.radar_source_sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_RADAR_SHA"
+          source="$RUNNER_TEMP/radar-top3/top3.json"
+          test -s "$source"
+          target=research-radar/data/chatgpt-reviewed/top3.json
+          mkdir -p "$(dirname "$target")"
+          cp "$source" "$target"
+          git add "$target"
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "data(radar): persist rolling Top 3 shortlist [skip ci]"
+            # Never push a stale shortlist over a newer snapshot.
+            git push origin HEAD:refs/heads/radar-data
+          fi

@@ -35,18 +35,59 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Check whether the Monday DEV scan already persisted this week
+        id: weekly_snapshot
+        if: github.event_name == 'schedule'
+        working-directory: radar-store
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from datetime import datetime, timedelta
+          from pathlib import Path
+          from zoneinfo import ZoneInfo
+
+          now = datetime.now(ZoneInfo("Asia/Shanghai"))
+          monday = (now - timedelta(days=now.weekday())).replace(
+              hour=0, minute=0, second=0, microsecond=0
+          )
+          root = Path("research-radar/data")
+          fresh = False
+          try:
+              queue = json.loads((root / "screening-queue.json").read_text())
+              status = json.loads((root / "collection-status.json").read_text())
+              generated = datetime.fromisoformat(queue["generated_at"])
+              collected = datetime.fromisoformat(status["last_successful_run_utc"])
+              fresh = (
+                  queue["schema_version"] == 2
+                  and queue["first_stage_threshold"] == 8
+                  and isinstance(queue["candidates"], list)
+                  and queue["total"] == len(queue["candidates"])
+                  and monday <= collected <= generated <= now
+                  and generated - collected <= timedelta(minutes=5)
+              )
+          except (OSError, ValueError, KeyError, TypeError):
+              print("No usable persisted weekly snapshot; running the scheduled fallback.")
+          print(f"Current weekly snapshot already persisted: {fresh}")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              print(f"fresh={str(fresh).lower()}", file=output)
+          PY
+
       - name: Hydrate data into current application
+        if: steps.weekly_snapshot.outputs.fresh != 'true'
         run: |
           mkdir -p site-source/research-radar/data
           cp -a radar-store/research-radar/data/. site-source/research-radar/data/
 
       - name: Collect public research leads (pending only)
+        if: steps.weekly_snapshot.outputs.fresh != 'true'
         working-directory: site-source
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python scripts/radar/collect.py
 
       - name: Sync research Issues and write dated summaries
+        if: steps.weekly_snapshot.outputs.fresh != 'true'
         working-directory: site-source
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -55,12 +96,22 @@ jobs:
           python scripts/radar/reports.py
 
       - name: Validate records, tests and offline rendering
+        if: steps.weekly_snapshot.outputs.fresh != 'true'
         working-directory: site-source
         run: |
+          set -euo pipefail
           python -m unittest discover -s tests/radar -v
+          # Archive evidence is a local validation overlay, not a new candidate.
+          queue=research-radar/data/screening-queue.json
+          backup=$(mktemp)
+          cp "$queue" "$backup"
+          trap 'mv "$backup" "$queue"' EXIT
+          python scripts/radar/restore_historical_review_provenance.py
+          python scripts/radar/screening.py
           python scripts/radar/render.py
 
       - name: Persist research data (only, no application code)
+        if: steps.weekly_snapshot.outputs.fresh != 'true'
         run: |
           cp -a site-source/research-radar/data/. radar-store/research-radar/data/
           cd radar-store
