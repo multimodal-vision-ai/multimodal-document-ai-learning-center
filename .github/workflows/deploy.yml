@@ -25,15 +25,17 @@ concurrency:
 jobs:
   build:
     permissions:
-      contents: write
+      contents: read
     runs-on: ubuntu-24.04
     timeout-minutes: 360
+    outputs:
+      radar_source_sha: ${{ steps.radar_source.outputs.sha }}
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          persist-credentials: ${{ github.event_name != 'pull_request' && inputs.persist_radar_top3 == true }}
+          persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@v6
@@ -60,10 +62,11 @@ jobs:
           test -s docs/assets/projects/doctags/browser-inference/vendor/ppdoclayoutv3/inference.worker.js
 
       - name: Load reviewed radar data
+        id: radar_source
         run: |
           set -euo pipefail
           git fetch --no-tags --depth=1 origin radar-data
-          git rev-parse FETCH_HEAD > "$RUNNER_TEMP/radar-source-sha"
+          echo "sha=$(git rev-parse FETCH_HEAD)" >> "$GITHUB_OUTPUT"
           git archive FETCH_HEAD research-radar/data | tar -xf -
           # Link old completed reviews to their recorded first-stage evidence.
           # This affects only the CI checkout; the radar-data branch stays untouched.
@@ -211,24 +214,13 @@ jobs:
       - name: Verify current publication content and four-dimensional gate
         run: python scripts/radar/verify_publication.py --site-dir site --data-dir research-radar/data
 
-      - name: Persist verified rolling Top 3 to radar-data
+      - name: Upload verified rolling Top 3 state
         if: github.event_name != 'pull_request' && inputs.persist_radar_top3 && github.ref == 'refs/heads/main'
-        shell: bash
-        run: |
-          set -euo pipefail
-          source="$PWD/research-radar/data/chatgpt-reviewed/top3.json"
-          test -s "$source"
-          git worktree add --detach "$RUNNER_TEMP/radar-store" "$(cat "$RUNNER_TEMP/radar-source-sha")"
-          cd "$RUNNER_TEMP/radar-store"
-          target=research-radar/data/chatgpt-reviewed/top3.json
-          mkdir -p "$(dirname "$target")"
-          cp "$source" "$target"
-          git add "$target"
-          if ! git diff --cached --quiet; then
-            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "data(radar): persist rolling Top 3 shortlist [skip ci]"
-            # Never push a stale shortlist over a newer snapshot.
-            git push origin HEAD:refs/heads/radar-data
-          fi
+        uses: actions/upload-artifact@v4
+        with:
+          name: radar-top3-${{ github.run_id }}-${{ github.run_attempt }}
+          path: research-radar/data/chatgpt-reviewed/top3.json
+          if-no-files-found: error
 
       # Unique per run and attempt: retries must not encounter two same-name
       # artifacts in one workflow run.
@@ -260,3 +252,36 @@ jobs:
         uses: actions/deploy-pages@v4
         with:
           artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+
+  persist-radar-top3:
+    if: github.event_name != 'pull_request' && inputs.persist_radar_top3 && github.ref == 'refs/heads/main'
+    needs: [build, deploy]
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.build.outputs.radar_source_sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: radar-top3-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/radar-top3
+      - name: Persist verified rolling Top 3 to radar-data
+        shell: bash
+        env:
+          EXPECTED_RADAR_SHA: ${{ needs.build.outputs.radar_source_sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_RADAR_SHA"
+          source="$RUNNER_TEMP/radar-top3/top3.json"
+          test -s "$source"
+          target=research-radar/data/chatgpt-reviewed/top3.json
+          mkdir -p "$(dirname "$target")"
+          cp "$source" "$target"
+          git add "$target"
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "data(radar): persist rolling Top 3 shortlist [skip ci]"
+            # Never push a stale shortlist over a newer snapshot.
+            git push origin HEAD:refs/heads/radar-data
+          fi
