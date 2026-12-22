@@ -157,7 +157,7 @@ Kaggle 官方文档当前描述的资源包括可用 GPU 加速器、GPU 资源�
 4. UG2027-04 的 MediaPipe 关键点是预测结果，不是人工真值。
 5. UG2027-05 的特征变化采样只是简单可解释基线，不预设优于均匀采样。
 
-参考：CORD v2 https://huggingface.co/datasets/naver-clova-ix/cord-v2；Qwen2.5-VL https://huggingface.co/Qwen/Qwen2.5-VL-3B-Instruct；UCF101 https://www.crcv.ucf.edu/data/UCF101.php；TFDS UCF101 https://www.tensorflow.org/datasets/catalog/ucf101。
+参考：CORD v2 <https://huggingface.co/datasets/naver-clova-ix/cord-v2>；Qwen2.5-VL <https://huggingface.co/Qwen/Qwen2.5-VL-3B-Instruct>；UCF101 https://www.crcv.ucf.edu/data/UCF101.php；TFDS UCF101 <https://www.tensorflow.org/datasets/catalog/ucf101>。
 
 
 > DEV 审核补充：学生独立使用个人 Kaggle 账号，不要求单独运行资源探针。五份 Notebook 仅完成结构及 Python 语法检查，真实 Kaggle 端到端运行待验证。
