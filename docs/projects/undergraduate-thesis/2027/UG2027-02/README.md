@@ -1,7 +1,8 @@
 # UG2027-02｜面向退化文档图像的视觉语言模型信息抽取与自适应拒答
 
 **方向：** 退化文档理解、鲁棒性、不确定性与拒答  
-**阶段：** 选题准备中；Notebook 和学生仓库待绑定。
+**阶段：** 选题准备中；学生仓库待建立。  
+**Kaggle 起始 Notebook：** [下载 UG2027-02 起始 Notebook](../../../downloads/undergraduate-thesis/2027/UG2027-02_Kaggle_Starter.ipynb)
 
 ## 研究目标
 
