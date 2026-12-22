@@ -2,7 +2,7 @@
 
 **方向：** 人体姿态估计、骨骼序列、时空建模  
 **阶段：** 选题准备中；学生仓库待建立。  
-**Kaggle 起始 Notebook：** [下载 UG2027-04 起始 Notebook](../../../../downloads/undergraduate-thesis/2027/UG2027-04_Kaggle_Starter.ipynb)
+**Kaggle 起始 Notebook：** [下载 UG2027-04 起始 Notebook](../../../../downloads/undergraduate-thesis/2027/UG2027-04_Kaggle_Starter.ipynb){ download="UG2027-04_Kaggle_Starter.ipynb" }
 
 ## 开始本项目
 

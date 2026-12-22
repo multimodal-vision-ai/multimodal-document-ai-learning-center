@@ -2,7 +2,7 @@
 
 **方向：** 文档理解、视觉语言模型、证据定位与可信输出  
 **阶段：** 选题准备中；学生仓库待建立。  
-**Kaggle 起始 Notebook：** [下载 UG2027-01 起始 Notebook](../../../../downloads/undergraduate-thesis/2027/UG2027-01_Kaggle_Starter.ipynb)
+**Kaggle 起始 Notebook：** [下载 UG2027-01 起始 Notebook](../../../../downloads/undergraduate-thesis/2027/UG2027-01_Kaggle_Starter.ipynb){ download="UG2027-01_Kaggle_Starter.ipynb" }
 
 ## 开始本项目
 

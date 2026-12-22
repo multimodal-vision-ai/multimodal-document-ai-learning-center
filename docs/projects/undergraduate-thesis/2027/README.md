@@ -8,11 +8,11 @@
 
 | 项目 | 数据集 / 模型 | 从这里开始 |
 |---|---|---|
-| **UG2027-01** 可信文档信息抽取与字段级证据校准 | CORD v2 / Qwen2.5-VL-3B | [下载 Kaggle Notebook](../../../downloads/undergraduate-thesis/2027/UG2027-01_Kaggle_Starter.ipynb) · [项目任务与实验说明](UG2027-01/README.md) |
-| **UG2027-02** 退化文档信息抽取与自适应拒答 | CORD v2 / Qwen2.5-VL-3B | [下载 Kaggle Notebook](../../../downloads/undergraduate-thesis/2027/UG2027-02_Kaggle_Starter.ipynb) · [项目任务与实验说明](UG2027-02/README.md) |
-| **UG2027-03** 轻量化时序视频行为识别 | UCF101 / MobileNetV3-Large | [下载 Kaggle Notebook](../../../downloads/undergraduate-thesis/2027/UG2027-03_Kaggle_Starter.ipynb) · [项目任务与实验说明](UG2027-03/README.md) |
-| **UG2027-04** 人体骨骼序列轻量化行为识别 | UCF101 / MediaPipe Pose | [下载 Kaggle Notebook](../../../downloads/undergraduate-thesis/2027/UG2027-04_Kaggle_Starter.ipynb) · [项目任务与实验说明](UG2027-04/README.md) |
-| **UG2027-05** 视频事件自适应关键帧选择 | UCF101 / MobileNetV3-Large | [下载 Kaggle Notebook](../../../downloads/undergraduate-thesis/2027/UG2027-05_Kaggle_Starter.ipynb) · [项目任务与实验说明](UG2027-05/README.md) |
+| **UG2027-01** 可信文档信息抽取与字段级证据校准 | CORD v2 / Qwen2.5-VL-3B | [下载 Kaggle Notebook](../../../downloads/undergraduate-thesis/2027/UG2027-01_Kaggle_Starter.ipynb){ download="UG2027-01_Kaggle_Starter.ipynb" } · [项目任务与实验说明](UG2027-01/README.md) |
+| **UG2027-02** 退化文档信息抽取与自适应拒答 | CORD v2 / Qwen2.5-VL-3B | [下载 Kaggle Notebook](../../../downloads/undergraduate-thesis/2027/UG2027-02_Kaggle_Starter.ipynb){ download="UG2027-02_Kaggle_Starter.ipynb" } · [项目任务与实验说明](UG2027-02/README.md) |
+| **UG2027-03** 轻量化时序视频行为识别 | UCF101 / MobileNetV3-Large | [下载 Kaggle Notebook](../../../downloads/undergraduate-thesis/2027/UG2027-03_Kaggle_Starter.ipynb){ download="UG2027-03_Kaggle_Starter.ipynb" } · [项目任务与实验说明](UG2027-03/README.md) |
+| **UG2027-04** 人体骨骼序列轻量化行为识别 | UCF101 / MediaPipe Pose | [下载 Kaggle Notebook](../../../downloads/undergraduate-thesis/2027/UG2027-04_Kaggle_Starter.ipynb){ download="UG2027-04_Kaggle_Starter.ipynb" } · [项目任务与实验说明](UG2027-04/README.md) |
+| **UG2027-05** 视频事件自适应关键帧选择 | UCF101 / MobileNetV3-Large | [下载 Kaggle Notebook](../../../downloads/undergraduate-thesis/2027/UG2027-05_Kaggle_Starter.ipynb){ download="UG2027-05_Kaggle_Starter.ipynb" } · [项目任务与实验说明](UG2027-05/README.md) |
 
 ## 学生如何开始
 
