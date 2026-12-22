@@ -6,11 +6,11 @@
 
 | 编号 | 项目题目 | 当前阶段 | 任务书 |
 |---|---|---|---|
-| UG2027-01 | 基于视觉语言模型的可信文档信息抽取与字段级证据校准 | 选题准备中 | [查看](UG2027-01/README.md) |
-| UG2027-02 | 面向退化文档图像的视觉语言模型信息抽取与自适应拒答 | 选题准备中 | [查看](UG2027-02/README.md) |
-| UG2027-03 | 轻量化时序视频行为识别方法研究 | 选题准备中 | [查看](UG2027-03/README.md) |
-| UG2027-04 | 基于人体骨骼序列的轻量化时序行为识别 | 选题准备中 | [查看](UG2027-04/README.md) |
-| UG2027-05 | 面向视频事件识别的自适应关键帧选择方法研究 | 选题准备中 | [查看](UG2027-05/README.md) |
+| UG2027-01 | 基于视觉语言模型的可信文档信息抽取与字段级证据校准 | 选题准备中 | [下载 Notebook](../../../downloads/undergraduate-thesis/2027/UG2027-01_Kaggle_Starter.ipynb) · [查看](UG2027-01/README.md) |
+| UG2027-02 | 面向退化文档图像的视觉语言模型信息抽取与自适应拒答 | 选题准备中 | [下载 Notebook](../../../downloads/undergraduate-thesis/2027/UG2027-02_Kaggle_Starter.ipynb) · [查看](UG2027-02/README.md) |
+| UG2027-03 | 轻量化时序视频行为识别方法研究 | 选题准备中 | [下载 Notebook](../../../downloads/undergraduate-thesis/2027/UG2027-03_Kaggle_Starter.ipynb) · [查看](UG2027-03/README.md) |
+| UG2027-04 | 基于人体骨骼序列的轻量化时序行为识别 | 选题准备中 | [下载 Notebook](../../../downloads/undergraduate-thesis/2027/UG2027-04_Kaggle_Starter.ipynb) · [查看](UG2027-04/README.md) |
+| UG2027-05 | 面向视频事件识别的自适应关键帧选择方法研究 | 选题准备中 | [下载 Notebook](../../../downloads/undergraduate-thesis/2027/UG2027-05_Kaggle_Starter.ipynb) · [查看](UG2027-05/README.md) |
 
 ## 统一检查点
 
