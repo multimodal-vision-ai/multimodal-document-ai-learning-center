@@ -17,7 +17,7 @@
 <ol>
 <li><strong>打开项目说明：</strong>先读研究目标、数据要求和最小实验，不要直接修改测试集或评价指标。</li>
 <li><strong>下载起始 Notebook：</strong>下载对应项目的 .ipynb 文件，导入自己的 Kaggle Notebook。</li>
-<li><strong>配置数据与 GPU：</strong>添加获准使用的数据集，在 Kaggle 设置中选择平台当前提供的 GPU；先运行环境检查单元。</li>
+<li><strong>配置运行环境：</strong>在 Kaggle 设置中开启 Internet，并按需选择 GPU；各项目 Notebook 会自动下载已指定的数据集与预训练模型。</li>
 <li><strong>完成基线复现：</strong>按 Notebook 中的步骤运行数据检查和 baseline，保存日志、配置与结果。</li>
 <li><strong>开展探索实验：</strong>在基线稳定后，只改变一个主要因素，完成对照实验和失败案例分析。</li>
 <li><strong>提交毕业设计成果：</strong>整理代码、实验记录、论文和演示材料，按指导教师要求提交审核。</li>
