@@ -33,12 +33,15 @@
 5. 在相同数据划分下比较轻量时序模块。
 6. 分析类别混淆、短时动作、背景偏差和推理成本。
 
-## 数据与资料入口
+## 固定数据与模型配置
 
-- [UCF101 数据集主页](https://www.crcv.ucf.edu/data/UCF101.php)
-- [HMDB51 数据集主页](https://serre-lab.clps.brown.edu/resource/hmdb-a-large-human-motion-database/)
+- 数据集：UCF101 官方 Split 1，通过 TensorFlow Datasets 的 `ucf101_1_256` 配置加载。
+- 类别：ApplyEyeMakeup、Basketball、Biking、Diving、PlayingGuitar、PlayingPiano、SoccerJuggling、YoYo，共 8 类。
+- 特征模型：ImageNet 预训练 MobileNetV3-Large。
+- 时序对照：Mean Pooling vs GRU。
+- 评价：Top-1 Accuracy、Macro-F1、分类报告。
 
-使用前核实数据下载、研究使用和再分发条款；首期优先选择小规模类别子集。
+Notebook 自动下载 UCF101 和预训练权重。首次下载数据约 6.48 GiB；只抽取固定类别和有限样本。遵守 UCF101 原始数据使用条款，不将视频素材重新公开分发。
 
 ## 最小实验与交付
 
