@@ -2,15 +2,17 @@
 
 首批开放 **5 个计算机学科毕业设计项目**。每个项目都提供研究任务说明和 Kaggle 起始 Notebook。学生从自己的项目页开始，按步骤完成复现、探索实验和成果提交。
 
+**当前版本：DEV 审核版。** 下载入口及数据、模型配置已确定，Notebook 尚未在真实 Kaggle 会话中完成端到端运行验证。
+
 ## 选择你的项目
 
-| 项目 | 研究方向 | 从这里开始 |
+| 项目 | 数据集 / 模型 | 从这里开始 |
 |---|---|---|
-| **UG2027-01** 可信文档信息抽取与字段级证据校准 | 文档智能 / 可信 AI | [下载 Kaggle Notebook](../../../downloads/undergraduate-thesis/2027/UG2027-01_Kaggle_Starter.ipynb) · [项目任务与实验说明](UG2027-01/README.md) |
-| **UG2027-02** 退化文档信息抽取与自适应拒答 | 文档智能 / 鲁棒性 | [下载 Kaggle Notebook](../../../downloads/undergraduate-thesis/2027/UG2027-02_Kaggle_Starter.ipynb) · [项目任务与实验说明](UG2027-02/README.md) |
-| **UG2027-03** 轻量化时序视频行为识别 | 视频理解 / 时序建模 | [下载 Kaggle Notebook](../../../downloads/undergraduate-thesis/2027/UG2027-03_Kaggle_Starter.ipynb) · [项目任务与实验说明](UG2027-03/README.md) |
-| **UG2027-04** 人体骨骼序列轻量化行为识别 | 视频理解 / 姿态与时空建模 | [下载 Kaggle Notebook](../../../downloads/undergraduate-thesis/2027/UG2027-04_Kaggle_Starter.ipynb) · [项目任务与实验说明](UG2027-04/README.md) |
-| **UG2027-05** 视频事件自适应关键帧选择 | 视频理解 / 高效计算 | [下载 Kaggle Notebook](../../../downloads/undergraduate-thesis/2027/UG2027-05_Kaggle_Starter.ipynb) · [项目任务与实验说明](UG2027-05/README.md) |
+| **UG2027-01** 可信文档信息抽取与字段级证据校准 | CORD v2 / Qwen2.5-VL-3B | [下载 Kaggle Notebook](../../../downloads/undergraduate-thesis/2027/UG2027-01_Kaggle_Starter.ipynb) · [项目任务与实验说明](UG2027-01/README.md) |
+| **UG2027-02** 退化文档信息抽取与自适应拒答 | CORD v2 / Qwen2.5-VL-3B | [下载 Kaggle Notebook](../../../downloads/undergraduate-thesis/2027/UG2027-02_Kaggle_Starter.ipynb) · [项目任务与实验说明](UG2027-02/README.md) |
+| **UG2027-03** 轻量化时序视频行为识别 | UCF101 / MobileNetV3-Large | [下载 Kaggle Notebook](../../../downloads/undergraduate-thesis/2027/UG2027-03_Kaggle_Starter.ipynb) · [项目任务与实验说明](UG2027-03/README.md) |
+| **UG2027-04** 人体骨骼序列轻量化行为识别 | UCF101 / MediaPipe Pose | [下载 Kaggle Notebook](../../../downloads/undergraduate-thesis/2027/UG2027-04_Kaggle_Starter.ipynb) · [项目任务与实验说明](UG2027-04/README.md) |
+| **UG2027-05** 视频事件自适应关键帧选择 | UCF101 / MobileNetV3-Large | [下载 Kaggle Notebook](../../../downloads/undergraduate-thesis/2027/UG2027-05_Kaggle_Starter.ipynb) · [项目任务与实验说明](UG2027-05/README.md) |
 
 ## 学生如何开始
 
@@ -23,9 +25,9 @@
 <li><strong>提交毕业设计成果：</strong>整理代码、实验记录、论文和演示材料，按指导教师要求提交审核。</li>
 </ol>
 
-## Kaggle 免费算力说明
+## Kaggle 运行说明
 
-五个项目均按 Kaggle Notebook 工作流设计，优先采用小规模数据、轻量模型、预训练特征或推理，以及有限训练。**Notebook 中的环境检查可以在 Kaggle 上运行；具体模型、数据规模和正式训练时长仍须以学生账号实际分配的 GPU、内存、磁盘和会话配额为准。** 不把大型模型从头训练作为毕业设计的必要条件。
+五个项目均按 Kaggle Notebook 工作流设计，优先采用小规模数据、轻量模型、预训练特征或推理，以及有限训练。**每位学生使用自己的 Kaggle 账号，无需统一分配算力或另行运行资源探针。** 不把大型模型从头训练作为毕业设计的必要条件。
 
 ## 统一实验要求
 
