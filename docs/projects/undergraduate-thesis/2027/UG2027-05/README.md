@@ -1,7 +1,8 @@
 # UG2027-05｜面向视频事件识别的自适应关键帧选择方法研究
 
 **方向：** 视频事件理解、信息采样、计算效率  
-**阶段：** 选题准备中；Notebook 和学生仓库待绑定。
+**阶段：** 选题准备中；学生仓库待建立。  
+**Kaggle 起始 Notebook：** [下载 UG2027-05 起始 Notebook](../../../downloads/undergraduate-thesis/2027/UG2027-05_Kaggle_Starter.ipynb)
 
 ## 研究目标
 
