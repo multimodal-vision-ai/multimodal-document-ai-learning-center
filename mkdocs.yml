@@ -75,6 +75,7 @@ extra_javascript:
   - js/radar.js
   - js/model-playground.js
   - js/vision-demo-v1.js
+  - js/thesis-notebook-download.js
 
 nav:
   - 学习首页:
