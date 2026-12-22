@@ -33,13 +33,15 @@
 5. 评价识别性能、帧数、推理时间和采样稳定性。
 6. 分析短时动作、事件边界和背景变化导致的失败。
 
-## 数据与资料入口
+## 固定数据与模型配置
 
-- [UCF101 数据集主页](https://www.crcv.ucf.edu/data/UCF101.php)
-- [HMDB51 数据集主页](https://serre-lab.clps.brown.edu/resource/hmdb-a-large-human-motion-database/)
-- [PyTorchVideo 文档](https://pytorchvideo.org/)
+- 数据集：UCF101 官方 Split 1，与 UG2027-03/04 使用相同的 8 类。
+- 特征模型：ImageNet 预训练 MobileNetV3-Large。
+- 帧预算：输入均匀覆盖的 16 帧，三种方法各选 8 帧。
+- 对照：均匀采样、随机采样、基于相邻帧特征变化的自适应采样。
+- 评价：Accuracy、Macro-F1、固定帧预算下的性能差异。
 
-首期可使用短视频分类子集验证采样策略；使用前核实数据许可与使用条款。
+Notebook 自动下载 UCF101 和预训练权重。自适应规则是基于特征变化的可解释基线，不等同于最优事件边界检测。遵守 UCF101 原始数据使用条款。
 
 ## 最小实验与交付
 
