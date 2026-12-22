@@ -25,7 +25,6 @@
 ## 数据与资料入口
 
 - [DocVQA 数据与任务](https://www.docvqa.org/)
-- [DocVQA GitHub](https://github.com/vis-nlp/DocVQA)
 - [OmniDocBench GitHub](https://github.com/opendatalab/OmniDocBench)
 
 合成退化样本必须明确标注为合成数据，不得描述为真实扫描退化数据。
