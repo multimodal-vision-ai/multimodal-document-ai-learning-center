@@ -38,6 +38,7 @@
 - 数据集：[CORD v2](https://huggingface.co/datasets/naver-clova-ix/cord-v2)，通过 Hugging Face Datasets 自动加载，CC BY 4.0；官方 train/validation/test 划分。
 - 主模型：[Qwen2.5-VL-3B-Instruct](https://huggingface.co/Qwen/Qwen2.5-VL-3B-Instruct)，Notebook 优先采用 4-bit 推理加载。
 - 对照实验：普通字段抽取提示 vs 字段级证据引用提示。
+- 首批评测字段：总金额、小计、税额；仅评价 CORD 中存在的标注。
 - 评价：字段 Exact Match、证据引用支持率、推理耗时。
 
 Notebook 自动下载数据与模型，不需要学生另外上传数据文件。CORD v2 为收据数据，结论不可直接外推到合同、病历等其他文档。
