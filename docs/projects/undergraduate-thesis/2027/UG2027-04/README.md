@@ -33,13 +33,15 @@
 5. 比较时间窗口、关节子集和时序模型。
 6. 通过遮挡、关键点缺失和低置信度样本分析鲁棒性。
 
-## 数据与资料入口
+## 固定数据与模型配置
 
-- [UCF101 数据集主页](https://www.crcv.ucf.edu/data/UCF101.php)
-- [MediaPipe Pose 文档](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker)
-- [OpenPose 项目](https://github.com/CMU-Perceptual-Computing-Lab/openpose)
+- 数据集：UCF101 官方 Split 1，与 UG2027-03/05 使用相同的 8 类。
+- 姿态模型：[MediaPipe Pose](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker)，轻量预训练模型，提取 33 个关键点。
+- 分类对照：时间平均 MLP vs GRU。
+- 关键点通道：归一化 x/y/z 与 visibility。
+- 评价：Accuracy、Macro-F1、姿态提取耗时。
 
-可从许可允许的公开视频样本提取骨骼序列；使用其他骨骼动作数据集前须核实下载权限和许可。
+Notebook 自动加载 UCF101 并提取骨骼序列，缓存结果以避免重复计算。姿态模型输出是预测关键点，不是人工真值。遵守 UCF101 原始数据使用条款。
 
 ## 最小实验与交付
 
