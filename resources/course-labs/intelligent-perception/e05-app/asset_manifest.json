@@ -1,0 +1,138 @@
+{
+  "version": "E05-DEV-1.0",
+  "tensor_storage": "IEEE-754 float16; decoded to float32 in browser",
+  "files": {
+    "README.md": {
+      "bytes": 3579,
+      "sha256": "e37df43535cf665d80e0c3e6fcdca0cdf16692d16c5d21958c45dd207d82f988"
+    },
+    "assets/comparison.jpg": {
+      "bytes": 807313,
+      "sha256": "01c8e8bc83d082adb7b5acaa61955a22c1c2880f990aa270c03eaac417fd2ab9"
+    },
+    "assets/comparison.json": {
+      "bytes": 119901,
+      "sha256": "d79030770be3141c03304be8722ccf06b32400651a386b66eec5c4d9dbd97a68"
+    },
+    "assets/cross0.bin": {
+      "bytes": 1612800,
+      "sha256": "23a7a52adef30252faa99619d367072986a3d13f78be293cdd3d4bc6fae4392d"
+    },
+    "assets/cross1.bin": {
+      "bytes": 1612800,
+      "sha256": "cf1148f3f7576eeb3c03618e3130376b4f00e60b880b6fbdcbecae5c11e9733d"
+    },
+    "assets/cross2.bin": {
+      "bytes": 1612800,
+      "sha256": "d29fb2c52c5052f9207ab587d102f67d5e9e937932f7f454aade3bf01e3d7ba3"
+    },
+    "assets/cross3.bin": {
+      "bytes": 1612800,
+      "sha256": "ea3d35a989b56172b6d8b684e485ff12c437dc91bd610e26f4f425fe7973f4f3"
+    },
+    "assets/cross4.bin": {
+      "bytes": 1612800,
+      "sha256": "9f27a4a85b0f5ed5f6757e76ffedf9030b00bfbd5fc23552d35851e13cd66c7f"
+    },
+    "assets/cross5.bin": {
+      "bytes": 1612800,
+      "sha256": "2b1bdcff60fd7bc5ce3e41e062c9efbc715174de34d91f9847f9354e8b0f1552"
+    },
+    "assets/detr_result.jpg": {
+      "bytes": 356867,
+      "sha256": "e48a0946eee2b1b455c7ef6dff9e3f6421b1f6c76d3ef567bb2f708df9963854"
+    },
+    "assets/provenance.json": {
+      "bytes": 922,
+      "sha256": "05f5180c3fd518f3fe31499be875e04852e77eaca007ec730157198b853b90e7"
+    },
+    "assets/qkv0.bin": {
+      "bytes": 907776,
+      "sha256": "acf6953408124e56920bf666bbdce9118830b53468d9835e0ee7749e7ce9cca4"
+    },
+    "assets/qkv11.bin": {
+      "bytes": 907776,
+      "sha256": "9a661709b0c03f31c0d8f1f6e9723008d494af2a751c63441d03980cc33f9bd6"
+    },
+    "assets/queries.bin": {
+      "bytes": 51200,
+      "sha256": "7004592a5823d3d96f98645aab5bd0db396626c8977e5cd78dc3712b0f82760f"
+    },
+    "assets/reference.json": {
+      "bytes": 88822,
+      "sha256": "b0ab918abffb03c58a37323a07af5e972a43020cfe162be8b4c5b7113522af93"
+    },
+    "assets/regions.json": {
+      "bytes": 247,
+      "sha256": "66e8a83341448a73ff77a25c4bf0b9ef8b8a04beaf7b1ebcedf84f2235ded494"
+    },
+    "assets/road.jpg": {
+      "bytes": 205898,
+      "sha256": "c0f74fa761e24fcf780de43c942d0cda93f00ae9a4bfbcb5bceaa0b776929a14"
+    },
+    "assets/tokens.bin": {
+      "bytes": 907776,
+      "sha256": "4d0a430277fa60f67f8947d6f001c09f113567534501339de33dddd839b0d800"
+    },
+    "assets/two_queries.jpg": {
+      "bytes": 244729,
+      "sha256": "2c3788f003d81df0989f5d790d632ac060a6a5afa64840e9d357370447381990"
+    },
+    "assets/vit.jpg": {
+      "bytes": 10982,
+      "sha256": "b6a4ea71b6e1b256a24c6b46e20c56b1f0a098bad70c915ba305225c811c9e5d"
+    },
+    "assets/vit_attention.jpg": {
+      "bytes": 107305,
+      "sha256": "6ff11e688e7e33ab4eee5fab7b163479d847296e9cdbf60913a1b9aadddfbe1a"
+    },
+    "assets/vit_grid.jpg": {
+      "bytes": 145049,
+      "sha256": "dc9fd79785186716735f310898db4530e7654d42ae586d954486fe79ccd9d196"
+    },
+    "assets/wide5.bin": {
+      "bytes": 16128,
+      "sha256": "0d9d56898d49cabdafd555929a8b8e79a25b9b3521963a00f3f9b73392c1cc2e"
+    },
+    "assets/wide71.bin": {
+      "bytes": 16128,
+      "sha256": "94b9026861e77319f9b6d3e657081db53a3c5bba517ca3ba78a59e13be7c1d54"
+    },
+    "downloads/E05_Notebook_Package.zip": {
+      "bytes": 1010776,
+      "sha256": "1a6c5832cf8508eb1bb679206213c0a14603adbf99df901b65fbcab7a115838d"
+    },
+    "downloads/E05_Visual_Transformer_Exploration.ipynb": {
+      "bytes": 64498,
+      "sha256": "d871ab229d9b5e59845bf21bacc45dbc4a36fbe1eb7d8c8403fba5bb373ad205"
+    },
+    "downloads/E05_teacher_guide.pdf": {
+      "bytes": 592541,
+      "sha256": "951b63256f170f10bdfd4aeaf6471671a64db18680868b31ed464ca7e350e4dc"
+    },
+    "index.html": {
+      "bytes": 13409,
+      "sha256": "9749d54263decb5f466b4335213f3a0dc9dcabe244fe515da30b992a0bc636d8"
+    },
+    "js/app.js": {
+      "bytes": 23312,
+      "sha256": "b1851e5fe9c5d4bde018457260352ff8bf546ede841de0e71d3e072228ebd746"
+    },
+    "js/runtime.js": {
+      "bytes": 9932,
+      "sha256": "c5be83dddae8c0afb8d16f16778413777d60bb9d0419d7dda01e383ccbeb9d56"
+    },
+    "js/test.mjs": {
+      "bytes": 2126,
+      "sha256": "e7b36907fb03d665c3b0dfcd8e65c0ea2df823bf0c6e850ec68cd4e3b20bf9d6"
+    },
+    "start.py": {
+      "bytes": 303,
+      "sha256": "7e2f68de04d53ea653629570238230b9e20639e4b694eca227194e85c883e587"
+    },
+    "style.css": {
+      "bytes": 3638,
+      "sha256": "e2aa42f8fc0130c94ee29b98a1012372e00f1eeea1697b2159a0984f580c7a08"
+    }
+  }
+}
