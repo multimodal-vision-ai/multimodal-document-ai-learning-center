@@ -1,7 +1,8 @@
 # UG2027-04｜基于人体骨骼序列的轻量化时序行为识别
 
 **方向：** 人体姿态估计、骨骼序列、时空建模  
-**阶段：** 选题准备中；Notebook 和学生仓库待绑定。
+**阶段：** 选题准备中；学生仓库待建立。  
+**Kaggle 起始 Notebook：** [下载 UG2027-04 起始 Notebook](../../../downloads/undergraduate-thesis/2027/UG2027-04_Kaggle_Starter.ipynb)
 
 ## 研究目标
 
