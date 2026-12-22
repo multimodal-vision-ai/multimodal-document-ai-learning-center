@@ -41,5 +41,5 @@ shanshui_scene: 7
 ??? info "其他实验入口与技术说明"
     [站内 WebGPU 实验](doctags-browser/README.md) · [Kaggle 免费 GPU](doctags-kaggle/README.md) · [文档理解项目](document-ai/README.md)
 
-[文档理解](document-ai/README.md) · [视觉理解](vision-ai/README.md) · [本科毕业设计](undergraduate-thesis/README.md) · [本科毕业设计](undergraduate-thesis/README.md) · [学生作品与提交指南](student-work/README.md)
+[文档理解](document-ai/README.md) · [视觉理解](vision-ai/README.md) · [本科毕业设计](undergraduate-thesis/README.md) · [2027 届本科毕业设计](undergraduate-thesis/2027/README.md) · [学生作品与提交指南](student-work/README.md)
 {: .mv-showcase-v18__footer }
