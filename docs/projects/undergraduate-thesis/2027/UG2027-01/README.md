@@ -1,7 +1,8 @@
 # UG2027-01｜基于视觉语言模型的可信文档信息抽取与字段级证据校准
 
 **方向：** 文档理解、视觉语言模型、证据定位与可信输出  
-**阶段：** 选题准备中；Notebook 和学生仓库待绑定。
+**阶段：** 选题准备中；学生仓库待建立。  
+**Kaggle 起始 Notebook：** [下载 UG2027-01 起始 Notebook](../../../downloads/undergraduate-thesis/2027/UG2027-01_Kaggle_Starter.ipynb)
 
 ## 研究目标
 
