@@ -2,7 +2,17 @@
 
 **方向：** 视频事件理解、信息采样、计算效率  
 **阶段：** 选题准备中；学生仓库待建立。  
-**Kaggle 起始 Notebook：** [下载 UG2027-05 起始 Notebook](../../../downloads/undergraduate-thesis/2027/UG2027-05_Kaggle_Starter.ipynb)
+**Kaggle 起始 Notebook：** [下载 UG2027-05 起始 Notebook](../../../../downloads/undergraduate-thesis/2027/UG2027-05_Kaggle_Starter.ipynb)
+
+## 开始本项目
+
+1. 下载上方 Notebook，并导入自己的 Kaggle 账号。
+2. 添加本项目允许使用的数据集，选择 Kaggle 当前提供的 GPU。
+3. 从上到下运行 Notebook，先完成环境检查和数据检查。
+4. 按本页“建议技术路线”复现 baseline，再开展对照实验。
+5. 保存配置、日志、指标和失败案例，作为论文与中期检查证据。
+
+> **起始 Notebook 的定位：** 它提供统一环境检查、项目专属代码起点和实验任务清单；不是已经训练好的模型，也不代表完整实验已经运行通过。请先完成环境冒烟测试，再逐步补全模型与评测代码。Kaggle GPU 型号和使用配额以实际账号显示为准。
 
 ## 研究目标
 
