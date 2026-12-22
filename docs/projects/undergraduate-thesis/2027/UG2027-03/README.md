@@ -1,7 +1,8 @@
 # UG2027-03｜轻量化时序视频行为识别方法研究
 
 **方向：** 视频理解、时序建模、轻量化推理  
-**阶段：** 选题准备中；Notebook 和学生仓库待绑定。
+**阶段：** 选题准备中；学生仓库待建立。  
+**Kaggle 起始 Notebook：** [下载 UG2027-03 起始 Notebook](../../../downloads/undergraduate-thesis/2027/UG2027-03_Kaggle_Starter.ipynb)
 
 ## 研究目标
 
