@@ -25,7 +25,6 @@
 ## 数据与资料入口
 
 - [DocVQA 数据与任务](https://www.docvqa.org/)
-- [DocVQA GitHub](https://github.com/vis-nlp/DocVQA)
 - [OmniDocBench GitHub](https://github.com/opendatalab/OmniDocBench)
 
 正式使用前核实数据许可、申请条件和使用条款。
