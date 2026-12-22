@@ -95,13 +95,17 @@ Kaggle 官方文档当前描述的资源包括可用 GPU 加速器、GPU 资源�
 
 **样板选择原则：** 数据许可和下载链路先通过，再比较项目的端到端复杂度。若 CORD 数据准入无障碍，优先评估 UG2027-01 或 UG2027-02；若视频数据许可先确认且样本读取顺利，再评估 UG2027-05。不得仅按项目编号机械选择。
 
-## 7. 当前阻塞与需要教师协助的事项
+## 7. Kaggle 实测准备件
+
+已新增统一资源探针 Notebook：[`UG2027_Kaggle_Resource_Probe.ipynb`](../../../../downloads/undergraduate-thesis/2027/UG2027_Kaggle_Resource_Probe.ipynb)。该探针只采集当前会话资源、GPU/显存、磁盘、软件版本、数据挂载目录和站点连通性，不下载数据、不训练模型。已通过 JSON 结构校验；尚未在真实 Kaggle 会话运行。
+
+## 8. 当前阻塞与需要教师协助的事项
 
 1. **真实 Kaggle 会话：** 当前连接能力可以读取和修改 GitHub 仓库，但不能代表学生登录 Kaggle、开启其个人 GPU 会话或读取其配额。要形成交接文档要求的真实 Kaggle 实测证据，需要教师或学生在自己的 Kaggle 账号导入 Notebook 并运行资源探针；我方提供可直接运行的探针和逐步操作说明，再依据回传日志完成核验。
 2. **Penn Action 许可：** 官方项目页面提供数据下载与引用信息，但本轮未找到清晰的开放许可证文本。取得书面许可/条款前不把它列为“已批准数据”。
 3. **模型下载与 Kaggle 网络：** 需要在实际 Notebook 检查 Hugging Face / 模型仓库可访问性；不能把本地可下载等同 Kaggle 可下载。
 
-## 8. 参考来源
+## 9. 参考来源
 
 - Kaggle Notebook 资源与 GPU 文档：https://www.kaggle.com/docs/notebooks
 - Kaggle GPU 使用说明：https://www.kaggle.com/docs/efficient-gpu-usage
