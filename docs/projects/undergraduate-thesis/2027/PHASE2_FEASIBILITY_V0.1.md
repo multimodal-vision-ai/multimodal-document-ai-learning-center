@@ -122,3 +122,39 @@ Kaggle 官方文档当前描述的资源包括可用 GPU 加速器、GPU 资源�
 ---
 
 **阶段 A 初查结论：** 文档方向已找到适合先行验证的 CORD 候选；视频方向发现 Penn Action 可同时支撑三个项目、且有现成逐帧骨骼标注，但许可仍是准入阻塞。当前没有任何项目通过真实 Kaggle 运行验收，也没有将起始 Notebook 标记为 baseline 完成。下一步应先完成数据许可与版本冻结，并准备 Kaggle 资源探针。
+
+
+---
+
+# 阶段 B 实施进展补充（2026-12-22）
+
+教师已确认：五名学生各自使用个人 Kaggle 账号运行，不需要统一分配算力，也不要求统一资源探针作为前置步骤。因此，阶段 A 中的“教师先运行资源探针”不再作为阶段门槛。资源探针仅保留为可选诊断工具。
+
+## 五份 Notebook 已完成的工程化修改
+
+| 项目 | 固定数据 | 固定模型 | 已实现的实验 |
+|---|---|---|---|
+| UG2027-01 | CORD v2 | Qwen2.5-VL-3B-Instruct（优先 4-bit） | 普通抽取提示 vs 证据引用提示 |
+| UG2027-02 | CORD v2 + 合成退化图 | Qwen2.5-VL-3B-Instruct（优先 4-bit） | 原图/模糊/低分辨率/JPEG；启发式拒答 |
+| UG2027-03 | UCF101 官方 Split 1，8 类 | MobileNetV3-Large | Mean Pooling vs GRU |
+| UG2027-04 | UCF101 官方 Split 1，同 8 类 | MediaPipe Pose | 时间平均 MLP vs GRU |
+| UG2027-05 | UCF101 官方 Split 1，同 8 类 | MobileNetV3-Large | 均匀/随机/自适应采样，等帧预算 |
+
+五份 Notebook 均已写入数据加载、模型加载、最小实验、指标计算及 JSON 结果导出代码。五个项目 README 已同步固定数据和模型配置，避免项目页与 Notebook 不一致。
+
+## 当前验证边界
+
+- 五份 Notebook 均通过 JSON 解析和 nbformat 4 结构检查。
+- 五份 Notebook 均无遗留 TODO 占位符。
+- 目前尚未完成 Python AST 静态编译检查，也尚未在学生 Kaggle 账号完成真实端到端运行。
+- 因此，当前状态是“Notebook 工程化完成，待学生 Kaggle 首轮运行验收”，不是“实验已运行成功”。
+
+## 关键工程提醒
+
+1. CORD v2 数据页标注 CC BY 4.0，数据集约 2.31 GB；模型首次加载还需下载 Qwen 权重。
+2. UCF101 通过 TFDS 官方 Split 1 加载，首次下载约 6.48 GiB；原始视频条款仍然适用，不得随意再分发。
+3. UG2027-02 的模型自报置信度仅作为启发式拒答信号，不等于校准概率。
+4. UG2027-04 的 MediaPipe 关键点是预测结果，不是人工真值。
+5. UG2027-05 的特征变化采样只是简单可解释基线，不预设优于均匀采样。
+
+参考：CORD v2 https://huggingface.co/datasets/naver-clova-ix/cord-v2；Qwen2.5-VL https://huggingface.co/Qwen/Qwen2.5-VL-3B-Instruct；UCF101 https://www.crcv.ucf.edu/data/UCF101.php；TFDS UCF101 https://www.tensorflow.org/datasets/catalog/ucf101。
