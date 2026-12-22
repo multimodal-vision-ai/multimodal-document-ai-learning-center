@@ -33,12 +33,15 @@
 5. 比较准确率、拒答率、错误保留率、风险—覆盖率和推理成本。
 6. 分析不同退化类型、强度和字段类别下的失效模式。
 
-## 数据与资料入口
+## 固定数据与模型配置
 
-- [DocVQA 数据与任务](https://www.docvqa.org/)
-- [OmniDocBench GitHub](https://github.com/opendatalab/OmniDocBench)
+- 数据集：[CORD v2](https://huggingface.co/datasets/naver-clova-ix/cord-v2)，通过 Hugging Face Datasets 自动加载，CC BY 4.0。
+- 主模型：[Qwen2.5-VL-3B-Instruct](https://huggingface.co/Qwen/Qwen2.5-VL-3B-Instruct)，Notebook 优先采用 4-bit 推理加载。
+- 退化：高斯模糊、低分辨率缩放、JPEG 压缩，保留原图作为成对对照。
+- 拒答：预先固定的置信度与证据完整性启发式规则。
+- 评价：字段准确率、覆盖率、选择性风险、证据引用支持率。
 
-合成退化样本必须明确标注为合成数据，不得描述为真实扫描退化数据。
+Notebook 自动下载数据与模型。合成退化不能等同于真实扫描退化；模型自报置信度不能直接解释为校准概率。
 
 ## 最小实验与交付
 
