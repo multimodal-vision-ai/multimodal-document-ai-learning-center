@@ -33,12 +33,14 @@
 5. 评估字段准确率、证据支持率、无依据输出率和推理成本。
 6. 分析表格、跨区域字段和模糊文本等失败类型。
 
-## 数据与资料入口
+## 固定数据与模型配置
 
-- [DocVQA 数据与任务](https://www.docvqa.org/)
-- [OmniDocBench GitHub](https://github.com/opendatalab/OmniDocBench)
+- 数据集：[CORD v2](https://huggingface.co/datasets/naver-clova-ix/cord-v2)，通过 Hugging Face Datasets 自动加载，CC BY 4.0；官方 train/validation/test 划分。
+- 主模型：[Qwen2.5-VL-3B-Instruct](https://huggingface.co/Qwen/Qwen2.5-VL-3B-Instruct)，Notebook 优先采用 4-bit 推理加载。
+- 对照实验：普通字段抽取提示 vs 字段级证据引用提示。
+- 评价：字段 Exact Match、证据引用支持率、推理耗时。
 
-正式使用前核实数据许可、申请条件和使用条款。
+Notebook 自动下载数据与模型，不需要学生另外上传数据文件。CORD v2 为收据数据，结论不可直接外推到合同、病历等其他文档。
 
 ## 最小实验与交付
 
